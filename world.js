@@ -77,29 +77,6 @@ function shine(x, y, z, col, r) {
 function roadMark(x, z, w, d) {
   box(x, 0.009, z, w, 0.015, d, 0xbab1c2);
 }
-for (const a of [-1, 1]) {
-  for (let i = -5; i <= 5; i++) {
-    roadMark(i, 7.5 * a, 0.58, 1.8);
-    roadMark(7.5 * a, i, 1.8, 0.58);
-  }
-  for (let j = 10; j < 55; j += 3) {
-    roadMark(0.01, a * j, 0.09, 1.5);
-    roadMark(j * a, 0, 1.5, 0.09);
-  }
-  for (let b of [-1, 1]) {
-    box(25 * a, 0, 25 * b, 38, 0.2, 38, 0x393856);
-    for (let j = 6; j < 36; j++) {
-      box((j + 0.5) * a, 0.02, 6 * b, 0.99, 0.24, 0.22, j % 2 ? 0x9995ad : ink);
-      box(6 * a, 0.02, (j + 0.5) * b, 0.22, 0.24, 0.99, j % 2 ? 0x9995ad : ink);
-    }
-    for (let j = 7; j < 30; j++) {
-      box(j * a, 0.198, 7.4 * b, 0.028, 0.01, 2.6, blue);
-      box(7.4 * a, 0.198, j * b, 2.6, 0.01, 0.028, blue);
-    }
-    box(17 * a, 0.2, 7.45 * b, 20, 0.014, 0.23, 0xb27b3d);
-    box(7.45 * a, 0.2, 17 * b, 0.23, 0.014, 20, 0xb27b3d);
-  }
-}
 // Pal Putih: stepped base, recessed panels, fluted taper and gold finial
 batch();
 const monumentStart = data.length;
@@ -312,21 +289,6 @@ building(-13, -13, 8, 8, 8, 1);
 sign(-13, 3.4, -8.8, "KOPI", 0x007aaa, 0.21);
 for (let i = 0; i < 3; i++)
   box(-13, 5.5 + i * 0.55, -8.95, 7, 0.14, 0.16, cyan);
-for (let a of [-1, 1])
-  for (let b of [-1, 1]) {
-    building(a * 22, b * 13, 8, 8, 5 + rand() * 6, 1);
-    building(a * 13, b * 29, 8, 7, 6 + rand() * 7, 1);
-    for (let j = 0; j < 6; j++)
-      building(
-        a * (10 + rand() * 30),
-        b * (36 + rand() * 9),
-        6,
-        6,
-        10 + rand() * 12,
-      );
-    for (let j = 0; j < 5; j++)
-      building(a * (32 + rand() * 7), b * (6 + j * 7), 6, 6, 8 + rand() * 10);
-  }
 // Angkringan and Oyen
 box(-7.9, 0.53, 13, 1.35, 0.75, 3.3, 0x8b4025);
 box(-7.9, 1.28, 13, 1.65, 0.12, 3.5, 0xe28134);
@@ -374,44 +336,6 @@ for (let a of [-1, 1]) {
   for (let j = -44; j <= 44; j += 2)
     box(j, 5.8, -24 + a * 1.48, 0.1, 0.43, 0.1, blue);
 }
-// Monas and stepped temple skyline
-box(8, 0, -33, 5, 1, 5, cream);
-box(8, 1, -33, 1.2, 13, 1.2, cream);
-box(8, 14, -33, 2.75, 0.6, 2.75, cream);
-for (let j = 0; j < 5; j++)
-  box(
-    8 + 0.1 * j,
-    14.6 + j * 0.35,
-    -33,
-    1 - j * 0.17,
-    0.35,
-    1 - j * 0.17,
-    gold,
-  );
-for (let k = -1; k <= 1; k++)
-  for (let i = 0; i < 15; i++) {
-    let w = 5 - i * 0.31;
-    box(
-      -29 + k * 6,
-      i * (k ? 0.69 : 0.9),
-      -10,
-      w,
-      k ? 0.7 : 0.92,
-      w,
-      i % 2 ? 0x514565 : 0x796074,
-    );
-    for (let l = -1; l <= 1; l++)
-      box(
-        -29 + k * 6 + l * w * 0.32,
-        i * (k ? 0.69 : 0.9),
-        -10 + w / 2,
-        0.27,
-        0.66,
-        0.3,
-        i % 3 ? 0x483852 : 0xad6444,
-      );
-  }
-
 // Vertical storefront accent lights, storefront frames, bollards
 for (let i = 0; i < 4; i++) {
   box(-8.82, 4.15 + i * 0.88, -10, 0.23, 0.69, 0.55, i % 2 ? pink : cyan);
@@ -467,6 +391,7 @@ for (let i = 0; i < 4; i++) {
   box(8.8, 0.51, z, 1.1, 0.64, 1, 0x236450);
 }
 batch();
+// BLOCKS
 let trainAt = -4.85,
   heart = -5,
   stick = [0, 0];
@@ -540,7 +465,7 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
-    group.position.set(x, Math.abs(x) > 6 && Math.abs(z) > 6 ? 0.22 : 0.03, z);
+    group.position.set(x, offset(x)>6 && offset(z)>6 ? 0.22 : 0.03, z);
     group.rotation.y = dir;
     legs[0].rotation.x = 0.59 * Math.sin(p);
     legs[1].rotation.x = -legs[0].rotation.x;
@@ -578,7 +503,7 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`,
 });
-const floor = new T.Mesh(new T.PlaneGeometry(160, 160), floorMat);
+const floor = new T.Mesh(new T.PlaneGeometry(540, 540), floorMat);
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
 const rainGeo = new T.BufferGeometry(),
@@ -701,73 +626,7 @@ function groundPoint(x, y) {
   pt.addScaledVector(dir, -pt.y / dir.y);
   return [pt.x, pt.z];
 }
-function free(x, z) {
-  if (
-    Math.abs(x) > 22 ||
-    Math.abs(z) > 22 ||
-    Math.max(Math.abs(x), Math.abs(z)) < 2.85
-  )
-    return false;
-  if (Math.min(Math.abs(x), Math.abs(z)) > 8.28) return false;
-  if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
-    return false;
-  if (
-    Math.hypot(Math.abs(x) - 8, Math.abs(z) - 18.6) < 0.8 ||
-    Math.hypot(Math.abs(x) - 20, Math.abs(z) - 8) < 0.8
-  )
-    return false;
-  return !(
-    (x < -6.65 && z > 9.2 && z < 15.25) ||
-    (x > 9.8 && x < 13.75 && z < -6.45)
-  );
-}
-const side = 89,
-  grid = Array.from({ length: side ** 2 }, (_, i) =>
-    free(((i % side) - 44) / 2, (Math.floor(i / side) - 44) / 2),
-  );
-function route(x, z) {
-  const a =
-      Math.round(player.x * 2) + 44 + (Math.round(player.y * 2) + 44) * side,
-    q = [a],
-    prev = new Int32Array(grid.length).fill(-1);
-  let best = Infinity,
-    target = a;
-  prev[a] = a;
-  for (let i = 0; i < q.length; i++) {
-    let k = q[i],
-      u = k % side,
-      b = Math.floor(k / side),
-      distance = ((u - 44) / 2 - x) ** 2 + ((b - 44) / 2 - z) ** 2;
-    if (distance < best) {
-      best = distance;
-      target = k;
-    }
-    for (let delta of [
-      -1,
-      1,
-      side,
-      -side,
-      side + 1,
-      side - 1,
-      1 - side,
-      -side - 1,
-    ]) {
-      let j = k + delta;
-      if (grid[j] && prev[j] < 0 && Math.abs((j % side) - u) <= 1) {
-        prev[j] = k;
-        q.push(j);
-      }
-    }
-  }
-  path = [];
-  while (target !== a) {
-    path.push([
-      ((target % side) - 44) / 2,
-      (Math.floor(target / side) - 44) / 2,
-    ]);
-    target = prev[target];
-  }
-}
+// NAVIGATION
 function move(dt) {
   let u =
     +!!(keys.d || keys.arrowright) - !!(keys.a || keys.arrowleft) + stick[0];
@@ -829,7 +688,7 @@ function spotHit(mx, my) {
 }
 let mirrorTick = -1;
 function draw() {
-  eventFrame();
+  eventFrame();streamCity();
   love.visible = t - heart < 2.8;
   love.position.set(-6.8, 2 + (t - heart) * 0.35, 10);
   love.rotation.y = angle;

@@ -5,7 +5,7 @@ fs.mkdirSync("dist", { recursive: true });
 for (const name of ["2.5D", "3D"]) {
   const is3 = name === "3D";
   const source = read(name + ".js")
-    .replace("// WORLD", () => (is3 ? read("world.js") : ""))
+    .replace("// WORLD", () => (is3 ? read("world.js").replace("// BLOCKS",()=>read("blocks.js")).replace("// NAVIGATION",()=>read("nav.js")) : ""))
     .replace("// EXTRAS", () =>
       is3
         ? read("stage.js")
@@ -42,3 +42,4 @@ for (const name of ["2.5D", "3D"]) {
       ),
   );
 }
+
