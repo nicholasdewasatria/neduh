@@ -465,7 +465,7 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
-    group.position.set(x, offset(x)>6 && offset(z)>6 ? 0.22 : 0.03, z);
+    group.position.set(x, Math.abs(z-78)<6.1?.36:offset(x)>6 && offset(z)>6 ? 0.22 : 0.03, z);
     group.rotation.y = dir;
     legs[0].rotation.x = 0.59 * Math.sin(p);
     legs[1].rotation.x = -legs[0].rotation.x;
@@ -740,3 +740,4 @@ function draw() {
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
 }
+

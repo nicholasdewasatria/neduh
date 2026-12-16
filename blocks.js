@@ -1,7 +1,9 @@
 const avenues=[-52,0,52],crossroads=[-52,0,52,104]
 const tiles=[]
+
 const offset=q=>Math.abs(q-52*Math.round(q/52))
 const edge=(x,z)=>Math.abs(x)>71||z< -71||z>123
+// DISTRICTS
 function localTile(x,z){
  const start=data.length
  box(x,0,z,40,.19,40,0x393856)
@@ -11,17 +13,8 @@ function localTile(x,z){
   for(let b of [-1,1]){
    const u=x+a*12,v=z+b*12
    if(Math.abs(u)<20&&Math.abs(v)<20)continue
-   let h=4+Math.floor(rand()*4)*2
-   box(u,.2,v,12,h,12,rand()<.5?0x323657:0x2f2947)
-   box(u,h+.2,v,12.4,.32,12.4,slate);box(u+2,h+.52,v-1,3,.85,2.2,blue)
-   for(let f of [-1,1]){
-    for(let i=-4;i<6;i+=2)for(let y=1;y<h;y+=3){
-     box(u+i,y,v+f*6,1,1.25,.08,rand()<.42?gold:dark)
-     box(u+f*6,y,v+i,.08,1.25,1,rand()<.42?lamp:dark)
-    }
-    box(u+f*6,2.7,v,.24,.12,12,cyan)
-    box(u,2.7,v+f*6,12,.12,.24,cyan)
-   }
+   neighborhood(u,v)
+
   }
  }
  const geometry=batch()
@@ -37,6 +30,13 @@ for(const x of avenues)for(const z of crossroads){
  }
 }
 batch()
+let currentRegion=-1
 function streamCity(){
+ const district=eventMode===2?region(player.x,player.y):-1
+ if(currentRegion!==district&&district!==-1||district!==-1&&place.lastChild.textContent!==districts[district]){
+ place.lastChild.textContent=districts[district];place.setAttribute('aria-label',districts[district]+' · Agenda malam')
+ }
+ currentRegion=district
  for(const tile of tiles)tile.geometry.visible=Math.hypot(player.x-tile.x,player.y-tile.z)<(low?79:101)
 }
+

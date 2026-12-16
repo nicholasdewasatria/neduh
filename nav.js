@@ -1,5 +1,11 @@
 function free(x,z){
  if(edge(x,z))return false
+ if(Math.abs(z-78)<6.2&&offset(x)>4.1)return false
+ if(Math.max(Math.abs(x),Math.abs(z-104))<5)return false
+ if(Math.abs(x+52)<3.7&&Math.abs(z+52)<3.8)return false
+ for(const side of [-1,1])if(Math.abs(x+52-7*side)<3.7&&Math.abs(z+57)<3.7)return false
+ if(Math.abs(Math.abs(x-52)-4.4)<1.25&&(Math.abs(z-52)<.9||Math.abs(z+52)<2.7))return false
+ if(Math.abs(z-47.3)<1.55&&x< -7&&x> -41&&Math.abs(x+38-Math.round((x+38)/7)*7)<2.5)return false
  const a=offset(x),b=offset(z)
  if(a>7.5&&a<20.5&&b>7.5&&b<20.5)return false
  if(Math.abs(z+24)<1.05&&Math.abs(x)<43&&Math.abs((x+40)%8-4)<1.05)return false
@@ -30,3 +36,4 @@ function route(x,z){
  path=[]
  while(target!==start){path.push([wx(target),wz(target)]);target=back[target]}
 }
+
