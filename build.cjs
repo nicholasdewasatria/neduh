@@ -2,8 +2,13 @@ const fs = require("fs"),
   read = (f) => fs.readFileSync(f, "utf8"),
   base = (f) => fs.readFileSync(f).toString("base64");
 fs.mkdirSync("dist", { recursive: true });
-const assets = ["manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
-for(const file of assets) fs.copyFileSync(file,"dist/"+file);
+const assets = [
+  "manifest.webmanifest",
+  "icon-180.png",
+  "icon-192.png",
+  "icon-512.png",
+];
+for (const file of assets) fs.copyFileSync(file, "dist/" + file);
 for (const name of ["2.5D", "3D"]) {
   const is3 = name === "3D";
   const source = read(name + ".js")
@@ -38,10 +43,13 @@ for (const name of ["2.5D", "3D"]) {
   fs.writeFileSync(
     "dist/" + (is3 ? "3d" : "index") + ".html",
     read(name + ".html")
-      .replace('<link rel=icon href="data:,">', `<meta name="theme-color" content="#06081a">
+      .replace(
+        '<link rel=icon href="data:,">',
+        `<meta name="theme-color" content="#06081a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-180.png">`)
+<link rel="apple-touch-icon" href="./icon-180.png">`,
+      )
       .replace("/*MENU_STYLE*/", () => read("menu.css"))
       .replace("<!--MENU-->", () =>
         read("menu.html")
@@ -58,6 +66,10 @@ for (const name of ["2.5D", "3D"]) {
           .replace("ALT", is3 ? "./index.html" : "./3d.html"),
       )
       .replace("/*GAME*/", () => code)
+      .replace(
+        "</html>",
+        () => "<script>" + read("pwa.js") + "</script></html>",
+      )
       .replace("CITYDATA", base("city.jpg"))
       .replace("FONTDATA", base("pixel.woff2"))
       .replace(
@@ -66,3 +78,12 @@ for (const name of ["2.5D", "3D"]) {
       ),
   );
 }
+const files = [...assets, "index.html", "3d.html"];
+const hash = require("node:crypto").createHash("sha256").update(read("sw.js"));
+for (const file of files) hash.update(fs.readFileSync("dist/" + file));
+fs.writeFileSync(
+  "dist/sw.js",
+  read("sw.js")
+    .replace("__REVISION__", hash.digest("hex").slice(0, 16))
+    .replace("__FILES__", JSON.stringify(files)),
+);
