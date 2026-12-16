@@ -60,8 +60,8 @@ function changeEvent(i) {
   releaseAt = -100;
   if (is3) {
     tilt = i === 2 ? 0.66 : 0.4;
-    player.x = i === 2 ? 3.25 : 0;
-    player.y = i === 2 ? 7.9 : -4;
+    player.x = i === 2 ? 2 : 0;
+    player.y = i === 2 ? 6 : -4;
     angle = aim = i === 2 ? 0.69 : 0.13;
     heading = Math.PI;
     stage.visible = i === 0;

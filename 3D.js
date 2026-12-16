@@ -42,7 +42,7 @@ let W,
   pointer = null,
   near = -1,
   timeoutId;
-const player = { x: 3.25, y: 7.9, face: -1, dy: -1, phase: 0 },
+const player = { x: 2, y: 6, face: -1, dy: -1, phase: 0 },
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
   touch = matchMedia("(pointer:coarse)").matches;
 info.textContent = touch

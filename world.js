@@ -52,7 +52,7 @@ function box(x, y, z, w, h, d, col) {
 function batch(parent = cityGroup) {
   let mesh = new T.InstancedMesh(cube, material, data.length);
   data.forEach(([x, y, z, w, h, d, c, yaw], i) => {
-    if (yaw) m.makeRotationY(yaw).scale(v(w,h,d));
+    if (yaw) m.makeRotationY(yaw).scale(v(w, h, d));
     else m.makeScale(w, h, d);
     m.setPosition(x, y, z);
     mesh.setMatrixAt(i, m);
@@ -84,24 +84,23 @@ const monumentStart = data.length;
 const square = (y, w, h, c) => box(0, y, 0, w, h, w, c);
 // Voxel strips form the concentric paving and grass without new draw calls.
 const islandRadius = 4.55;
-function islandLayer(radius,y,h,c) {
+function islandLayer(radius, y, h, c) {
   const step = radius / 24;
-  for(let i=-24;i<24;i++){
-    const z=(i+.5)*step;
-    box(0,y,z,2*Math.sqrt(radius*radius-z*z),h,step,c);
+  for (let i = -24; i < 24; i++) {
+    const z = (i + 0.5) * step;
+    box(0, y, z, 2 * Math.sqrt(radius * radius - z * z), h, step, c);
   }
 }
-islandLayer(islandRadius,0,.19,0x90828a);
-islandLayer(4.42,.19,.06,0x756d7b);
-islandLayer(3.17,.25,.08,0xc7ab8a);
-islandLayer(3.05,.33,.06,0x36522d);
+islandLayer(islandRadius, 0, 0.19, 0x90828a);
+islandLayer(4.42, 0.19, 0.06, 0x756d7b);
+islandLayer(3.17, 0.25, 0.08, 0xc7ab8a);
+islandLayer(3.05, 0.33, 0.06, 0x36522d);
 for (let i = 0; i < 4; i++)
   square(0.39 + i * 0.17, 3.6 - i * 0.4, 0.17, i === 1 ? 0xffc085 : cream);
 square(1.07, 1.91, 2.18, 0xffbf79);
 for (let a of [-1, 1]) {
   for (let b of [-1, 1]) {
     box(a * 0.89, 1.1, b * 0.89, 0.22, 2.18, 0.22, white);
-
   }
   for (let [w, h, d, c] of [
     [1.34, 1.68, 0.04, white],
@@ -112,7 +111,6 @@ for (let a of [-1, 1]) {
     box(0, 2.16 - h / 2, 0.96 * a, w, h, d, c);
     box(0.96 * a, 2.16 - h / 2, 0, d, h, w, c);
   }
-
 }
 square(3.25, 2.1, 0.23, gold);
 square(3.48, 2.4, 0.17, white);
@@ -135,25 +133,27 @@ for (let i = monumentStart; i < data.length; i++) {
   data[i][4] *= 1.13;
 }
 // Tangent rails share the monument's instanced geometry.
-for(let i=0;i<64;i++){
-  const t=i*Math.PI/32, sx=Math.sin(t), sz=Math.cos(t);
-  function rail(r,y,w,h,d,c){
-    data.push([r*sx,y+h/2,r*sz,w,h,d,c,t]);
+for (let i = 0; i < 64; i++) {
+  const t = (i * Math.PI) / 32,
+    sx = Math.sin(t),
+    sz = Math.cos(t);
+  function rail(r, y, w, h, d, c) {
+    data.push([r * sx, y + h / 2, r * sz, w, h, d, c, t]);
   }
-  rail(4.54,.055,.46,.14,.12,0xffb431);
-  rail(4.54,.19,.46,.065,.11,0xfff397);
-  rail(4.28,.25,.058,.74,.058,0xbe653b);
-  rail(4.28,.95,.43,.052,.065,0xe59550);
-  rail(4.28,.43,.43,.05,.055,0xb55936);
-  rail(3.14,.43,.32,.045,.05,0xffdf78);
-  if(i%4===0){
-    rail(4.28,.25,.21,.27,.21,0x9b7161);
-    rail(4.28,.52,.21,.075,.21,lamp);
-    shine(4.56*sx,.2,4.56*sz,"#ff910d",1.85);
+  rail(4.54, 0.055, 0.46, 0.14, 0.12, 0xffb431);
+  rail(4.54, 0.19, 0.46, 0.065, 0.11, 0xfff397);
+  rail(4.28, 0.25, 0.058, 0.74, 0.058, 0xbe653b);
+  rail(4.28, 0.95, 0.43, 0.052, 0.065, 0xe59550);
+  rail(4.28, 0.43, 0.43, 0.05, 0.055, 0xb55936);
+  rail(3.14, 0.43, 0.32, 0.045, 0.05, 0xffdf78);
+  if (i % 4 === 0) {
+    rail(4.28, 0.25, 0.21, 0.27, 0.21, 0x9b7161);
+    rail(4.28, 0.52, 0.21, 0.075, 0.21, lamp);
+    shine(4.56 * sx, 0.2, 4.56 * sz, "#ff910d", 1.85);
   }
-  if(i%16===0){
-    rail(2.78,.4,.46,.19,.23,ink);
-    rail(2.78,.59,.4,.06,.2,white);
+  if (i % 16 === 0) {
+    rail(2.78, 0.4, 0.46, 0.19, 0.23, ink);
+    rail(2.78, 0.59, 0.4, 0.06, 0.2, white);
   }
 }
 const monument = batch();
@@ -172,7 +172,7 @@ function pole(x, z) {
 }
 for (let a of [-1, 1])
   for (let b of [-1, 1]) {
-    if (a === -1 && b === -1) pole(-6.55,-13);
+    if (a === -1 && b === -1) pole(-6.55, -13);
     else pole(a * 6.55, b * 6.55);
     pole(a * 6.5, b * 17);
     pole(a * 17, b * 6.5);
@@ -316,37 +316,47 @@ for (let i = 0; i < 6; i++)
 building(13, -13, 8, 8, 6, 2);
 sign(13, 3.15, -8.83, "MINIMART", 0xe8193c, 0.151);
 // Corner coffee house, with two street-facing galleries and a stepped gable.
-box(-14,.19,-14,9,8.85,9,0xc1b9b4);
-for(let axis=0;axis<2;axis++){
-  const face=(u,y,p,w,h,d,c)=>axis ? box(p,y,u,d,h,w,c):box(u,y,p,w,h,d,c);
-  for(let floor=0;floor<3;floor++){
-    const y=.25+floor*2.93;
-    face(-14,y,-9.23,9.7,.19,1.35,0xe4d4b9);
-    for(let j=0;j<4;j++){
-      const u=-10.75-2.15*j;
-      face(u,y+.38,-9.45,1.44,2.05,.18,0x54414a);
-      face(u,y+.52,-9.33,1.16,1.78,.11,floor===2?0x36415d:floor?0xffca72:lamp);
-      face(u,y+.49,-9.24,.075,1.82,.09,0x624844);
-      face(u,y+1.82,-9.24,1.24,.085,.09,0x624844);
-      face(u+.96,y,-9.08,.23,2.93,.38,0xe6d7c0);
-      if(!floor) shine(axis?-9:u,1.7,axis?u:-9,"#ffad42",3);
+box(-14, 0.19, -14, 9, 8.85, 9, 0xc1b9b4);
+for (let axis = 0; axis < 2; axis++) {
+  const face = (u, y, p, w, h, d, c) =>
+    axis ? box(p, y, u, d, h, w, c) : box(u, y, p, w, h, d, c);
+  for (let floor = 0; floor < 3; floor++) {
+    const y = 0.25 + floor * 2.93;
+    face(-14, y, -9.23, 9.7, 0.19, 1.35, 0xe4d4b9);
+    for (let j = 0; j < 4; j++) {
+      const u = -10.75 - 2.15 * j;
+      face(u, y + 0.38, -9.45, 1.44, 2.05, 0.18, 0x54414a);
+      face(
+        u,
+        y + 0.52,
+        -9.33,
+        1.16,
+        1.78,
+        0.11,
+        floor === 2 ? 0x36415d : floor ? 0xffca72 : lamp,
+      );
+      face(u, y + 0.49, -9.24, 0.075, 1.82, 0.09, 0x624844);
+      face(u, y + 1.82, -9.24, 1.24, 0.085, 0.09, 0x624844);
+      face(u + 0.96, y, -9.08, 0.23, 2.93, 0.38, 0xe6d7c0);
+      if (!floor) shine(axis ? -9 : u, 1.7, axis ? u : -9, "#ffad42", 3);
     }
-    if(floor){
-      face(-14,y+.94,-8.65,9.55,.13,.19,cream);
-      for(let j=0;j<26;j++)face(-18.5+j*.36,y+.17,-8.65,.12,.8,.13,0xe5d7c3);
+    if (floor) {
+      face(-14, y + 0.94, -8.65, 9.55, 0.13, 0.19, cream);
+      for (let j = 0; j < 26; j++)
+        face(-18.5 + j * 0.36, y + 0.17, -8.65, 0.12, 0.8, 0.13, 0xe5d7c3);
     }
   }
-  face(-14,8.94,-9.35,9.68,.26,1.28,white);
-  face(-14,.22,-8.14,8.7,.64,.55,0x244b39);
+  face(-14, 8.94, -9.35, 9.68, 0.26, 1.28, white);
+  face(-14, 0.22, -8.14, 8.7, 0.64, 0.55, 0x244b39);
 }
-for(let i=0;i<12;i++){
-  const width=9.98-i*.8;
-  box(-14,9.2+i*.3,-14,width,.31,9.94,0x23253b);
-  box(-14,9.2+i*.3,-9.02,width,.31,.26,0xebe1d2);
+for (let i = 0; i < 12; i++) {
+  const width = 9.98 - i * 0.8;
+  box(-14, 9.2 + i * 0.3, -14, width, 0.31, 9.94, 0x23253b);
+  box(-14, 9.2 + i * 0.3, -9.02, width, 0.31, 0.26, 0xebe1d2);
 }
-box(-14,9.58,-8.85,.58,1.43,.15,blue);
-box(-14,9.58,-8.73,.1,1.43,.12,gold);
-sign(-14,3.52,-8.47,"KOPI",0x805031,.14);
+box(-14, 9.58, -8.85, 0.58, 1.43, 0.15, blue);
+box(-14, 9.58, -8.73, 0.1, 1.43, 0.12, gold);
+sign(-14, 3.52, -8.47, "KOPI", 0x805031, 0.14);
 // Angkringan and Oyen
 box(-7.9, 0.53, 13, 1.35, 0.75, 3.3, 0x8b4025);
 box(-7.9, 1.28, 13, 1.65, 0.12, 3.5, 0xe28134);
@@ -643,10 +653,11 @@ leftCam.onclick = () => turn(-1);
 rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
+  const plazaView = clamp((28 - Math.hypot(player.x, player.y)) / 21, 0, 1);
   const h =
       ((eventMode !== 2
         ? clamp((35 * H) / W, 18, 28)
-        : clamp((52 * H) / W, 25, 38)) *
+        : clamp((52 * H) / W, 25, 38) + plazaView * 4) *
         100) /
       zoom.value,
     w = (h * W) / H;
@@ -654,7 +665,12 @@ function camera(dt) {
   cam.right = w / 2;
   cam.top = h / 2;
   cam.bottom = -h / 2;
-  const d = eventMode === 2 ? Math.min(7.5, h * 0.21) : 7.6;
+
+  const d =
+    eventMode === 2
+      ? Math.min(7.5, h * 0.21) +
+        Math.min(6.7, Math.max(0, h * 0.24 - 1.25)) * plazaView
+      : 7.6;
   const target = v(
     player.x - Math.sin(angle) * d,
     eventMode === 2 ? 2.35 : 3.1,

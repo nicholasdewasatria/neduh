@@ -35,10 +35,11 @@ for (let x = -78; x <= 78; x += 52)
   for (let z = -78; z <= 130; z += 52) localTile(x, z);
 for (const x of avenues)
   for (const z of crossroads) {
+    const crossing = x === 0 && z === 0 ? 10 : 7.5;
     for (const a of [-1, 1])
       for (let i = -5; i <= 5; i++) {
-        roadMark(x + i, z + 7.5 * a, 0.54, 1.65);
-        roadMark(x + 7.5 * a, z + i, 1.65, 0.54);
+        roadMark(x + i, z + crossing * a, 0.54, 1.65);
+        roadMark(x + crossing * a, z + i, 1.65, 0.54);
       }
     for (let j = 11; j <= 41; j += 3) {
       roadMark(x, z + j, 0.11, 1.45);
