@@ -165,11 +165,21 @@ function interact() {
     }
   }
   if (near === 1) heart = t;
-  if(near===11)trainAt=t-9; if(near===17||near===18){changeEvent(near===17?1:0);return} if (near === 5) trainAt = t - 4;
+  if (near === 26 || near === 27) {
+    zoom.value = Math.min(+zoom.value, 85);
+  }
+  if (near === 11) trainAt = t - 16;
+  if (near === 17 || near === 18) {
+    changeEvent(near === 17 ? 1 : 0);
+    return;
+  }
+  if (near === 5) trainAt = t - 10;
   say(
-    (fresh ? "★ " + found.size + "/"+spots.length+"   " : "") +
+    (fresh ? "★ " + found.size + "/" + spots.length + "   " : "") +
       spots[near][4] +
-      (fresh && found.size === spots.length ? "  Semua kenangan ditemukan!" : ""),
+      (fresh && found.size === spots.length
+        ? "  Semua kenangan ditemukan!"
+        : ""),
     3800,
   );
 }
@@ -186,26 +196,44 @@ function menu(opt) {
   pauseWalk();
   options.hidden = !opt;
   entries.hidden = opt;
-  titleText.textContent = opt ? "Pengaturan" : "Kenangan  " + found.size + "/"+spots.length+"";
+  titleText.textContent = opt
+    ? "Pengaturan"
+    : "Kenangan  " + found.size + "/" + spots.length;
   if (!opt) {
     entries.innerHTML =
       "<p>Pilih tempat untuk berjalan ke sana. Saat tiba, pilih aksi yang muncul.</p>";
-    spots.forEach(([x, y, label], i) => {
-      const b = document.createElement("button");
-      if (found.has(i)) b.className = "done";
-      b.innerHTML =
-        "<span>" +
-        (found.has(i) ? "★ " : "☆ ") +
-        label +
-        "</span><small>Ke sana →</small>";
-      b.onclick = () => {
-        panel.close();
-        route(x, y);
-      };
-      entries.append(b);
-    });
+    for (const [idx, name] of districts.entries()) {
+      const zone = document.createElement("div");
+      zone.className = "zone";
+      const local = spots
+        .map((a, i) => i)
+        .filter((i) => region(...spots[i]) === idx);
+      zone.textContent =
+        name +
+        "  " +
+        local.filter((i) => found.has(i)).length +
+        "/" +
+        local.length;
+      entries.append(zone);
+      local.forEach((i) => {
+        let [x, y, label] = spots[i];
+        const b = document.createElement("button");
+        if (found.has(i)) b.className = "done";
+        b.innerHTML =
+          "<span>" +
+          (found.has(i) ? "★ " : "☆ ") +
+          label +
+          "</span><small>Ke sana →</small>";
+        b.onclick = () => {
+          panel.close();
+          route(x, y);
+        };
+        entries.append(b);
+      });
+    }
   }
   panel.showModal();
+  panel.scrollTop = 0;
 }
 book.onclick = place.onclick = () => menu(false);
 settings.onclick = () => menu(true);
@@ -418,7 +446,8 @@ function frame(now) {
   }
   camera(dt);
   tickRound();
-  updateGuide();pulse();
+  updateGuide();
+  pulse();
   nearby();
   draw();
   const minutes = (1350 + Math.floor(t / 60)) % 1440;

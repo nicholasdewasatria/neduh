@@ -2,6 +2,17 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## v0.3 · Jelajahi kota 3D
+
+Pilih **Jelajahi kota · 8 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
+
+- Minimap di kiri atas membuka peta besar. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
+- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 30 kenangan di delapan distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
+- Dari Tugu menuju selatan, lewati Malioboro, seberangi Kali Code dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
+- Area konser dan festival tetap berupa adegan terpisah. Kembali ke kota melalui agenda Tugu Jogja. Pagar bercahaya menandai batas peta. Bangunan di luar pagar merupakan latar.
+
+## Edisi dan mode
+
 Satu malam hujan di Tugu Jogja. Nikmati konser, kumpulkan cap di antara lampion, atau jalan-jalan di perempatan. Versi 2.5D memakai Canvas dan latar ilustrasi. Versi 3D memakai Three.js dan memerlukan WebGL 2.
 
 ## Cara main

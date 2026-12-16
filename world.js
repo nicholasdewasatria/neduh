@@ -329,11 +329,11 @@ for (let i = 0; i < 2; i++) {
 }
 for (let i = 0; i < 3; i++)
   box(-10 - i * 0.9, 0.2, 7.8, 0.87, 0.91, 0.94, 0x268da8);
-box(0, 5, -24, 94, 0.82, 3.1, slate);
-for (let j = -40; j <= 40; j += 8) box(j + 4, 0, -24, 1.12, 5, 1.12, blue);
+box(0, 5, -24, 196, 0.82, 3.1, slate);
+for (let j = -88; j <= 88; j += 8) box(j + 4, 0, -24, 1.12, 5, 1.12, blue);
 for (let a of [-1, 1]) {
-  box(0, 6.2, -24 + a * 1.48, 94, 0.1, 0.11, blue);
-  for (let j = -44; j <= 44; j += 2)
+  box(0, 6.2, -24 + a * 1.48, 196, 0.1, 0.11, blue);
+  for (let j = -96; j <= 96; j += 2)
     box(j, 5.8, -24 + a * 1.48, 0.1, 0.43, 0.1, blue);
 }
 // Vertical storefront accent lights, storefront frames, bollards
@@ -392,7 +392,7 @@ for (let i = 0; i < 4; i++) {
 }
 batch();
 // BLOCKS
-let trainAt = -4.85,
+let trainAt = -13.25,
   heart = -5,
   stick = [0, 0];
 for (let i = 0; i < 4; i++) {
@@ -465,7 +465,15 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
-    group.position.set(x, Math.abs(z-78)<6.1?.36:offset(x)>6 && offset(z)>6 ? 0.22 : 0.03, z);
+    group.position.set(
+      x,
+      Math.abs(z - 78) < 6.1
+        ? 0.36
+        : offset(x) > 6 && offset(z) > 6
+          ? 0.22
+          : 0.03,
+      z,
+    );
     group.rotation.y = dir;
     legs[0].rotation.x = 0.59 * Math.sin(p);
     legs[1].rotation.x = -legs[0].rotation.x;
@@ -592,12 +600,13 @@ function camera(dt) {
   cam.right = w / 2;
   cam.top = h / 2;
   cam.bottom = -h / 2;
-  const d = eventMode === 2 ? Math.min(9, h * 0.265) : 7.6;
-  focus.set(
+  const d = eventMode === 2 ? Math.min(7.5, h * 0.21) : 7.6;
+  const target = v(
     player.x - Math.sin(angle) * d,
     eventMode === 2 ? 2.35 : 3.1,
     player.y - Math.cos(angle) * d,
   );
+  focus.lerp(target, focus.distanceTo(target) > 4 ? 1 : 1 - Math.exp(-dt * 12));
   cam.position
     .copy(focus)
     .add(
@@ -634,7 +643,7 @@ function move(dt) {
   let dx = u * Math.cos(angle) + z * Math.sin(angle),
     dy = z * Math.cos(angle) - u * Math.sin(angle);
   if (u || z) path = [];
-  let len = (keys.shift ? 9 : 5.9) * dt,
+  let len = (keys.shift || (running && eventMode === 2) ? 10.5 : 5.9) * dt,
     auto = path.length;
   if (auto) {
     let [x, y] = path.at(-1);
@@ -688,7 +697,8 @@ function spotHit(mx, my) {
 }
 let mirrorTick = -1;
 function draw() {
-  eventFrame();streamCity();
+  eventFrame();
+  streamCity();
   love.visible = t - heart < 2.8;
   love.position.set(-6.8, 2 + (t - heart) * 0.35, 10);
   love.rotation.y = angle;
@@ -710,7 +720,7 @@ function draw() {
     Math.cos(0.4 * t) > 0 ? Math.PI / 2 : -Math.PI / 2,
     t * 7,
   );
-  train.position.set(-54 + ((t - trainAt) % 26) * 7, 0, -24);
+  train.position.set(-116 + ((t - trainAt) % 31) * 7.5, 0, -24);
   let count = low ? 300 : 900;
   rainGeo.setDrawRange(0, 2 * count);
   for (let i = 0; i < count; i++) {
@@ -727,7 +737,13 @@ function draw() {
     rainArray[offset + 5] = z;
   }
   rainGeo.attributes.position.needsUpdate = true;
-  if (!low || mirrorTick !== Math.floor(t * 10)) {
+  if (
+    !low ||
+    mirrorTick !== Math.floor(t * 10) ||
+    path.length ||
+    player.phase ||
+    Math.abs(aim - angle) > 0.01
+  ) {
     mirrorTick = Math.floor(t * 10);
     floor.visible = rain.visible = glow.visible = false;
     cityGroup.scale.y = -1;
@@ -740,4 +756,3 @@ function draw() {
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
 }
-
