@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "neduh. · Malam Rintik",
+  "short_name": "neduh.",
+  "lang": "id",
+  "start_url": "./3d.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#06081a",
+  "theme_color": "#06081a",
+  "icons": [
+    {"src":"./icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Tugu Jogja 2.5D","url":"./index.html"}
+  ]
+}

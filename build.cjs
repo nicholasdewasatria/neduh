@@ -2,6 +2,8 @@ const fs = require("fs"),
   read = (f) => fs.readFileSync(f, "utf8"),
   base = (f) => fs.readFileSync(f).toString("base64");
 fs.mkdirSync("dist", { recursive: true });
+const assets = ["manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
+for(const file of assets) fs.copyFileSync(file,"dist/"+file);
 for (const name of ["2.5D", "3D"]) {
   const is3 = name === "3D";
   const source = read(name + ".js")
@@ -36,6 +38,10 @@ for (const name of ["2.5D", "3D"]) {
   fs.writeFileSync(
     "dist/" + (is3 ? "3d" : "index") + ".html",
     read(name + ".html")
+      .replace('<link rel=icon href="data:,">', `<meta name="theme-color" content="#06081a">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">`)
       .replace("/*MENU_STYLE*/", () => read("menu.css"))
       .replace("<!--MENU-->", () =>
         read("menu.html")
