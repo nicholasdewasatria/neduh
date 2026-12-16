@@ -1,0 +1,52 @@
+# neduh.
+
+[Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
+
+Satu malam hujan di Tugu Jogja. Nikmati konser, kumpulkan cap di antara lampion, atau jalan-jalan di perempatan. Versi 2.5D memakai Canvas dan latar ilustrasi. Versi 3D memakai Three.js dan memerlukan WebGL 2.
+
+## Cara main
+
+- **Masuk konser** untuk menonton band di tengah hujan. Klik nama acara di kiri atas untuk berpindah tempat, kembali ke menu atau memulai tantangan.
+- **Tantangan festival** memberi waktu 45 detik untuk mengumpulkan tiga cap berbeda. Dekati stan Sate, Topeng, dan Lampion lalu tekan tombol aksi. Ikon buku menyediakan rute otomatis. Waktu terus berjalan saat menu dibuka. Setiap cap memberi 100 poin. Kemenangan memberi tambahan 5 poin per detik tersisa. Jika waktu habis, pilih **Main lagi** atau **Festival santai**.
+- **Festival Lampion** di agenda malam bisa dijelajahi tanpa batas waktu. Ketiga cap membuka animasi lampion. **Jelajahi Tugu** memiliki enam kenangan. Progres santai dan rekor disimpan di browser jika penyimpanan lokal diizinkan.
+- Pilih **Lagu → Tambah file lagu** untuk memutar file lokal satu per satu atau sekaligus. Daftar file hanya bertahan di halaman aktif dan tidak dikirim ke server. Dua melodi bawaan dibuat oleh Web Audio. Volume hujan dan musik dapat diatur terpisah.
+
+| Aksi | Komputer | Layar sentuh |
+|---|---|---|
+| Jalan | WASD, panah, klik tujuan | Ketuk atau seret |
+| Aksi | E | Tombol aksi |
+| Buku | J | Ikon buku |
+| Agenda | V | Nama acara |
+| Musik | M dan L | Putar dan Lagu |
+| Kamera 3D | Q / R dan roda mouse | Panah putar dan zoom di pengaturan |
+| Santai | I | Ikon bulan |
+| Layar penuh | F | Ikon layar penuh jika didukung |
+
+Pada HP, coba orientasi landscape untuk melihat lebih banyak area. Gunakan pengaturan hemat daya atau 2.5D bila WebGL 2 tidak tersedia.
+
+## Menjalankan secara lokal
+
+Gunakan Node.js 22 dan npm. Dari direktori proyek jalankan
+
+```sh
+npm ci
+npm run build
+npx --yes serve dist
+```
+
+Buka alamat lokal yang dicetak terminal. Hasil build juga bisa dibuka langsung dari dist/index.html atau dist/3d.html. Kedua file saling tertaut dengan path relatif dan memuat aset masing-masing secara inline.
+
+## Publikasi
+
+GitHub Pages memakai GitHub Actions. Push ke main menjalankan .github/workflows/deploy.yml untuk membangun dan menerbitkan dist. Untuk fork, pilih GitHub Actions di Settings → Pages.
+
+Di Vercel, impor repo, gunakan preset Other, root direktori proyek, perintah build npm run build dan output dist. Konfigurasi ada di vercel.json. Tidak perlu variabel lingkungan.
+
+## Struktur
+
+- 2.5D.js dan 3D.js mengatur kontrol, audio, dan waktu.
+- world.js dan stage.js membangun kota dan acara 3D. square.js mengatur penonton serta animasi 2.5D.
+- events.js dan round.js mengatur agenda, playlist, dan tantangan.
+- build.cjs menggabungkan modul dengan esbuild. HTML di root adalah templat.
+
+Latar 2.5D dibuat dengan ImageGen. Lisensi Pixelify Sans dan Three.js disertakan dalam FONT-LICENSE.txt dan THREE-LICENSE.txt.
