@@ -1,0 +1,97 @@
+// Additional memories follow the original six so older saves remain valid.
+spots.push(
+[-52,-47,'Prambanan','Baca relief','Di antara pahatan batu ada bentuk payung kecil.'],
+[-41,-57,'Pelataran timur','Cari ukiran','Kamu menemukan sepasang burung di sisi candi.'],
+[-62,-57,'Pelataran barat','Hitung arca','Satu, dua, tiga… ada seekor kucing menyamar.'],
+[0,-52,'Jalan Utara','Baca jadwal','Kereta terakhir malam ini berangkat pukul 23.45.'],
+[52,-48,'Stasiun Utara','Ambil tiket','Satu tiket peron terselip di bawah papan nama.'],
+[52,-21,'Jalur timur','Tunggu KRL','Kereta meluncur melewati atap pertokoan.'],
+[-52,-6,'Gang Sela','Cari nomor kos','Di depan kamar tujuh, sandal basah berjejer rapi.'],
+[-38,7,'Burjo malam','Pesan mi','Mi rebus dengan telur. Kuahnya menghangatkan tanganmu.'],
+[-52,20,'Gang jemuran','Angkat jemuran','Satu kaus kering berhasil diselamatkan.'],
+[-38,50,'Sate keliling','Pesan sate','Tiga tusuk sate hangat sudah dibungkus.'],
+[-31,50,'Gerobak kopi','Seduh kopi','Aroma kopi arang terbawa sampai ke jalan.'],
+[-24,50,'Pasar malam','Ke festival','Lampion sudah menyala.'],
+[-17,50,'Panggung jalanan','Ke konser','Suara drum terdengar dari balik tenda.'],
+[0,52,'Malioboro','Buat kenangan','Cahaya pertokoan memenuhi ujung jalan.'],
+[52,54,'Gerbang neon','Lewati gerbang','Lentera bergoyang di atas kepalamu.'],
+[39,59,'Kedai ramen','Pesan ramen','Terdengar suara mangkuk dan sendok dari dapur.'],
+[66,59,'Papan cahaya','Temukan simbol','Di balik neon merah tersimpan gambar bintang.'],
+[-52,78,'Jembatan barat','Lihat sungai','Tiga helai daun mengapung mengikuti arus.'],
+[0,78,'Kali Code','Bersandar','Pantulan lampu terpecah oleh rintik hujan.'],
+[52,78,'Jembatan timur','Lihat ke utara','Neon pertokoan terlihat sampai ke sini.'],
+[0,98,'Monas','Lihat puncak','Api keemasan itu masih tampak di tengah hujan.'],
+[0,110,'Pelataran Monas','Hitung langkah','Dari Tugu ke Monas, akhirnya sampai juga.'],
+[-14,97,'Air mancur','Buat harapan','Koinmu tenggelam bersama satu harapan kecil.'],
+[52,104,'Sudirman','Amati gedung','Di lantai atas, masih ada yang lembur.'])
+const guide=document.createElement('button')
+guide.id='guide';guide.title='Peta kota (Tab)';guide.setAttribute('aria-label','Peta kota')
+guide.innerHTML='<canvas width="228" height="186"></canvas><span></span>'
+game.append(guide)
+const mini=guide.firstChild.getContext('2d')
+const markerGeo=new T.OctahedronGeometry(.36)
+const beacons=new T.InstancedMesh(markerGeo,new T.MeshBasicMaterial(),spots.length)
+beacons.frustumCulled=false;cityGroup.add(beacons)
+function paintMap(c,big){
+ const width=c.canvas.width,height=c.canvas.height
+ const unit=big?Math.min(width/160,height/208):2.45
+ const x0=big?0:player.x,z0=big?26:player.y
+ c.save();c.fillStyle='#0b112a';c.fillRect(0,0,width,height)
+ c.translate(width/2,height/2);c.scale(unit,unit);c.translate(-x0,-z0)
+ c.fillStyle='#202847';c.fillRect(-71,-71,142,194)
+ c.fillStyle='#394361'
+ for(let a=-52;a<=52;a+=26)c.fillRect(a-1,-71,2,194)
+ for(let b=-52;b<=104;b+=26)c.fillRect(-71,b-1,142,2)
+ c.fillStyle='#0f7792';c.fillRect(-71,72,142,12)
+ c.fillStyle='#526181'
+ for(let a of avenues)c.fillRect(a-4,-71,8,194)
+ for(let b of crossroads)c.fillRect(-71,b-4,142,8)
+ if(path.length){
+  c.beginPath();c.moveTo(player.x,player.y)
+  for(let i=path.length-1;i>=0;i--)c.lineTo(...path[i])
+  c.strokeStyle='#61f5ef';c.lineWidth=1.28;c.stroke()
+  c.strokeRect(path[0][0]-2,path[0][1]-2,4,4)
+ }
+ spots.forEach(([x,z],i)=>{c.beginPath();c.arc(x,z,big?1.65:1.32,0,7);c.fillStyle=found.has(i)?'#63e9ce':'#ffcd73';c.fill()})
+ if(big){
+  c.textAlign='center';c.lineWidth=1.7;c.font='bold 4.65px system-ui';c.lineJoin='round'
+  for(const [i,x,z] of [[0,1,-8],[1,-46,-62],[2,34,-60],[3,-48,-14],[4,-22,41],[5,49,43],[6,24,80],[7,1,119]]){
+   c.strokeStyle='#0a1026';c.strokeText(districts[i],x,z);c.fillStyle='#fff';c.fillText(districts[i],x,z)
+  }
+ }
+ c.translate(player.x,player.y);c.rotate(angle)
+ c.beginPath();c.moveTo(0,-4.7);c.lineTo(3.4,3);c.lineTo(0,2);c.lineTo(-3.4,3);c.closePath()
+ c.lineWidth=.8;c.strokeStyle='#000';c.stroke();c.fillStyle='#ff6680';c.fill();c.restore()
+}
+let lastMap=-1
+function updateGuide(){
+ const active=eventMode===2
+ guide.hidden=!active;beacons.visible=active&&!rest
+ if(!active||rest)return
+ if(t-lastMap>.1){paintMap(mini,false);guide.lastChild.textContent='Peta · '+found.size+'/'+spots.length;lastMap=t}
+ let n=0
+ spots.forEach(([x,z],i)=>{
+ if(found.has(i)||Math.hypot(player.x-x,player.y-z)>34)return
+ m.makeRotationY(t);m.setPosition(x,1.32+Math.sin(t*2+i)*.16,z)
+ beacons.setMatrixAt(n,m);beacons.setColorAt(n++,new T.Color(0xffce48))
+ })
+ beacons.count=n;beacons.instanceMatrix.needsUpdate=true;if(beacons.instanceColor)beacons.instanceColor.needsUpdate=true
+}
+function mapOpen(){
+ if(eventMode!==2||rest)return
+ pointer=null;stick=[0,0];keys={}
+ options.hidden=true;entries.hidden=false;titleText.textContent='Peta · '+Math.round(found.size*100/spots.length)+'%'
+ entries.innerHTML='<canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>'
+ const atlas=$('atlas');paintMap(atlas.getContext('2d'),true)
+ atlas.onclick=e=>{
+ const r=atlas.getBoundingClientRect()
+ route(((e.clientX-r.left)/r.width-.5)*160,26+((e.clientY-r.top)/r.height-.5)*208)
+ panel.close()
+ }
+ $('openList').onclick=()=>{panel.close();menu(false)}
+ panel.showModal();panel.scrollTop=0
+}
+guide.onclick=mapOpen
+window.addEventListener('keydown',e=>{
+ if(e.key==='Tab'&&!document.querySelector('dialog[open]')&&eventMode===2&&!rest){e.preventDefault();mapOpen()}
+})

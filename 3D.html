@@ -41,7 +41,13 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 @media(max-width:760px){#song,#skip{display:none}#playlist{font-size:14px}footer .row{gap:4px}footer button{padding:0 9px}header,footer{left:8px;right:8px}#place{font-size:14px;padding:0 8px}#stamp{top:62px;left:9px}#use{font-size:14px}}
 @media(max-width:369px){#full,#weather{display:none}}
 @media(max-height:510px){#use{bottom:60px}#stamp{top:59px}}
-/*MENU_STYLE*/</style>
+/*MENU_STYLE*/
+#guide{position:absolute;top:72px;left:14px;display:grid;gap:3px;padding:4px 4px 3px;color:#fcdfa5;font-size:14px}
+#guide canvas,#atlas{position:static;width:114px;height:93px;pointer-events:none;border-radius:6px}
+#atlas{display:block;pointer-events:auto;width:auto;height:min(54dvh,96vw,455px);margin:12px auto;max-width:100%;touch-action:manipulation}
+.idle #guide{display:none}
+@media(max-width:600px),(max-height:520px){#guide{top:64px;left:8px;font-size:12px}#guide canvas{width:84px;height:68px}}
+</style>
 <main id="game">
 <canvas id="view"></canvas>
 <header><button id="place" title="Buku kenangan"><span class=gold id=pin></span>Tugu Jogja</button><div class=row><div class=chip><span id=weather></span><span id=clock>22:30</span></div><button id=book aria-label="Buku kenangan" title="Buku kenangan"></button></div></header>
@@ -52,7 +58,7 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 <label>Zoom kamera<input id=zoom type=range min=55 max=170 value=100></label>
 <label>Musik<input id=vol type=range value=60></label>
 <label>Hujan<input id=rainvol type=range value=45></label>
-<div class=row><button id=sound>Putar suara</button><button id=eco>Hemat daya</button></div><p>neduh. · Tugu Jogja 3D · v0.3 · 50%</p></div></dialog><div id=stamp hidden></div>
+<div class=row><button id=sound>Putar suara</button><button id=eco>Hemat daya</button></div><p>neduh. · Tugu Jogja 3D · v0.3 · 75%</p></div></dialog><div id=stamp hidden></div>
 <dialog id=venues><div class=row><h2>Agenda malam</h2><button style="margin-left:auto" id=exitVenues aria-label=Tutup>✕</button></div>
 <p>Pilih suasana. Musik tetap berjalan saat kamu berpindah.</p>
 <div id=venueList><button>♫  Konser Hujan</button><button>✦  Festival Lampion</button><button>⌂  Tugu Jogja</button><button id=tryRace>★ Tantangan 45 detik</button><button id=backHome>Menu utama</button></div></dialog>

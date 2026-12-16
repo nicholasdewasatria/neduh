@@ -8,7 +8,7 @@ for (const name of ["2.5D", "3D"]) {
     .replace("// WORLD", () => (is3 ? read("world.js").replace("// BLOCKS",()=>read("blocks.js").replace("// DISTRICTS",()=>read("districts.js"))).replace("// NAVIGATION",()=>read("nav.js")) : ""))
     .replace("// EXTRAS", () =>
       is3
-        ? read("stage.js")
+        ? read("stage.js")+"\n"+read("atlas.js")
         : 'const plates=["data:image/jpeg;base64,' +
           base("concert.jpg") +
           '","data:image/jpeg;base64,' +

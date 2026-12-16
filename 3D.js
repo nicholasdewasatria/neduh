@@ -165,11 +165,11 @@ function interact() {
     }
   }
   if (near === 1) heart = t;
-  if (near === 5) trainAt = t - 4;
+  if(near===11)trainAt=t-9; if(near===17||near===18){changeEvent(near===17?1:0);return} if (near === 5) trainAt = t - 4;
   say(
-    (fresh ? "★ " + found.size + "/6   " : "") +
+    (fresh ? "★ " + found.size + "/"+spots.length+"   " : "") +
       spots[near][4] +
-      (fresh && found.size === 6 ? "  Semua kenangan ditemukan!" : ""),
+      (fresh && found.size === spots.length ? "  Semua kenangan ditemukan!" : ""),
     3800,
   );
 }
@@ -186,7 +186,7 @@ function menu(opt) {
   pauseWalk();
   options.hidden = !opt;
   entries.hidden = opt;
-  titleText.textContent = opt ? "Pengaturan" : "Kenangan  " + found.size + "/6";
+  titleText.textContent = opt ? "Pengaturan" : "Kenangan  " + found.size + "/"+spots.length+"";
   if (!opt) {
     entries.innerHTML =
       "<p>Pilih tempat untuk berjalan ke sana. Saat tiba, pilih aksi yang muncul.</p>";
@@ -418,7 +418,7 @@ function frame(now) {
   }
   camera(dt);
   tickRound();
-  pulse();
+  updateGuide();pulse();
   nearby();
   draw();
   const minutes = (1350 + Math.floor(t / 60)) % 1440;
