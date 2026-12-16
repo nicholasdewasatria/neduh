@@ -81,17 +81,26 @@ function roadMark(x, z, w, d) {
 batch();
 const monumentStart = data.length;
 const square = (y, w, h, c) => box(0, y, 0, w, h, w, c);
-square(0, 4.65, 0.25, 0x86717c);
-square(0.25, 4.3, 0.14, 0x493843);
+// Voxel strips form the concentric paving and grass without new draw calls.
+const islandRadius = 4.55;
+function islandLayer(radius,y,h,c) {
+  const step = radius / 24;
+  for(let i=-24;i<24;i++){
+    const z=(i+.5)*step;
+    box(0,y,z,2*Math.sqrt(radius*radius-z*z),h,step,c);
+  }
+}
+islandLayer(islandRadius,0,.19,0x90828a);
+islandLayer(4.42,.19,.06,0x756d7b);
+islandLayer(3.17,.25,.08,0xc7ab8a);
+islandLayer(3.05,.33,.06,0x36522d);
 for (let i = 0; i < 4; i++)
   square(0.39 + i * 0.17, 3.6 - i * 0.4, 0.17, i === 1 ? 0xffc085 : cream);
 square(1.07, 1.91, 2.18, 0xffbf79);
 for (let a of [-1, 1]) {
   for (let b of [-1, 1]) {
     box(a * 0.89, 1.1, b * 0.89, 0.22, 2.18, 0.22, white);
-    box(2 * a, 0.37, 2 * b, 0.3, 0.57, 0.3, 0xa06127);
-    box(2 * a, 0.94, 2 * b, 0.29, 0.32, 0.29, lamp);
-    shine(2 * a, 1, 2 * b, "#ffa335", 1.8);
+
   }
   for (let [w, h, d, c] of [
     [1.34, 1.68, 0.04, white],
@@ -102,10 +111,7 @@ for (let a of [-1, 1]) {
     box(0, 2.16 - h / 2, 0.96 * a, w, h, d, c);
     box(0.96 * a, 2.16 - h / 2, 0, d, h, w, c);
   }
-  for (let k = -1; k <= 1; k++) {
-    box(k * 0.64, 0.39, 2 * a, 0.56, 0.35, 0.42, 0x487533);
-    box(2 * a, 0.39, k * 0.64, 0.42, 0.35, 0.56, 0x487533);
-  }
+
 }
 square(3.25, 2.1, 0.23, gold);
 square(3.48, 2.4, 0.17, white);

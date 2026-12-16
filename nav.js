@@ -25,7 +25,7 @@ function free(x, z) {
   if (Math.abs(z + 24) < 1.05 && Math.abs(((x + 88) % 8) - 4) < 1.05)
     return false;
   if (Math.abs(x) > 22 || Math.abs(z) > 22) return true;
-  if (Math.max(Math.abs(x), Math.abs(z)) < 2.85) return false;
+  if (Math.hypot(x, z) < islandRadius + 0.35) return false;
   if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
     return false;
   if (
