@@ -2,6 +2,17 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Pasang Neduh dan main offline
+
+Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.
+
+- Di Chrome atau Edge, pilih **Pasang Neduh** lalu ikuti dialog pemasangan jika tersedia.
+- Di iPhone atau iPad, buka dengan Safari dan pilih **Bagikan → Tambahkan ke Layar Utama**. Jika tersedia, aktifkan **Buka sebagai App Web**.
+- Buka aplikasi dari ikonnya sekali saat masih online dan pastikan status **Siap offline** muncul di aplikasi sebelum memutus internet. Aplikasi membuka kota 3D lebih dulu dan beralih ke 2.5D jika WebGL 2 tidak tersedia.
+- Buka kembali saat online untuk mendapat versi terbaru. Menghapus data situs juga bisa menghapus progres dan data offline. Lagu dari perangkat perlu dipilih ulang setiap sesi.
+
+Untuk menguji PWA lokal, gunakan localhost setelah build. Membuka HTML sebagai file langsung hanya menjalankan game tanpa pemasangan. Publikasikan seluruh isi dist melalui HTTPS agar manifest, ikon, dan service worker tersedia.
+
 ## v0.3 · Jelajahi kota 3D
 
 Pilih **Jelajahi kota · 8 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.

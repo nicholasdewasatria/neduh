@@ -87,3 +87,16 @@ fs.writeFileSync(
     .replace("__REVISION__", hash.digest("hex").slice(0, 16))
     .replace("__FILES__", JSON.stringify(files)),
 );
+
+// Fail the build when a manifest entry points outside the offline package.
+const manifest = JSON.parse(read("dist/manifest.webmanifest"));
+const resources = [
+  manifest.start_url,
+  ...manifest.icons.map(icon => icon.src),
+  ...manifest.shortcuts.map(item => item.url),
+];
+for (const url of resources) {
+  if (!url.startsWith("./") || !files.includes(url.slice(2))) {
+    throw new Error("Missing offline resource " + url);
+  }
+}
