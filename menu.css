@@ -90,3 +90,22 @@ body:has(#startMenu[open]) #use {
     margin: 2px 0;
   }
 }
+#appPanel {
+  margin-top: 10px;
+  border-top: 1px solid #353e63;
+  padding-top: 8px;
+  color: #99e9cf;
+  font-size: 14px;
+}
+#startMenu #installApp {
+  display: inline-flex;
+  font-size: 15px;
+  width: auto;
+  margin: 0 10px 0 0;
+  min-height: 40px;
+  color: #ffdb89;
+}
+#installHint {
+  margin-bottom: 0;
+  font-size: 14px;
+}
