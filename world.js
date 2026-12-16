@@ -51,8 +51,9 @@ function box(x, y, z, w, h, d, col) {
 }
 function batch(parent = cityGroup) {
   let mesh = new T.InstancedMesh(cube, material, data.length);
-  data.forEach(([x, y, z, w, h, d, c], i) => {
-    m.makeScale(w, h, d);
+  data.forEach(([x, y, z, w, h, d, c, yaw], i) => {
+    if (yaw) m.makeRotationY(yaw).scale(v(w,h,d));
+    else m.makeScale(w, h, d);
     m.setPosition(x, y, z);
     mesh.setMatrixAt(i, m);
     mesh.setColorAt(i, new T.Color(c));
@@ -132,6 +133,28 @@ shine(0, 2.4, 0, "#ffac51", 5);
 for (let i = monumentStart; i < data.length; i++) {
   data[i][1] *= 1.13;
   data[i][4] *= 1.13;
+}
+// Tangent rails share the monument's instanced geometry.
+for(let i=0;i<64;i++){
+  const t=i*Math.PI/32, sx=Math.sin(t), sz=Math.cos(t);
+  function rail(r,y,w,h,d,c){
+    data.push([r*sx,y+h/2,r*sz,w,h,d,c,t]);
+  }
+  rail(4.54,.055,.46,.14,.12,0xffb431);
+  rail(4.54,.19,.46,.065,.11,0xfff397);
+  rail(4.28,.25,.058,.74,.058,0xbe653b);
+  rail(4.28,.95,.43,.052,.065,0xe59550);
+  rail(4.28,.43,.43,.05,.055,0xb55936);
+  rail(3.14,.43,.32,.045,.05,0xffdf78);
+  if(i%4===0){
+    rail(4.28,.25,.21,.27,.21,0x9b7161);
+    rail(4.28,.52,.21,.075,.21,lamp);
+    shine(4.56*sx,.2,4.56*sz,"#ff910d",1.85);
+  }
+  if(i%16===0){
+    rail(2.78,.4,.46,.19,.23,ink);
+    rail(2.78,.59,.4,.06,.2,white);
+  }
 }
 const monument = batch();
 function pole(x, z) {
