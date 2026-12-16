@@ -172,7 +172,8 @@ function pole(x, z) {
 }
 for (let a of [-1, 1])
   for (let b of [-1, 1]) {
-    pole(a * 6.55, b * 6.55);
+    if (a === -1 && b === -1) pole(-6.55,-13);
+    else pole(a * 6.55, b * 6.55);
     pole(a * 6.5, b * 17);
     pole(a * 17, b * 6.5);
   }
@@ -314,10 +315,38 @@ for (let i = 0; i < 6; i++)
   box(-8.56, 4.42 + i * 0.69, 9.35, 0.12, 0.22, 0.56, white);
 building(13, -13, 8, 8, 6, 2);
 sign(13, 3.15, -8.83, "MINIMART", 0xe8193c, 0.151);
-building(-13, -13, 8, 8, 8, 1);
-sign(-13, 3.4, -8.8, "KOPI", 0x007aaa, 0.21);
-for (let i = 0; i < 3; i++)
-  box(-13, 5.5 + i * 0.55, -8.95, 7, 0.14, 0.16, cyan);
+// Corner coffee house, with two street-facing galleries and a stepped gable.
+box(-14,.19,-14,9,8.85,9,0xc1b9b4);
+for(let axis=0;axis<2;axis++){
+  const face=(u,y,p,w,h,d,c)=>axis ? box(p,y,u,d,h,w,c):box(u,y,p,w,h,d,c);
+  for(let floor=0;floor<3;floor++){
+    const y=.25+floor*2.93;
+    face(-14,y,-9.23,9.7,.19,1.35,0xe4d4b9);
+    for(let j=0;j<4;j++){
+      const u=-10.75-2.15*j;
+      face(u,y+.38,-9.45,1.44,2.05,.18,0x54414a);
+      face(u,y+.52,-9.33,1.16,1.78,.11,floor===2?0x36415d:floor?0xffca72:lamp);
+      face(u,y+.49,-9.24,.075,1.82,.09,0x624844);
+      face(u,y+1.82,-9.24,1.24,.085,.09,0x624844);
+      face(u+.96,y,-9.08,.23,2.93,.38,0xe6d7c0);
+      if(!floor) shine(axis?-9:u,1.7,axis?u:-9,"#ffad42",3);
+    }
+    if(floor){
+      face(-14,y+.94,-8.65,9.55,.13,.19,cream);
+      for(let j=0;j<26;j++)face(-18.5+j*.36,y+.17,-8.65,.12,.8,.13,0xe5d7c3);
+    }
+  }
+  face(-14,8.94,-9.35,9.68,.26,1.28,white);
+  face(-14,.22,-8.14,8.7,.64,.55,0x244b39);
+}
+for(let i=0;i<12;i++){
+  const width=9.98-i*.8;
+  box(-14,9.2+i*.3,-14,width,.31,9.94,0x23253b);
+  box(-14,9.2+i*.3,-9.02,width,.31,.26,0xebe1d2);
+}
+box(-14,9.58,-8.85,.58,1.43,.15,blue);
+box(-14,9.58,-8.73,.1,1.43,.12,gold);
+sign(-14,3.52,-8.47,"KOPI",0x805031,.14);
 // Angkringan and Oyen
 box(-7.9, 0.53, 13, 1.35, 0.75, 3.3, 0x8b4025);
 box(-7.9, 1.28, 13, 1.65, 0.12, 3.5, 0xe28134);
@@ -365,11 +394,7 @@ for (let a of [-1, 1]) {
   for (let j = -96; j <= 96; j += 2)
     box(j, 5.8, -24 + a * 1.48, 0.1, 0.43, 0.1, blue);
 }
-// Vertical storefront accent lights, storefront frames, bollards
-for (let i = 0; i < 4; i++) {
-  box(-8.82, 4.15 + i * 0.88, -10, 0.23, 0.69, 0.55, i % 2 ? pink : cyan);
-  box(-8.84, 4.15 + i * 0.88, -15, 0.23, 0.69, 0.55, cyan);
-}
+// Storefront frames and bollards
 for (let x of [9.3, 10.8, 12.35, 13.9, 15.45, 16.8]) {
   box(x, 0.2, -8.87, 0.09, 2.5, 0.2, dark);
 }
@@ -739,7 +764,7 @@ function draw() {
   hero(player.x, player.y, heading, player.phase);
   npc(
     -7.6,
-    -11 + 4 * Math.sin(0.39 * t),
+    -15 + 3 * Math.sin(0.39 * t),
     Math.cos(0.39 * t) > 0 ? 0 : Math.PI,
     t * 7,
   );
