@@ -184,7 +184,7 @@ function pedestrianFrame() {
     const x = p.x + p.dx * f,
       z = p.z + p.dz * f;
     const phase = Math.sin(f * p.length * 4.6);
-    const height = (onPavement(x,z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
+    const height = (onPavement(x, z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
     const yaw = Math.atan2(p.dx, p.dz) + (trip > 1 ? Math.PI : 0);
     bodyMatrix.makeRotationY(yaw);
     bodyMatrix.multiply(stepOffset.makeScale(p.scale, p.scale, p.scale));

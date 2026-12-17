@@ -227,6 +227,16 @@ function paintMap(c, big) {
   c.fillStyle = "#526181";
   for (let a of avenues) c.fillRect(a - 4, -71, 8, 194);
   for (let b of crossroads) c.fillRect(-71, b - 4, 142, 8);
+  for (const s of [-1, 1]) {
+    const ns = northSouth(s),
+      ew = eastWest(s);
+    c.fillRect(-ns, Math.min(0, s * 24), ns * 2, 24);
+    c.fillRect(Math.min(0, s * 24), -ew, 24, ew * 2);
+  }
+  c.beginPath();
+  c.arc(0, 0, islandRadius, 0, 2 * Math.PI);
+  c.fillStyle = "#245443";
+  c.fill();
   if (path.length) {
     c.beginPath();
     c.moveTo(player.x, player.y);

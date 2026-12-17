@@ -21,7 +21,8 @@ function free(x, z) {
   const a = offset(x),
     b = offset(z);
   const central = Math.abs(x) < 26 && Math.abs(z) < 26;
-  if (!central && Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59) return false;
+  if (!central && Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59)
+    return false;
   if (!central && a > 7.5 && a < 20.5 && b > 7.5 && b < 20.5) return false;
   if (
     Math.abs(z + 52) < 1.05 &&
@@ -32,14 +33,21 @@ function free(x, z) {
     return false;
   if (!central) return true;
   if (Math.hypot(x, z) < islandRadius + 0.35) return false;
-  if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
+  if (lampBases.some(([a, b]) => Math.hypot(x - a, z - b) < 0.52)) return false;
+  if (
+    Math.hypot(Math.abs(x) - (z < 0 ? 7.5 : 9), Math.abs(z) - 22) < 0.8 ||
+    Math.hypot(Math.abs(x) - 21, Math.abs(z) - (x < 0 ? 10 : 11)) < 0.8
+  )
     return false;
-  if (Math.hypot(Math.abs(x) - (z < 0 ? 7.5 : 9), Math.abs(z) - 22) < 0.8 ||
-      Math.hypot(Math.abs(x) - 21, Math.abs(z) - (x < 0 ? 10 : 11)) < 0.8) return false;
   // Test in the same local frame used to author the shops and garden.
-  const [dx, dz] = x < 0
-    ? z < 0 ? corners.cafe : corners.stall
-    : z < 0 ? corners.shop : corners.garden;
+  const [dx, dz] =
+    x < 0
+      ? z < 0
+        ? corners.cafe
+        : corners.stall
+      : z < 0
+        ? corners.shop
+        : corners.garden;
   x -= dx;
   z -= dz;
   if (Math.hypot(Math.abs(x) - 14, z - 7.9) < 0.8) return false;

@@ -226,7 +226,9 @@ for (let i = 0; i < 64; i++) {
   }
 }
 const monument = batch();
+const lampBases = [];
 function pole(x, z) {
+  lampBases.push([x, z]);
   box(x, 0.2, z, 0.46, 0.38, 0.46, 0x244335);
   box(x, 0.51, z, 0.17, 3.68, 0.17, 0x185044);
   for (let y of [0.7, 3.7, 4.15]) box(x, y, z, 0.24, 0.11, 0.24, gold);
@@ -391,12 +393,20 @@ function building(x, z, w, d, h, kind = 0) {
 }
 // Move whole corner models once before instancing, keeping the rail line fixed.
 const corners = {
-  cafe: [0, -3], shop: [0, -4], stall: [-2.5, 3], garden: [1.5, 4],
+  cafe: [0, -3],
+  shop: [0, -4],
+  stall: [-2.5, 3],
+  garden: [1.5, 4],
 };
 function placeCorner(item) {
-  const [dx, dz] = item[2] < 0
-    ? item[0] < 0 ? corners.cafe : corners.shop
-    : item[0] < 0 ? corners.stall : corners.garden;
+  const [dx, dz] =
+    item[2] < 0
+      ? item[0] < 0
+        ? corners.cafe
+        : corners.shop
+      : item[0] < 0
+        ? corners.stall
+        : corners.garden;
   item[0] += dx;
   item[2] += dz;
 }
@@ -708,7 +718,15 @@ sign(-12.3, 6.12, -11.4, "NDALEM", 0x245842, 0.143);
 for (let side of [-1, 1]) {
   tree(side < 0 ? -16.5 : 15.5, side < 0 ? 10.9 : 11.9);
   for (let i = 0; i < 4; i++) {
-    box(side * 7.05, 4.19 + 0.11 * i, side < 0 ? 8.55 : 9.55, 0.76 - i * 0.18, 0.11, 0.23, gold);
+    box(
+      side * 7.05,
+      4.19 + 0.11 * i,
+      side < 0 ? 8.55 : 9.55,
+      0.76 - i * 0.18,
+      0.11,
+      0.23,
+      gold,
+    );
   }
   shine(side * 7.05, 3.3, side < 0 ? 8.98 : 9.98, "#ff8f23", 2.5);
 }
@@ -796,11 +814,7 @@ function walker(col, top) {
     group.visible = !(fps && col === 0xffac01);
     group.position.set(
       x,
-      Math.abs(z - 78) < 6.1
-        ? 0.36
-        : onPavement(x, z)
-          ? 0.22
-          : 0.03,
+      Math.abs(z - 78) < 6.1 ? 0.36 : onPavement(x, z) ? 0.22 : 0.03,
       z,
     );
     group.rotation.y = dir;
@@ -917,7 +931,7 @@ function camera(dt) {
     );
     if (eye.aspect !== W / H || eye.fov !== fov) mirrorTick = -1;
     if (shopping) {
-      if (porch) focus.set(6.76, 2.12, -16.35);
+      if (porch) focus.set(5.55, 2.12, -14);
       else focus.set(13, 2.05, -14.36);
     } else if (cafeVisit) {
       if (balcony) focus.set(-11.2, 5.08, -11.5);
@@ -998,9 +1012,18 @@ function move(dt) {
   if (u || z) path = [];
   const auto = path.length;
   const sprint = keys.shift || (running && eventMode === 2);
-  const speed = eventMode === 2 && !auto
-    ? sprint ? 5.6 : fps ? 2.65 : 3.4
-    : sprint ? 10.5 : fps ? 4.1 : 5.9;
+  const speed =
+    eventMode === 2 && !auto
+      ? sprint
+        ? 5.6
+        : fps
+          ? 2.65
+          : 3.4
+      : sprint
+        ? 10.5
+        : fps
+          ? 4.1
+          : 5.9;
   const len = speed * dt;
   if (auto) {
     let [x, y] = path.at(-1);
