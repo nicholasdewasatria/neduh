@@ -536,6 +536,7 @@ function frame(now) {
       move(dt);
   }
   streetSound(Math.hypot(player.x - prevX, player.y - prevY));
+  platformFrame(dt);
   camera(dt);
   tickRound();
   updateGuide();

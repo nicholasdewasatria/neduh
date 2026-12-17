@@ -1147,7 +1147,7 @@ function draw() {
     y = 24 - ((t * 16 + y) % 24);
     x += focus.x + y * 0.11;
     z += focus.z;
-    if (y < 3.9 && sheltered(x, z)) y = -1;
+    if (y < 5.12 && sheltered(x, z)) y = -1;
     let offset = 6 * i;
     rainArray[offset] = x;
     rainArray[offset + 1] = y;

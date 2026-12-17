@@ -197,7 +197,7 @@ spots.push(
     35,
     "Lobi stasiun",
     "Cek keberangkatan",
-    "Kereta malam berangkat pukul 23.45 dari peron satu.",
+    "Peron 1 di depan. Papan jadwal ada di atas jalur.",
   ],
 );
 spots.push(

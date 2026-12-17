@@ -105,7 +105,7 @@ const platformSpots = [
     -23,
     35,
     "Peron 1",
-    "Lihat jalur satu",
+    "Cek waktu kereta",
     "Di balik garis kuning, dua rel berkilau diterpa hujan.",
     0.89,
   ],
@@ -146,6 +146,10 @@ const railMemory = new Map();
 function railAction(i) {
   const spot = railMemory.get(i);
   if (!spot) return false;
+  if (spot === platformSpots[0] || spot === platformSpots[4]) {
+    say("KA Neduh · Jalur 1 · " + railStatus());
+    return true;
+  }
   if (spot === platformSpots[2]) {
     if (fps) {
       aim = 0;
@@ -154,4 +158,152 @@ function railAction(i) {
     relax();
   } else say(spot[4]);
   return true;
+}
+// Each coach is assembled in station coordinates. Clip its box extents at the
+// two tunnel mouths on the CPU so no piece slides through the lobby or road.
+const railCycle = 48;
+let railTime = 0,
+  railActive = false,
+  railPhase = -1;
+function railStatus() {
+  if (railTime < 6) return "Masuk dalam " + Math.ceil(6 - railTime) + " dtk";
+  if (railTime < 15) return "Kereta masuk";
+  if (railTime < 31)
+    return "Berangkat dalam " + Math.ceil(34 - railTime) + " dtk";
+  if (railTime < 34) return "Pintu menutup";
+  if (railTime < 43) return "Kereta berangkat";
+  return "Masuk dalam " + Math.ceil(54 - railTime) + " dtk";
+}
+let ledStatus = "";
+const railGroup = new T.Group();
+cityGroup.add(railGroup);
+const departureBoard = printBoard(railGroup, -32, 3.93, 31.88, 0, 6.3, 0.93);
+box(-32, 3.44, 31.8, 6.48, 1, 0.1, 0x153041);
+for (const x of [-34, -30]) box(x, 4.44, 31.8, 0.09, 0.73, 0.08, 0x184953);
+batch(railGroup);
+function displayDeparture() {
+  const status = railStatus();
+  if (ledStatus === status) return;
+  ledStatus = status;
+  const c = departureBoard.image.getContext("2d");
+  c.fillStyle = "#111d36";
+  c.fillRect(0, 0, 512, 128);
+  c.textAlign = "center";
+  c.fillStyle = "#94e2dc";
+  c.font = "bold 36px monospace";
+  c.fillText("1   •   KA NEDUH", 256, 43);
+  c.fillStyle = "#ffca53";
+  c.font = "bold 49px monospace";
+  c.fillText(status.toUpperCase(), 256, 103, 485);
+  departureBoard.needsUpdate = true;
+}
+const doorCenters = [-37.7, -26.3];
+const sliding = new Map();
+for (const center of doorCenters) {
+  const z = 29.06;
+  box(center, 0.53, z, 11.22, 0.54, 2.75, 0x24304a);
+  box(center, 3.52, z, 11.2, 0.22, 2.83, 0x8994a5);
+  box(center, 3.74, z, 10.91, 0.14, 2.55, cream);
+  box(center, 3.88, z, 4, 0.18, 1.6, slate);
+  box(center, 1, 27.82, 11.18, 2.54, 0.16, 0xffd695);
+  box(center, 0.83, 29.4, 11.18, 0.26, 2.18, 0x68524d);
+  for (const s of [-1, 1]) {
+    const mid = center + s * 3.12;
+    box(mid, 0.86, 30.34, 4.86, 2.68, 0.21, 0xf4ecde);
+    box(mid, 1.18, 30.46, 4.86, 0.25, 0.08, 0xe44a23);
+    box(mid, 1.49, 30.46, 4.86, 0.12, 0.08, 0x264369);
+    box(mid, 3.23, 30.46, 4.86, 0.13, 0.08, 0xd64720);
+    box(center + s * 5.51, 0.78, z, 0.18, 2.76, 2.8, ink);
+    for (let j = 0; j < 3; j++) {
+      const x = center + s * (1.5 + 1.59 * j);
+      box(x, 1.86, 30.48, 1.42, 1.12, 0.06, 0x1e2840);
+      box(x, 1.97, 30.52, 1.24, 0.89, 0.05, j === 0 ? 0xffde83 : 0xffedbc);
+      box(x, 1.97, 30.56, 1.24, 0.17, 0.04, 0x865d55);
+      if (j !== 1) {
+        box(x, 2.1, 30.57, 0.59, 0.31, 0.03, 0x523e50);
+        box(x, 2.36, 30.57, 0.36, 0.33, 0.03, 0x473149);
+      }
+    }
+    for (let j = 0; j < 2; j++) {
+      const x = center + s * (3.5 + j * 0.92);
+      box(x, 0.33, z, 0.79, 0.81, 2.58, ink);
+      box(x, 0.44, 30.38, 0.53, 0.53, 0.12, 0x4a5262);
+    }
+    const first = data.length;
+    box(center + s * 0.35, 1.03, 30.35, 0.68, 2.15, 0.12, 0xed6226);
+    box(center + s * 0.35, 2, 30.42, 0.49, 0.92, 0.06, ink);
+    box(center + s * 0.35, 2.08, 30.455, 0.37, 0.76, 0.04, 0xffd68b);
+    for (let k = first; k < data.length; k++) sliding.set(k, s);
+  }
+  box(center, 3.17, 30.32, 1.39, 0.36, 0.18, 0x142641);
+  box(center, 3.27, 30.43, 1.1, 0.12, 0.07, gold);
+  box(center, 0.65, 30.48, 1.45, 0.16, 0.68, slate);
+  box(center, 0.39, 30.76, 1.45, 0.14, 0.57, cream);
+}
+// Sloped-looking front cab with a dark windshield and amber headlamps.
+box(-20.8, 1, 29.06, 0.6, 2.51, 2.68, cream);
+box(-20.43, 1.83, 29.06, 0.26, 1.32, 2.38, 0x16304c);
+box(-20.45, 0.68, 29.06, 0.41, 0.8, 2.69, 0xe6411b);
+for (const z of [28.16, 29.96]) box(-20.2, 1.13, z, 0.12, 0.32, 0.42, lamp);
+const coachParts = data;
+const express = batch(railGroup);
+express.frustumCulled = false;
+express.instanceMatrix.setUsage(T.DynamicDrawUsage);
+let lastOffset, lastDoor;
+function rollTrain(offset, door) {
+  express.visible = Math.abs(offset) < 25;
+  if (!express.visible || (offset === lastOffset && door === lastDoor)) return;
+  lastOffset = offset;
+  lastDoor = door;
+  for (let i = 0; i < coachParts.length; i++) {
+    const [x, y, z, w, h, d] = coachParts[i];
+    const u = x + offset + (sliding.get(i) || 0) * door * 0.695;
+    const a = Math.max(-44.45, u - w / 2),
+      b = Math.min(-19.65, u + w / 2);
+    if (b <= a) m.makeScale(0, 0, 0);
+    else m.makeScale(b - a, h, d).setPosition((a + b) / 2, y, z);
+    express.setMatrixAt(i, m);
+  }
+  express.instanceMatrix.needsUpdate = true;
+}
+function platformFrame(dt) {
+  railGroup.visible =
+    eventMode === 2 &&
+    Math.abs(player.y - 35) < (low ? 21 : 30) &&
+    player.x < (low ? 0 : 8);
+  if (!railGroup.visible) {
+    railActive = false;
+    return;
+  }
+  const inside =
+    player.x < -10 && player.x > -46 && player.y > 24 && player.y < 46;
+  if (inside && !railActive) {
+    railTime = 0;
+    railPhase = -1;
+  }
+  railActive = inside;
+  if (inside && !panel.open && !stall.open)
+    railTime = (railTime + dt) % railCycle;
+  const offset =
+    railTime < 15
+      ? -25 * ((15 - railTime) / 9) ** 2
+      : railTime > 34
+        ? 25 * ((railTime - 34) / 9) ** 2
+        : 0;
+  const door = clamp(Math.min(railTime - 15, 33.5 - railTime) / 1.35, 0, 1);
+  rollTrain(offset, door);
+  displayDeparture();
+  const phase =
+    railTime < 6
+      ? 0
+      : railTime < 15
+        ? 1
+        : railTime < 31
+          ? 2
+          : railTime < 34
+            ? 3
+            : 4;
+  if (railPhase !== phase) {
+    railPhase = phase;
+  }
 }
