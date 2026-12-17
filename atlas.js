@@ -260,9 +260,10 @@ function paintMap(c, big) {
 let lastMap = -1;
 function updateGuide() {
   const active = eventMode === 2;
+  switchView.hidden = !active;
   sprintKey.hidden = !active;
   guide.hidden = !active;
-  beacons.visible = active && !rest;
+  beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
   if (t - lastMap > 0.1) {
     paintMap(mini, false);

@@ -187,6 +187,7 @@ use.onclick = interact;
 
 // WORLD
 function pauseWalk() {
+  lookDrag=null;
   pointer = null;
   stick = [0, 0];
   keys = {};
@@ -270,6 +271,11 @@ view.onpointerdown = (e) => {
     relax();
     return;
   }
+  if(fps && (e.pointerType==="mouse" || e.offsetX>W*.42)){
+    view.setPointerCapture(e.pointerId);
+    lookDrag={id:e.pointerId,x:e.offsetX,y:e.offsetY};
+    return;
+  }
   if (pointer) return;
   view.setPointerCapture(e.pointerId);
   pointer = { id: e.pointerId, x: e.offsetX, y: e.offsetY, drag: false };
@@ -277,6 +283,14 @@ view.onpointerdown = (e) => {
   info.hidden = true;
 };
 view.onpointermove = (e) => {
+  if(lookDrag?.id===e.pointerId){
+    const speed=3.2/Math.max(420,Math.min(W,H));
+    aim-=(e.offsetX-lookDrag.x)*speed;
+    pitch=clamp(pitch-(e.offsetY-lookDrag.y)*speed*.68,-1.3,1.25);
+    lookDrag.x=e.offsetX; lookDrag.y=e.offsetY;
+    mirrorTick=-1;
+    return;
+  }
   if (pointer?.id !== e.pointerId) return;
   let x = e.offsetX - pointer.x,
     y = e.offsetY - pointer.y,
@@ -285,8 +299,9 @@ view.onpointermove = (e) => {
   stick = n > 8 ? [x / n, y / n] : [0, 0];
 };
 view.onpointerup = (e) => {
+  if(lookDrag?.id===e.pointerId){lookDrag=null;return;}
   if (pointer?.id !== e.pointerId) return;
-  if (!pointer.drag) {
+  if (!fps && !pointer.drag) {
     let [x, y] = groundPoint(pointer.x, pointer.y);
     if (eventMode !== 2) {
       venueRoute(x, y);
@@ -327,6 +342,7 @@ onkeydown = (e) => {
   }
   if (k === "i" || (rest && k === "escape")) relax();
   if (rest) return;
+  if (k === "c" && eventMode===2) switchView.click();
   if (k === "q") turn(-1);
   if (k === "r") turn(1);
   if (k === "e") interact();

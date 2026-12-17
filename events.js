@@ -59,6 +59,7 @@ function changeEvent(i) {
   zoom.value = 100;
   releaseAt = -100;
   if (is3) {
+    if (fps) perspective(false);
     tilt = i === 2 ? 0.66 : 0.4;
     player.x = i === 2 ? 2 : 0;
     player.y = i === 2 ? 6 : -4;

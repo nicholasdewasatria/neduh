@@ -104,6 +104,16 @@ $("venueList")
         changeEvent(i);
       }),
   );
+if (is3) {
+  const enter=document.createElement("button");
+  enter.id="startFPS";
+  enter.textContent="Tugu Jogja · FPS";
+  $("startTown").before(enter);
+  enter.onclick=()=>{
+    $("startTown").click();
+    perspective(true,true);
+  };
+}
 home();
 
 if (new URLSearchParams(location.search).get("mode") === "lite")

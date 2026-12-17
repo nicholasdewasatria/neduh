@@ -50,7 +50,7 @@ batch();
 
 function streamCity() {
   const range = low ? 75 : 92;
-  const visibleRadius = Math.max(
+  const visibleRadius = fps ? range : Math.max(
     range,
     Math.min(145, Math.hypot(cam.right, cam.top / Math.sin(tilt)) + 48),
   );

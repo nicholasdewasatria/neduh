@@ -12,7 +12,31 @@ if (!gl) {
 }
 const renderer = new T.WebGLRenderer({ canvas: view, context: gl }),
   scene = new T.Scene(),
-  cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 240);
+  ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 240);
+const eye = new T.PerspectiveCamera(64,1,.055,145);
+let cam = ortho, fps = false, pitch=.17, lookDrag=null;
+const switchView = document.createElement("button");
+switchView.id = "perspective";
+switchView.title = "Ganti kamera (C)";
+switchView.textContent = "FPS";
+$("spin").prepend(switchView);
+function perspective(enabled, spawn=false) {
+  pauseWalk();
+  fps = enabled;
+  cam = fps ? eye : ortho;
+  game.classList.toggle("fps",fps);
+  switchView.textContent = fps ? "Iso" : "FPS";
+  if (spawn) {
+    player.x=0;
+    player.y=17;
+    aim=0;
+  } else if (fps) aim=Math.atan2(player.x,player.y);
+  else aim=.69;
+  angle=aim;
+  pitch=.17;
+  mirrorTick=-1;
+}
+switchView.onclick=()=>perspective(!fps);
 scene.background = new T.Color(0x10152e);
 const cityGroup = new T.Group();
 scene.add(cityGroup);
@@ -529,6 +553,7 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
+    group.visible=!(fps && col===0xffac01);
     group.position.set(
       x,
       Math.abs(z - 78) < 6.1
@@ -653,6 +678,19 @@ leftCam.onclick = () => turn(-1);
 rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
+  if(fps){
+    focus.set(player.x,1.85,player.y);
+    eye.aspect=W/H;
+    eye.fov=clamp(64*100/zoom.value,48,86);
+    eye.position.copy(focus);
+    eye.rotation.set(pitch,angle,0,"YXZ");
+    eye.updateProjectionMatrix();
+    eye.updateMatrixWorld();
+    cutaway.value.z=0;
+    glow.position.set(0,0,0);
+    glow.material.size=view.height*.095;
+    return;
+  }
   const plazaView = clamp((28 - Math.hypot(player.x, player.y)) / 21, 0, 1);
   const h =
       ((eventMode !== 2
@@ -713,7 +751,7 @@ function move(dt) {
   let dx = u * Math.cos(angle) + z * Math.sin(angle),
     dy = z * Math.cos(angle) - u * Math.sin(angle);
   if (u || z) path = [];
-  let len = (keys.shift || (running && eventMode === 2) ? 10.5 : 5.9) * dt,
+  let len = (keys.shift || (running && eventMode === 2) ? 10.5 : fps ? 4.1 : 5.9) * dt,
     auto = path.length;
   if (auto) {
     let [x, y] = path.at(-1);
