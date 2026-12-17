@@ -414,10 +414,57 @@ for (let i = 0; i < 6; i++)
     3.8,
     i % 2 ? 0xeb6026 : 0xdd4a1a,
   );
-box(-7.87, 1.88, 13, 0.35, 0.52, 0.35, lamp);
-shine(-7.3, 1.94, 13, "#ff9a28", 3);
-for (let i = 0; i < 8; i++)
-  box(-7.6, 1.41, 12 + i * 0.29, 0.41, 0.21, 0.22, i % 2 ? gold : cream);
+// A striped awning shelters the counter. Keep the serving space clear.
+for (let i = 0; i < 11; i++) {
+  const z = 11.25 + i * 0.35;
+  box(-6.8, 2.52, z, 1.85, 0.095, 0.35, i % 2 ? 0xdf602a : 0xffac53);
+  box(-5.93, 2.38, z, 0.12, 0.14, 0.35, i % 2 ? 0xc54022 : 0xff8e3b);
+}
+for (const z of [11.69, 14.31]) {
+  box(-7.38, 1.97, z, 0.235, 0.39, 0.235, lamp);
+  box(-7.38, 2.36, z, 0.25, 0.14, 0.25, 0x8c4420);
+  box(-7.38, 1.94, z, 0.25, 0.05, 0.25, 0x8c4420);
+}
+box(-7.9, 1.41, 13, 0.45, 0.48, 0.57, 0x317569);
+box(-7.9, 1.89, 13, 0.47, 0.45, 0.45, 0xf2a467);
+box(-7.9, 2.32, 13, 0.51, 0.12, 0.5, 0x4a2527);
+for (const side of [-1, 1]) {
+  box(-7.66, 2.12, 13 + side * 0.11, 0.025, 0.055, 0.046, ink);
+  box(-7.75, 1.52, 13 + side * 0.34, 0.45, 0.14, 0.145, 0xffbe77);
+}
+box(-7.655, 2, 13, 0.025, 0.025, 0.1, 0x913e20);
+box(-7.1, 0.73, 13, 0.3, 0.16, 3.34, 0xaf5326);
+box(-7.75, 0.2, 13, 1.36, 0.34, 3.23, 0x673420);
+for (const z of [11.69, 14.31]) shine(-7.36, 2.03, z, "#ff9327", 2.1);
+for (let i = 0; i < 8; i++) {
+  const z = 11.84 + i * 0.29 + (i >= 4 ? 0.32 : 0);
+  box(-7.49, 1.41, z, 0.41, 0.12, 0.23, i % 2 ? 0xbd6327 : 0x487437);
+  if (i % 2) {
+    for (let j = 0; j < 3; j++)
+      box(
+        -7.64 + j * 0.15,
+        1.53,
+        z,
+        0.124,
+        0.085,
+        0.16,
+        j % 2 ? 0xffd463 : 0xd59542,
+      );
+    box(-7.43, 1.55, z, 0.55, 0.026, 0.029, cream);
+  } else {
+    box(-7.49, 1.53, z, 0.31, 0.066, 0.23, 0x629247);
+    box(-7.49, 1.59, z, 0.28, 0.016, 0.042, cream);
+  }
+}
+for (const z of [12.15, 13.85]) {
+  box(-8.45, 1.48, z, 0.14, 0.68, 0.16, 0x8f4121);
+  box(-8.45, 2.09, z, 0.15, 0.13, 0.17, 0xe9501b);
+  box(-8.45, 1.68, z, 0.15, 0.24, 0.17, cream);
+}
+box(-7.669, 1.9, 13, 0.024, 0.3, 0.12, 0xf7cc76);
+for (const a of [-1, 1])
+  box(-7.66, 2.19, 13 + a * 0.11, 0.03, 0.021, 0.076, 0x532529);
+
 box(-7, 0.44, 10, 0.73, 0.44, 0.44, 0xff8124);
 box(-6.61, 0.7, 10, 0.55, 0.51, 0.53, 0xff9630);
 box(-7.4, 0.58, 10, 0.11, 0.58, 0.1, gold);
@@ -722,7 +769,8 @@ function camera(dt) {
       eye.fov !== clamp((72 * 100) / zoom.value, 48, 86)
     )
       mirrorTick = -1;
-    focus.set(player.x, 2.32, player.y);
+    if (stall.open) focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
+    else focus.set(player.x, 2.32, player.y);
     eye.aspect = W / H;
     eye.fov = clamp((72 * 100) / zoom.value, 48, 86);
     eye.position.copy(focus);
@@ -885,6 +933,7 @@ function draw() {
     y = 24 - ((t * 16 + y) % 24);
     x += focus.x + y * 0.11;
     z += focus.z;
+    if (x > -8.9 && x < -5.9 && Math.abs(z - 13) < 1.95 && y < 2.53) y = -1;
     let offset = 6 * i;
     rainArray[offset] = x;
     rainArray[offset + 1] = y;
@@ -913,5 +962,5 @@ function draw() {
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if (fps) drawUmbrella();
+  if (fps && !stall.open) drawUmbrella();
 }

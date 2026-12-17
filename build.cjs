@@ -28,7 +28,7 @@ for (const name of ["2.5D", "3D"]) {
       is3
         ? read("ambience.js") +
           "\n" +
-          read("street.js") +
+          read("stall.js") + "\n" + read("street.js") +
           "\n" +
           read("umbrella.js") +
           "\n" +

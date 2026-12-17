@@ -2,6 +2,12 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Malam di angkringan
+
+Di versi 3D, buka buku kenangan lalu pilih **Angkringan** untuk berjalan otomatis. Saat tiba, pilih **Duduk di angkringan** atau tekan E. Pesan wedang jahe, kopi tubruk atau nasi kucing, lalu pilih **Lihat Tugu**. Tekan **Berdiri** atau Esc untuk kembali ke kamera sebelumnya.
+
+Mobil dan motor melintas di simpang Tugu. Delapan pejalan kaki berpayung hadir di sekitar simpang, atau empat saat Hemat daya aktif. Di pengaturan, geser volume langkah kaki dan hujan secara terpisah. Saat bermain FPS di luar angkringan, bunyi hujan juga mencakup tetesan di payung.
+
 ## Prototipe FPS Tugu Jogja
 
 [Buka langsung di Tugu](https://nicholasdewasatria.github.io/neduh/3d.html#fps) atau pilih **Tugu Jogja · FPS** pada menu 3D. Untuk memulai musik jika browser membatasi autoplay, ketuk tombol musik.

@@ -56,6 +56,13 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 #pad{display:none;position:absolute;bottom:23%;left:8%;width:94px;height:94px;border-radius:50%;border:1px solid #bde7ff77;background:#0b123950;pointer-events:none}
 #pad i{position:absolute;left:29px;top:29px;width:34px;height:34px;border-radius:50%;background:#ffce7499;border:2px solid #fff1c9}
 @media(pointer:coarse){.fps:not(.idle) #pad{display:block}}
+#stall{margin:auto auto max(12px,env(safe-area-inset-bottom));width:min(625px,96vw);padding:12px;background:#0a1028ee;text-align:center}
+#stall::backdrop{background:transparent}
+#stall .row{justify-content:center;flex-wrap:wrap;gap:6px}
+#stall button{font-size:15px;padding:0 9px;min-height:40px}
+#stall #standUp{color:#9ae9f9}
+#orderText{color:#ffd781;margin:0 0 9px;font:16px pixel}
+.seated>:is(header,footer,#use,#guide,#spin,#pad,#note){display:none!important}
 </style>
 <main id="game">
 <canvas id="view"></canvas><div id="pad"><i id="knob"></i></div>
@@ -79,6 +86,8 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 <p id=tagline></p><input type=range id=seek min=0 max=1000 value=0 aria-label="Posisi lagu" hidden>
 <div id=tracks></div>
 </dialog>
+<dialog id=stall aria-label="Angkringan Tugu"><div id=orderText role=status></div>
+<div class=row><button data-order>Wedang jahe</button><button data-order>Kopi</button><button data-order>Nasi kucing</button><button id=lookOut>Lihat Tugu</button><button id=standUp>Berdiri</button></div></dialog>
 <!--MENU--></main>
 <!-- FONTLICENSE -->
 <script>

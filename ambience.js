@@ -55,7 +55,7 @@ function makeAmbience() {
 }
 function streetSound(distance) {
   if (!ac) return;
-  const covered = fps && eventMode === 2;
+  const covered = fps && eventMode === 2 && !stall.open;
   if (covered !== underCanopy) {
     canopyGain.gain.setTargetAtTime(covered ? 1.42 : 0, ac.currentTime, 0.12);
     underCanopy = covered;

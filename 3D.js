@@ -79,7 +79,7 @@ const spots = [
     151,
     785,
     "Angkringan",
-    "Pesan wedang jahe",
+    "Duduk di angkringan",
     "Hangatnya jahe sampai ke ujung jari.",
     171,
     730,
@@ -157,6 +157,7 @@ function interact() {
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
+  if (near === 2) return sitDown(fresh);
   if (near === 4) {
     selectTrack(track === 1 ? 0 : 1);
     if (!fresh) {
@@ -334,6 +335,7 @@ view.onpointercancel = pauseWalk;
 onblur = pauseWalk;
 onkeydown = (e) => {
   if (
+    stall.open ||
     startMenu.open ||
     resultBox.open ||
     panel.open ||
@@ -477,6 +479,7 @@ function frame(now) {
   if (!panel.open) {
     t += dt;
     if (
+      !stall.open &&
       !rest &&
       !queue.open &&
       !venues.open &&
