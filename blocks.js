@@ -35,7 +35,14 @@ for (let x = -78; x <= 78; x += 52)
   for (let z = -78; z <= 130; z += 52) localTile(x, z);
 for (const x of avenues)
   for (const z of crossroads) {
-    const crossing = x === 0 && z === 0 ? 13.5 : 7.5;
+    const plaza = x === 0 && z === 0;
+    const crossing = plaza ? 13.5 : 7.5;
+    if (plaza) {
+      for (const d of [-1, 1]) {
+        roadMark(-2.7 * d, 15 * d, 5.3, 0.17);
+        roadMark(15 * d, 2.7 * d, 0.17, 5.3);
+      }
+    }
     for (const a of [-1, 1])
       for (let i = -5; i <= 5; i++) {
         roadMark(x + i, z + crossing * a, 0.54, 1.65);
@@ -48,6 +55,67 @@ for (const x of avenues)
   }
 batch();
 
+// The northern approach narrows gradually between the two pavements.
+for (const x of [-1, 1])
+  for (const z of [-1, 1]) {
+    for (let j = 0; j < 18; j++) {
+      const u = 6.5 + j,
+        extra = z < 0 ? Math.min(0.85, j * 0.11) : 0;
+      const tile = j % 2 ? 0x615e71 : 0x69667a;
+      box(
+        x * (7.22 - extra / 2),
+        0.03,
+        z * u,
+        2.42 + extra,
+        0.171,
+        0.986,
+        tile,
+      );
+      box(x * u, 0.192, z * 7.21, 0.986, 0.011, 2.4, tile);
+      box(x * (7.05 - extra * 0.5), 0.205, z * u, 0.27, 0.014, 0.97, 0xcc9941);
+      box(x * u, 0.205, z * 7.05, 0.97, 0.014, 0.27, 0xd3a64b);
+      const edgeColor = j % 2 ? 0x322e43 : 0xc6b9ae;
+      box(x * (6 - extra), 0, z * u, 0.15, 0.208, 1, edgeColor);
+      box(x * u, 0, z * 6, 0.99, 0.21, 0.15, edgeColor);
+    }
+    for (const i of [8, 11, 16, 19]) {
+      box(6.23 * x, 0.2, i * z, 0.16, 0.57, 0.16, 0x195042);
+      box(6.23 * x, 0.77, i * z, 0.17, 0.09, 0.17, gold);
+    }
+  }
+batch();
+// Legible boards use small local textures, with no remote fonts or assets.
+function streetBoard(name, x, z, yaw) {
+  const sheet = document.createElement("canvas");
+  sheet.width = 512;
+  sheet.height = 80;
+  const ctx = sheet.getContext("2d");
+  ctx.fillStyle = "#075342";
+  ctx.fillRect(0, 0, 512, 80);
+  ctx.strokeStyle = "#ffdf99";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(4, 4, 504, 72);
+  ctx.fillStyle = "#fff5d6";
+  ctx.textAlign = "center";
+  ctx.font = "bold 44px sans-serif";
+  ctx.fillText(name, 256, 56, 474);
+  const map = new T.CanvasTexture(sheet);
+  map.colorSpace = T.SRGBColorSpace;
+  const board = new T.Mesh(
+    new T.PlaneGeometry(3.35, 0.525),
+    new T.MeshBasicMaterial({ map }),
+  );
+  board.position.set(x, 3.22, z);
+  board.rotation.y = yaw;
+  cityGroup.add(board);
+  box(x, 0.2, z, 0.12, 2.8, 0.12, 0x13583c);
+  box(x, 3.49, z, 0.19, 0.13, 0.19, gold);
+}
+streetBoard("JL. P. MANGKUBUMI", 6.25, -10, -0.53);
+streetBoard("JL. MARGO UTOMO", -6.42, 19, 2.5);
+streetBoard("JL. DIPONEGORO", -10, -6.38, 0.99);
+streetBoard("JL. JEND. SUDIRMAN", 10, 6.38, -2.29);
+batch();
 function streamCity() {
   const range = low ? 75 : 92;
   const visibleRadius = fps

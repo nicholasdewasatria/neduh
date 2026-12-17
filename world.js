@@ -166,6 +166,13 @@ for (const a of [-1, 1]) {
   box(0, 5.4, 0.59 * a, 0.19, 0.27, 0.16, 0xe98e19);
   box(0.59 * a, 5.4, 0, 0.16, 0.27, 0.19, 0xe98e19);
 }
+// Gilded inscription strokes on each of the four inset tablets.
+for (const side of [-1, 1])
+  for (let j = 0; j < 5; j++) {
+    const len = [0.26, 0.46, 0.38, 0.44, 0.29][j];
+    box(0, 2.41 - j * 0.13, 1.025 * side, len, 0.032, 0.018, gold);
+    box(1.025 * side, 2.41 - j * 0.13, 0, 0.018, 0.032, len, gold);
+  }
 square(9.41, 0.07, 0.55, lamp);
 shine(0, 9, 0, "#ffad33", 2.6);
 shine(0, 2.4, 0, "#ffac51", 5);
@@ -192,6 +199,10 @@ for (let i = 0; i < 64; i++) {
     rail(4.28, 0.52, 0.21, 0.075, 0.21, lamp);
     shine(4.56 * sx, 0.2, 4.56 * sz, "#ff910d", 1.85);
   }
+  if (i % 8 === 4) {
+    rail(4.29, 0.51, 0.57, 0.36, 0.09, 0xc58232);
+    rail(4.35, 0.6, 0.28, 0.15, 0.045, lamp);
+  }
   if (i % 16 === 0) {
     rail(2.78, 0.4, 0.46, 0.19, 0.23, ink);
     rail(2.78, 0.59, 0.4, 0.06, 0.2, white);
@@ -203,6 +214,17 @@ function pole(x, z) {
   box(x, 0.51, z, 0.17, 3.68, 0.17, 0x185044);
   for (let y of [0.7, 3.7, 4.15]) box(x, y, z, 0.24, 0.11, 0.24, gold);
   for (let a of [-1, 1]) {
+    for (let j = 0; j < 6; j++) {
+      box(
+        x + a * (0.1 + j * 0.13),
+        4 + 0.25 * Math.sin((j * Math.PI) / 5),
+        z,
+        0.16,
+        0.12,
+        0.11,
+        gold,
+      );
+    }
     box(x + a * 0.39, 4, z, 0.84, 0.08, 0.09, gold);
     box(x + 0.75 * a, 3.72, z, 0.09, 0.32, 0.09, gold);
     box(x + 0.75 * a, 3.12, z, 0.46, 0.63, 0.46, lamp);
