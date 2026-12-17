@@ -71,3 +71,84 @@ function streetFrame() {
     mesh.rotation.y = Math.atan2((-d * 2 * s * bend) / 39, d);
   }
 }
+
+// Combine all pedestrians in one dynamic instance buffer, including their legs.
+const walks = [
+  [7.25, 8.1, 7.25, 16, 0xa956bf, 0xff99cb, 0x30518e],
+  [-7.25, -10, -7.25, -22, 0xe42358, 0xff706c, 0x715679],
+  [-7.3, -13.5, 7.4, -13.5, 0x1aa79b, 0x54e2b2, 0x293f68],
+  [-18, 6.95, -8.6, 6.95, 0xff8430, 0xffbe3b, 0x784856],
+  [8.5, -7.1, 18, -7.1, 0x5b6cca, 0x908aff, 0x664578],
+  [7.1, 6.96, 13, 6.96, 0x0189ad, 0x4ecde0, 0x2c476a],
+  [-7.35, 16.5, -7.35, 25.3, 0xde3c59, 0xff9676, 0x427a71],
+  [7.2, -8.6, 7.2, -22, 0xff9531, 0xffca65, 0x396677],
+];
+const people = walks.map(([x, z, u, w, col, top, coat], i) => {
+  const start = data.length;
+  walkerBody(col, top, coat);
+  const legs = data.length;
+  for (const a of [-1, 1]) {
+    box(a * 0.17, 0.05, 0, 0.25, 0.72, 0.28, dark);
+    box(a * 0.17, 0.01, 0.07, 0.28, 0.14, 0.46, ink);
+  }
+  return {
+    start,
+    legs,
+    end: data.length,
+    x,
+    z,
+    dx: u - x,
+    dz: w - z,
+    length: Math.hypot(w - z, u - x),
+    scale: 0.86 + (i % 3) * 0.055,
+  };
+});
+const walkers = batch(),
+  baseParts = Array.from({ length: walkers.count }, (_, i) => {
+    const part = new T.Matrix4();
+    walkers.getMatrixAt(i, part);
+    return part;
+  });
+walkers.frustumCulled = false;
+walkers.instanceMatrix.setUsage(T.DynamicDrawUsage);
+const bodyMatrix = new T.Matrix4(),
+  legMatrix = new T.Matrix4(),
+  stepOffset = new T.Matrix4();
+function pedestrianFrame() {
+  walkers.visible =
+    eventMode === 2 && Math.hypot(player.x, player.y) < (low ? 32 : 48);
+  if (!walkers.visible) return;
+  const n = low ? 4 : people.length;
+  walkers.count = people[n - 1].end;
+  for (let i = 0; i < n; i++) {
+    const p = people[i];
+    const trip =
+      ((t * (1.28 + 0.12 * (i % 3))) / p.length + 0.14 + i * 0.41) % 2;
+    const f = 1 - Math.abs(trip - 1);
+    const x = p.x + p.dx * f,
+      z = p.z + p.dz * f;
+    const phase = Math.sin(f * p.length * 4.6);
+    const height = (Math.abs(x) > 6 ? 0.2 : 0) + 0.042 * Math.abs(phase);
+    const yaw = Math.atan2(p.dx, p.dz) + (trip > 1 ? Math.PI : 0);
+    bodyMatrix.makeRotationY(yaw);
+    bodyMatrix.multiply(stepOffset.makeScale(p.scale, p.scale, p.scale));
+    bodyMatrix.setPosition(x, height, z);
+    for (let j = p.start; j < p.end; j++) {
+      const leg = j >= p.legs;
+      if (leg && (j - p.legs) % 2 === 0) {
+        legMatrix
+          .copy(bodyMatrix)
+          .multiply(stepOffset.makeTranslation(0, 0.76, 0))
+          .multiply(
+            stepOffset.makeRotationX((j === p.legs ? 1 : -1) * phase * 0.53),
+          )
+          .multiply(stepOffset.makeTranslation(0, -0.76, 0));
+      }
+      walkers.setMatrixAt(
+        j,
+        m.multiplyMatrices(leg ? legMatrix : bodyMatrix, baseParts[j]),
+      );
+    }
+  }
+  walkers.instanceMatrix.needsUpdate = true;
+}

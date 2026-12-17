@@ -565,11 +565,8 @@ const ring = new T.Mesh(
 ring.rotation.x = -Math.PI / 2;
 scene.add(ring);
 
-function walker(col, top) {
-  const group = new T.Group();
-  if (col === 0xffac01) group.scale.setScalar(1.16);
-  cityGroup.add(group);
-  box(0, 0.67, 0, 0.63, 0.86, 0.42, 0x48567a);
+function walkerBody(col, top, coat) {
+  box(0, 0.67, 0, 0.63, 0.86, 0.42, coat);
   box(0, 0.79, -0.29, 0.5, 0.56, 0.22, 0x9f5329);
   box(0, 1.5, 0, 0.7, 0.65, 0.68, 0xfca76e);
   box(0, 1.88, 0, 0.8, 0.36, 0.8, 0x291623);
@@ -588,6 +585,12 @@ function walker(col, top) {
       1.96 - 0.4 * i,
       i % 2 ? top : col,
     );
+}
+function walker(col, top) {
+  const group = new T.Group();
+  group.scale.setScalar(1.16);
+  cityGroup.add(group);
+  walkerBody(col, top, 0x48567a);
   batch(group);
   const legs = [-1, 1].map((a) => {
     box(a * 0.17, -0.72, 0, 0.25, 0.72, 0.28, dark);
@@ -612,9 +615,7 @@ function walker(col, top) {
     legs[1].rotation.x = -legs[0].rotation.x;
   };
 }
-const hero = walker(0xffac01, 0xffd930),
-  npc = walker(pink, 0xef6978),
-  npc2 = walker(0x078da3, cyan);
+const hero = walker(0xffac01, 0xffd930);
 let heading = Math.PI + 0.6,
   angle = 0.69,
   aim = angle,
@@ -875,18 +876,7 @@ function draw() {
     ring.position.set(x, 0.32, z);
   }
   hero(player.x, player.y, heading, player.phase);
-  npc(
-    -7.6,
-    -15 + 3 * Math.sin(0.39 * t),
-    Math.cos(0.39 * t) > 0 ? 0 : Math.PI,
-    t * 7,
-  );
-  npc2(
-    12 + Math.sin(0.4 * t) * 3,
-    7.1,
-    Math.cos(0.4 * t) > 0 ? Math.PI / 2 : -Math.PI / 2,
-    t * 7,
-  );
+  pedestrianFrame();
   train.position.set(-116 + ((t - trainAt) % 31) * 7.5, 0, -24);
   let count = low ? 300 : 900;
   rainGeo.setDrawRange(0, 2 * count);
