@@ -543,6 +543,7 @@ box(-7.669, 1.9, 13, 0.024, 0.3, 0.12, 0xf7cc76);
 for (const a of [-1, 1])
   box(-7.66, 2.19, 13 + a * 0.11, 0.03, 0.021, 0.076, 0x532529);
 
+const catStart = data.length;
 box(-7, 0.44, 10, 0.73, 0.44, 0.44, 0xff8124);
 box(-6.61, 0.7, 10, 0.55, 0.51, 0.53, 0xff9630);
 box(-7.4, 0.58, 10, 0.11, 0.58, 0.1, gold);
@@ -551,6 +552,13 @@ for (let a of [-1, 1]) {
   box(-6.32, 0.91, 10 + 0.15 * a, 0.06, 0.09, 0.08, ink);
   for (let b of [-1, 1])
     box(-7 + a * 0.26, 0.2, 10 + b * 0.15, 0.14, 0.27, 0.14, 0xff9534);
+}
+for (let i = catStart; i < data.length; i++) {
+  const part = data[i];
+  part[0] = -7 + (part[0] + 7) * 0.46;
+  part[1] = 0.2 + (part[1] - 0.2) * 0.46;
+  part[2] = 10 + (part[2] - 10) * 0.46;
+  for (let j = 3; j <= 5; j++) part[j] *= 0.46;
 }
 for (let i = 0; i < 2; i++) {
   let x = 11 + i * 2;
@@ -754,7 +762,7 @@ function walkerBody(col, top, coat) {
 const humanScale = 1.7 / 2.24;
 function walker(col, top) {
   const group = new T.Group();
-  group.scale.setScalar(humanScale);
+
   cityGroup.add(group);
   walkerBody(col, top, 0x48567a);
   batch(group);
@@ -766,6 +774,7 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
+    group.scale.setScalar(eventMode === 2 ? humanScale : 1.16);
     group.visible = !(fps && col === 0xffac01);
     group.position.set(
       x,
@@ -969,10 +978,12 @@ function move(dt) {
   let dx = u * Math.cos(angle) + z * Math.sin(angle),
     dy = z * Math.cos(angle) - u * Math.sin(angle);
   if (u || z) path = [];
-  let len =
-      (keys.shift || (running && eventMode === 2) ? 10.5 : fps ? 4.1 : 5.9) *
-      dt,
-    auto = path.length;
+  const auto = path.length;
+  const sprint = keys.shift || (running && eventMode === 2);
+  const speed = eventMode === 2 && !auto
+    ? sprint ? 5.6 : fps ? 2.65 : 3.4
+    : sprint ? 10.5 : fps ? 4.1 : 5.9;
+  const len = speed * dt;
   if (auto) {
     let [x, y] = path.at(-1);
     dx = x - player.x;
@@ -996,14 +1007,14 @@ function move(dt) {
     player.y = y;
   } else if (free(x, player.y)) player.x = x;
   else if (free(player.x, y)) player.y = y;
-  player.phase += dt * 11;
+  player.phase += dt * (eventMode === 2 ? Math.min(13, speed * 3.6) : 11);
 }
 
 function spotHit(mx, my) {
   const scale = H / (cam.top * 2);
   const targets = [
     [0, 0, palHeight],
-    [-6.7, 10, 1.3],
+    [-6.9, 10, 0.74],
     [-7.6, 13, 2.6],
     [13, -8.6, 4.7],
     [-10, 7.8, 1.2],

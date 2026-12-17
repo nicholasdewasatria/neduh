@@ -10,6 +10,8 @@ Mobil dan motor melintas di simpang Tugu. Delapan pejalan kaki berpayung hadir d
 
 ## Prototipe FPS Tugu Jogja
 
+Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.go.id/detail/index/11762). Tinggi pejalan kaki sekitar 1,64 sampai 1,76 meter tanpa payung, dengan kamera pemain setinggi 1,59 meter. Ukuran jalan dan bangunan masih perkiraan.
+
 [Buka langsung di Tugu](https://nicholasdewasatria.github.io/neduh/3d.html#fps) atau pilih **Tugu Jogja · FPS** pada menu 3D. Untuk memulai musik jika browser membatasi autoplay, ketuk tombol musik.
 
 - Komputer — WASD untuk jalan, seret mouse untuk melihat sekitar, Shift untuk berlari, E untuk interaksi. Tekan 0 untuk melihat kembali ke arah Tugu.
