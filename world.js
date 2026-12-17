@@ -19,16 +19,22 @@ let cam = ortho,
   pitch = 0.17,
   lookDrag = null;
 const switchView = document.createElement("button");
-switchView.id = "perspective";
+switchView.id = "lensBtn";
 switchView.title = "Ganti kamera (C)";
-switchView.textContent = "FPS";
+switchView.setAttribute("aria-label", "Ganti kamera");
 $("spin").prepend(switchView);
-function perspective(enabled, spawn = false) {
-  pauseWalk();
+function perspective(enabled, spawn = false, keepMoving = false) {
+  if (!keepMoving) pauseWalk();
   fps = enabled;
   cam = fps ? eye : ortho;
   game.classList.toggle("fps", fps);
-  switchView.textContent = fps ? "Iso" : "FPS";
+  switchView.title = (fps ? "Ke Isometric" : "Ke First Person") + " (C) - tahan untuk reset";
+  switchView.setAttribute("aria-label", switchView.title);
+  if (keepMoving) {
+    pitch = fps ? tuguPitch() : 0;
+    mirrorTick = -1;
+    return;
+  }
   if (spawn) {
     player.x = 0;
     player.y = 17;
@@ -44,7 +50,7 @@ function perspective(enabled, spawn = false) {
   pitch = fps ? tuguPitch() : 0;
   mirrorTick = -1;
 }
-switchView.onclick = () => perspective(!fps);
+
 scene.background = new T.Color(0x10152e);
 const cityGroup = new T.Group();
 scene.add(cityGroup);

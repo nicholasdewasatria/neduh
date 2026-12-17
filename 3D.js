@@ -417,17 +417,7 @@ onkeydown = (e) => {
   keys[k] = true;
   if (e.repeat) return;
   if (k === "f") full.click();
-  if (k === "0" && fps) {
-    aim = Math.atan2(player.x, player.y);
-    pitch = tuguPitch();
-    zoom.value = 100;
-    mirrorTick = -1;
-    return;
-  }
-  if (k === "0") {
-    aim = eventMode === 2 ? 0.69 : 0.13;
-    zoom.value = 100;
-  }
+  if (k === "0") return resetView();
   if (k === "i" || (rest && k === "escape")) relax();
   if (rest) return;
   if (k === "c" && eventMode === 2) switchView.click();
@@ -587,6 +577,7 @@ function frame(now) {
   pulse();
   nearby();
   draw();
+  switchAfterDraw();
   updateHUD(now);
   const minutes = (1350 + Math.floor(t / 60)) % 1440;
   clock.textContent =

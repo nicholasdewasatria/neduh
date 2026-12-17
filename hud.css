@@ -15,7 +15,7 @@
 #game header button,
 #game .chip,
 #game #playlist,
-#game #lensBtn:not([aria-expanded="true"]) {
+#game #lensBtn {
   background: #080e26be;
   border: 1px solid #afcaff4d;
   box-shadow: 0 2px 5px #04091b45;
@@ -91,14 +91,8 @@
 }
 #game #playlist {
   color: #ffdb8e;
-  padding: 0 13px;
-  font-size: 14px;
-  gap: 8px;
-}
-#game #song {
-  display: block;
-  max-width: min(56vw, 240px);
-  color: #fff5e5;
+  padding: 0;
+  width: 44px;
 }
 #game #skip,
 #game #pad:not(.moving) {
@@ -109,9 +103,9 @@
   bottom: max(16px, env(safe-area-inset-bottom));
   right: max(14px, env(safe-area-inset-right));
 }
-#game #lens {
-  top: auto;
-  bottom: 54px;
+.viewFade {
+  pointer-events: none;
+  transform-origin: center;
 }
 #game #pad.moving {
   display: block;

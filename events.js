@@ -164,7 +164,7 @@ function eventAction() {
   } else say("✦ Cap " + stalls[near] + " · " + stamps.size + "/3");
 }
 // A session playlist. File URLs never leave the device.
-const list = [{ name: "Hujan di Ujung Gang" }, { name: "Kaset Gang Biru" }],
+const list = [{ name: "Instrumental 1" }, { name: "Instrumental 2" }],
   deck = new Audio(),
   seek = $("seek");
 let track = 0,

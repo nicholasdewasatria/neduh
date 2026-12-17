@@ -7,7 +7,9 @@ icon(
   "playlist",
   "M9 5h6V3h7v14h-2v2h-5v-2h-2v-4h2v-2h4V7l-8 2v10H9v2H4v-2H2v-4h2v-2h5z",
 );
-playlist.append(song);
+playlist.setAttribute("aria-label", "Musik");
+playlist.title = "Musik";
+song.hidden = true;
 queue.querySelector(".row").after(music);
 music.append(" Putar / jeda");
 const actions = $("actions");
@@ -127,7 +129,6 @@ function updateHUD(now) {
   ) {
     faded = true;
     game.classList.add("faded");
-    if (!$("lens").hidden) $("lensBtn").click();
   }
 }
 
@@ -145,7 +146,12 @@ function beginTouch(e) {
   const [a, b] = fingers.values();
   // Keep simultaneous move and look independent on opposite sides.
   if (fps && a[0] <= W * 0.42 !== b[0] <= W * 0.42) return false;
-  pinch = { gap: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: +zoom.value };
+  pinch = {
+    center: (a[0] + b[0]) / 2,
+    yaw: aim,
+    gap: Math.hypot(a[0] - b[0], a[1] - b[1]),
+    zoom: +zoom.value,
+  };
   pointer = lookDrag = null;
   stick = [0, 0];
   releaseStick();
@@ -159,6 +165,10 @@ function zoomTouch(e) {
   if (!pinch) return false;
   if (fingers.size === 2) {
     const [a, b] = fingers.values();
+    if (!fps)
+      aim =
+        pinch.yaw -
+        (((a[0] + b[0]) / 2 - pinch.center) * Math.PI) / Math.max(180, W * 0.6);
     zoom.value = clamp(
       pinch.zoom + (Math.hypot(a[0] - b[0], a[1] - b[1]) - pinch.gap) * 0.45,
       fps ? 85 : 55,

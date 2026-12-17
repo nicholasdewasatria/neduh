@@ -130,7 +130,6 @@
     font-size: 14dvh;
   }
 }
-#spin #perspective,
 #spin #leftCam,
 #spin #rightCam {
   display: none !important;
@@ -138,56 +137,15 @@
 #spin {
   z-index: 4;
 }
-#spin button {
-  width: 44px;
+#spin #lensBtn {
+  width: 46px;
+  height: 46px;
+  color: #fff3d4;
+  -webkit-touch-callout: none;
 }
-#spin button[aria-pressed="true"],
-#spin button[aria-expanded="true"] {
-  background: #ffce71;
-  color: #15192f;
-  box-shadow: inset 0 -3px #e29541;
-  border-color: #ffedac;
-}
-#spin svg {
-  width: 23px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-#lens {
-  position: absolute;
-  right: 0;
-  top: 53px;
-  padding: 6px;
-  background: #080d23f5;
-  border: 1px solid #526187;
-  border-radius: 15px;
-  box-shadow: 0 8px 20px #02052366;
-  display: flex;
-  gap: 4px;
-}
-#lens[hidden],
-#spin [hidden] {
-  display: none !important;
-}
-#spin #lens button {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-#spin #lens button[aria-pressed="true"] {
-  background: #ffce71;
-}
-#spin #lens button:hover {
-  outline: 1px solid #ffce71;
-}
-#lens i {
-  width: 1px;
-  margin: 8px 2px;
-  background: #465073;
+#lensBtn svg {
+  width: 25px;
+  height: 25px;
 }
 #startMenu #switcher {
   display: none;
@@ -195,20 +153,6 @@
 #startMenu #startFPS:focus-visible {
   outline: 2px solid #fff6;
   outline-offset: 6px;
-}
-@media (max-width: 480px) {
-  #lens {
-    max-width: calc(100vw - 30px);
-    width: max-content;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  #lens:has(#cw:not([hidden])) {
-    width: 206px;
-  }
-  #lens i {
-    display: none;
-  }
 }
 @media (max-aspect-ratio: 1/2) {
   #startMenu[open] {
