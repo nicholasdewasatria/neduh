@@ -1029,7 +1029,10 @@ function move(dt) {
     let [x, y] = path.at(-1);
     dx = x - player.x;
     dy = y - player.y;
-    if (Math.hypot(dx, dy) <= len) path.pop();
+    if (Math.hypot(dx, dy) <= len) {
+      path.pop();
+      if (!path.length) path.arrive?.();
+    }
   }
   let n = Math.hypot(dx, dy);
   if (n < 1e-5) {

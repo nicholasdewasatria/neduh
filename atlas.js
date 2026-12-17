@@ -184,6 +184,31 @@ spots.push(
     "Dari balkon, lampu Tugu terlihat lebih dekat.",
   ],
 );
+// East-facing landmarks are viewed from the opposite curb, looking west.
+const tours = [
+  ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
+  ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
+  ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
+  ["Malioboro", 9, 48, -Math.PI, 0.074, "#ffa993"],
+];
+function goTour(i) {
+  const [, x, z, yaw, look] = tours[i];
+  panel.close();
+  pauseWalk();
+  route(x, z);
+  if (fps) {
+    if (path.length) aim = Math.atan2(player.x - x, player.y - z);
+    pitch = 0;
+    const arrive = () => {
+      aim += Math.atan2(Math.sin(yaw - aim), Math.cos(yaw - aim));
+      pitch = look;
+      zoom.value = 100;
+      mirrorTick = -1;
+    };
+    if (path.length) path.arrive = arrive;
+    else arrive();
+  }
+}
 const sprintKey = $("sprintKey");
 let running = false;
 sprintKey.onclick = () => {
@@ -237,6 +262,26 @@ function paintMap(c, big) {
   c.arc(0, 0, islandRadius, 0, 2 * Math.PI);
   c.fillStyle = "#245443";
   c.fill();
+  c.fillStyle = "#20554f";
+  c.fillRect(-44, -44, 36, 16);
+  c.fillStyle = "#96846d";
+  c.fillRect(-22, 25, 11, 20);
+  c.fillStyle = "#a8594d";
+  c.fillRect(12, 39, 7, 31);
+  c.strokeStyle = "#94d5df";
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(-40, -36);
+  c.lineTo(3, -36);
+  c.lineTo(3, -7);
+  c.lineTo(6, 0);
+  c.lineTo(3, 7);
+  c.lineTo(3, 35);
+  c.lineTo(-11, 35);
+  c.moveTo(3, 35);
+  c.lineTo(9, 48);
+  c.lineTo(9, 69);
+  c.stroke();
   if (path.length) {
     c.beginPath();
     c.moveTo(player.x, player.y);
@@ -258,11 +303,10 @@ function paintMap(c, big) {
     c.font = "bold 5.5px system-ui";
     c.lineJoin = "round";
     for (const [i, x, z] of [
-      [0, 1, -8],
       [1, -46, -62],
       [2, 34, -60],
       [3, -48, -14],
-      [4, -22, 41],
+
       [5, 49, 43],
       [6, 24, 80],
       [7, 1, 119],
@@ -273,6 +317,21 @@ function paintMap(c, big) {
       c.fillText(districts[i], x, z);
     }
   }
+  if (big)
+    tours.forEach(([label, x, z, , , color], i) => {
+      const [cx, cz] = [
+        [15, -34],
+        [0, -10],
+        [-16, 30],
+        [12, 63],
+      ][i];
+      c.fillStyle = color;
+      c.beginPath();
+      c.roundRect(cx - 22, cz - 5, 44, 10, 2);
+      c.fill();
+      c.fillStyle = "#081730";
+      c.fillText(label, cx, cz + 1.9);
+    });
   c.translate(player.x, player.y);
   c.rotate(-angle);
   c.beginPath();
@@ -323,11 +382,27 @@ function mapOpen() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
+    '<div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
+  tours.forEach(([label, , , , , color], i) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.style.color = color;
+    b.onclick = () => goTour(i);
+    $("tourKeys").append(b);
+  });
   const atlas = $("atlas");
   paintMap(atlas.getContext("2d"), true);
   atlas.onclick = (e) => {
     const r = atlas.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width - 0.5) * 160;
+    const mz = 26 + ((e.clientY - r.top) / r.height - 0.5) * 208;
+    const dest = [
+      [15, -34],
+      [0, -10],
+      [-16, 30],
+      [12, 63],
+    ].findIndex(([x, z]) => Math.abs(x - mx) <= 22 && Math.abs(z - mz) <= 5);
+    if (dest >= 0) return goTour(dest);
     route(
       ((e.clientX - r.left) / r.width - 0.5) * 160,
       26 + ((e.clientY - r.top) / r.height - 0.5) * 208,

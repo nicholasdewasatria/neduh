@@ -7,8 +7,12 @@ const districts = [
   "Little Tokyo",
   "Taman Selatan",
   "Monas",
+  "Stasiun Tugu",
+  "UII Jakal",
 ];
 function region(x, z) {
+  if (z >= 25 && z < 46 && x >= -24 && x < 6) return 8;
+  if (z < -25 && z > -48 && x > -46 && x < 20) return 9;
   if (z < -26) return x < -18 ? 1 : 2;
   if (z < 26) return x < -26 ? 3 : 0;
   if (z < 70) return x < 26 ? 4 : 5;
@@ -16,7 +20,7 @@ function region(x, z) {
 }
 const accents = [
   0x2ad6ff, 0xffc066, 0xeb4647, 0xfe9851, 0xff9742, 0xff2683, 0x3dd6b9,
-  0x65cfff,
+  0x65cfff, 0xffb04d, 0x88bbfc,
 ];
 function neighborhood(u, v) {
   let k = region(u, v),
