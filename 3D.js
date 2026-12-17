@@ -348,7 +348,11 @@ view.onpointermove = (e) => {
   if (lookDrag?.id === e.pointerId) {
     const speed = 3.2 / Math.max(420, Math.min(W, H));
     aim -= (e.offsetX - lookDrag.x) * speed;
-    pitch = clamp(pitch - (e.offsetY - lookDrag.y) * speed * 0.68, -1.3, 1.25);
+    pitch = clamp(
+      pitch - (e.offsetY - lookDrag.y) * speed * 0.68,
+      third ? -1.15 : -1.3,
+      third ? 0.37 : 1.25,
+    );
     lookDrag.x = e.offsetX;
     lookDrag.y = e.offsetY;
     mirrorTick = -1;
@@ -569,9 +573,11 @@ function frame(now) {
     )
       move(dt);
   }
-  streetSound(Math.hypot(player.x - prevX, player.y - prevY));
+  const distance = Math.hypot(player.x - prevX, player.y - prevY);
+  streetSound(distance);
   platformFrame(dt);
   camera(dt);
+  animateTraveler(dt, distance);
   tickRound();
   updateGuide();
   pulse();

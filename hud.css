@@ -230,3 +230,17 @@
     animation: none;
   }
 }
+
+#umbrellaKey span {
+  margin-left: auto;
+  font: 13px pixel;
+  padding: 5px 9px;
+  border: 1px solid #61708e;
+  border-radius: 9px;
+  color: #b7beda;
+}
+#umbrellaKey[aria-checked="true"] span {
+  background: #ffce71;
+  color: #111934;
+  border-color: #ffe4a1;
+}

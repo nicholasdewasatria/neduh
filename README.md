@@ -31,7 +31,9 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 
 - Komputer — WASD untuk jalan, seret mouse untuk melihat sekitar, Shift untuk berlari, E untuk interaksi. Tekan 0 untuk melihat kembali ke arah Tugu.
 - HP — seret bagian kiri untuk berjalan dan bagian kanan untuk melihat sekitar. Kedua jari bisa dipakai bersamaan. Gunakan posisi lanskap untuk melihat sisi jalan lebih luas.
-- Ketuk ikon kamera video sekali atau tekan C untuk beralih antara First Person dan Isometric. Tahan tombol kamera untuk reset. Geser dua jari mendatar untuk memutar tampilan isometrik. Mode konser dan festival memakai kamera semula. Pilih Hemat daya di pengaturan untuk mengurangi beban grafis.
+- Ketuk ikon kamera video sekali atau tekan C untuk berganti dari First Person ke Third Person, lalu Isometric, dan kembali ke First Person. Di Third Person, geser sisi kanan untuk melihat sekeliling karakter. Tahan tombol kamera untuk reset. Geser dua jari mendatar untuk memutar tampilan isometrik. Mode konser dan festival memakai kamera semula. Pilih Hemat daya di pengaturan untuk mengurangi beban grafis.
+
+- Buka **Menu > Payung** untuk membuka atau menutup payung di ketiga sudut pandang. Pilihan tersimpan di perangkat. Saat berteduh di area beratap, payung disimpan sementara dan suara tetesan pada payung berhenti.
 
 ## Pasang Neduh dan main offline
 

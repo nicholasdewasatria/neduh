@@ -15,7 +15,9 @@ const renderer = new T.WebGLRenderer({ canvas: view, context: gl }),
   ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 240);
 const eye = new T.PerspectiveCamera(64, 1, 0.055, 145);
 let cam = ortho,
+  // Both street views share the perspective lens, joystick and drag controls.
   fps = false,
+  third = false,
   pitch = 0.17,
   lookDrag = null;
 const switchView = document.createElement("button");
@@ -23,15 +25,18 @@ switchView.id = "lensBtn";
 switchView.title = "Ganti kamera (C)";
 switchView.setAttribute("aria-label", "Ganti kamera");
 $("spin").prepend(switchView);
-function perspective(enabled, spawn = false, keepMoving = false) {
+function perspective(enabled, spawn = false, keepMoving = false, follow = false) {
   if (!keepMoving) pauseWalk();
   fps = enabled;
+  third = enabled && follow;
+  game.classList.toggle("third", third);
   cam = fps ? eye : ortho;
   game.classList.toggle("fps", fps);
-  switchView.title = (fps ? "Ke Isometric" : "Ke First Person") + " (C) - tahan untuk reset";
+  const nextView = third ? "Isometric" : fps ? "Third Person" : "First Person";
+  switchView.title = "Ke " + nextView + " (C) - tahan untuk reset";
   switchView.setAttribute("aria-label", switchView.title);
   if (keepMoving) {
-    pitch = fps ? tuguPitch() : 0;
+    pitch = third ? -0.085 : fps ? tuguPitch() : 0;
     mirrorTick = -1;
     return;
   }
@@ -803,33 +808,7 @@ function walkerBody(col, top, coat) {
 }
 // The unscaled figure stands 2.24 units tall without the umbrella.
 const humanScale = 1.7 / 2.24;
-function walker(col, top) {
-  const group = new T.Group();
-
-  cityGroup.add(group);
-  walkerBody(col, top, 0x48567a);
-  batch(group);
-  const legs = [-1, 1].map((a) => {
-    box(a * 0.17, -0.72, 0, 0.25, 0.72, 0.28, dark);
-    box(a * 0.17, -0.76, 0.07, 0.28, 0.14, 0.46, ink);
-    let l = batch(group);
-    l.position.y = 0.76;
-    return l;
-  });
-  return (x, z, dir, p) => {
-    group.scale.setScalar(eventMode === 2 ? humanScale : 1.16);
-    group.visible = !(fps && col === 0xffac01);
-    group.position.set(
-      x,
-      Math.abs(z - 78) < 6.1 ? 0.36 : onPavement(x, z) ? 0.22 : 0.03,
-      z,
-    );
-    group.rotation.y = dir;
-    legs[0].rotation.x = 0.59 * Math.sin(p);
-    legs[1].rotation.x = -legs[0].rotation.x;
-  };
-}
-const hero = walker(0xffac01, 0xffd930);
+// TRAVELER
 let heading = Math.PI + 0.6,
   angle = 0.69,
   aim = angle,
@@ -970,6 +949,7 @@ function camera(dt) {
     eye.fov = fov;
     eye.position.copy(focus);
     eye.rotation.set(pitch, angle, 0, "YXZ");
+    if (third && !fixedSeat()) followPlayer(dt);
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     cutaway.value.z = 0;
@@ -1139,7 +1119,7 @@ function draw() {
     let [x, z] = path[0];
     ring.position.set(x, 0.32, z);
   }
-  hero(player.x, player.y, heading, player.phase);
+
   pedestrianFrame();
   train.position.set(
     -35 + (1 - Math.cos(((t - trainAt) * Math.PI) / 22)) * 53,
@@ -1188,5 +1168,5 @@ function draw() {
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if (fps && !stall.open && !sheltered(player.x, player.y)) drawUmbrella();
+  if (fps && !third && carryingUmbrella()) drawUmbrella();
 }

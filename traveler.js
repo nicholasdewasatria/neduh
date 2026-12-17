@@ -1,0 +1,284 @@
+// Joint transforms drive a single instanced mesh, shared by both world passes.
+let umbrellaEnabled = true;
+try {
+  umbrellaEnabled = localStorage.getItem("neduh.umbrella") !== "off";
+} catch {}
+function carryingUmbrella() {
+  return (
+    umbrellaEnabled &&
+    !stall.open &&
+    (eventMode !== 2 || !sheltered(player.x, player.y))
+  );
+}
+function createTraveler() {
+  const root = new T.Object3D(),
+    parts = [];
+  function joint(parent, x, y, z) {
+    const j = new T.Object3D();
+    j.position.set(x, y, z);
+    parent.add(j);
+    return j;
+  }
+  function piece(j, ...args) {
+    box(...args);
+    parts.push(j);
+  }
+  const body = joint(root, 0, 0.69, 0),
+    head = joint(body, 0, 0.56, 0);
+  const cloth = 0xffe2ad,
+    trim = 0xd5a172,
+    skin = 0xf2aa78,
+    hair = 0x251d2c,
+    pants = 0x29304a;
+  piece(body, 0, 0, 0, 0.46, 0.57, 0.32, cloth);
+  piece(body, 0, -0.03, 0, 0.47, 0.08, 0.33, trim);
+  piece(body, 0, 0.39, -0.12, 0.51, 0.18, 0.24, trim);
+  piece(body, 0, 0.455, -0.14, 0.53, 0.14, 0.24, 0xffeaca);
+  piece(body, 0, 0.36, -0.165, 0.35, 0.08, 0.14, 0xf4c998);
+  piece(body, 0, 0.09, 0.16, 0.3, 0.13, 0.035, trim);
+  for (let i = 0; i < 8; i++)
+    piece(
+      body,
+      0.19 - i * 0.047,
+      0.49 - i * 0.057,
+      -0.175,
+      0.074,
+      0.08,
+      0.04,
+      0x503247,
+    );
+  piece(body, -0.105, 0.03, -0.223, 0.32, 0.21, 0.15, 0x773f31);
+  piece(body, -0.105, 0.125, -0.242, 0.34, 0.105, 0.145, 0xb76036);
+  piece(body, -0.105, 0.102, -0.32, 0.05, 0.076, 0.02, gold);
+  piece(head, 0, 0, 0, 0.435, 0.405, 0.41, skin);
+  piece(head, 0, 0.28, -0.015, 0.49, 0.185, 0.49, hair);
+  piece(head, 0, 0.08, -0.143, 0.475, 0.25, 0.22, hair);
+  piece(head, -0.105, 0.44, -0.06, 0.21, 0.055, 0.23, hair);
+  for (const s of [-1, 1]) {
+    piece(head, 0.216 * s, 0.165, 0.012, 0.06, 0.17, 0.28, hair);
+    piece(head, 0.114 * s, 0.134, 0.207, 0.042, 0.064, 0.014, ink);
+    piece(head, s * 0.146, 0.087, 0.208, 0.065, 0.024, 0.012, 0xec8767);
+    piece(head, s * 0.105, 0.235, 0.205, 0.102, 0.075, 0.06, hair);
+  }
+  const limbs = [-1, 1].map((s) => {
+    const hip = joint(root, s * 0.116, 0.69, 0),
+      knee = joint(hip, 0, -0.31, 0);
+    piece(hip, 0, -0.34, 0, 0.187, 0.37, 0.228, pants);
+    piece(knee, 0, -0.32, 0, 0.169, 0.34, 0.198, 0x22263d);
+    piece(knee, 0, -0.368, 0.046, 0.2, 0.115, 0.31, 0xfff4da);
+    piece(knee, 0, -0.382, 0.046, 0.205, 0.038, 0.32, 0xb7bbcf);
+    piece(knee, 0, -0.327, -0.109, 0.153, 0.038, 0.02, 0xe08346);
+    const arm = joint(body, s * 0.298, 0.47, 0),
+      elbow = joint(arm, 0, -0.27, 0);
+    piece(arm, 0, -0.295, 0, 0.155, 0.345, 0.232, cloth);
+    piece(elbow, 0, -0.216, 0, 0.15, 0.23, 0.177, cloth);
+    piece(elbow, 0, -0.232, 0, 0.152, 0.06, 0.182, trim);
+    piece(elbow, 0, -0.316, 0, 0.12, 0.108, 0.128, skin);
+    return { hip, knee, arm, elbow };
+  });
+  // Small wet footfalls reuse the same instanced boxes as the character.
+  const droplets = Array.from({ length: 6 }, (_, i) => {
+    const drop = joint(root, 0, 0, 0);
+    piece(drop, 0, 0, 0, 0.027, 0.043, 0.027, i % 2 ? 0x89b9dc : 0xc2e6fa);
+    return drop;
+  });
+  const closedCount = parts.length;
+  const umbrella = joint(body, -0.312, 0.26, 0.338);
+  piece(umbrella, 0, -0.092, 0, 0.027, 1.04, 0.027, 0xb9aeb0);
+  piece(umbrella, 0, -0.134, 0, 0.049, 0.198, 0.05, 0x663430);
+  piece(umbrella, 0.042, -0.15, 0, 0.13, 0.04, 0.045, 0x9a5329);
+  piece(umbrella, 0.094, -0.13, 0, 0.036, 0.068, 0.05, 0x9a5329);
+  const canopy = joint(umbrella, 0, 0.934, 0);
+  // Tiered octagonal panels and a warm scalloped rim.
+  for (let i = 0; i < 5; i++) {
+    const r = 0.823 - i * 0.148;
+    const c = [0xffa207, 0xffbf17, 0xffce32, 0xffd545, 0xffe075][i];
+    for (let k = -2; k <= 2; k++)
+      piece(
+        canopy,
+        0,
+        i * 0.069,
+        k * r * 0.4,
+        2 * r * (k === 0 ? 1 : Math.abs(k) === 1 ? 0.91 : 0.62),
+        0.075,
+        r * 0.401,
+        c,
+      );
+  }
+  piece(canopy, 0, 0.334, 0, 0.075, 0.088, 0.075, 0x552e35);
+  for (const s of [-1, 1]) {
+    piece(canopy, 0, -0.046, s * 0.804, 1.02, 0.065, 0.061, 0xe67b08);
+    piece(canopy, s * 0.81, -0.046, 0, 0.052, 0.065, 0.33, 0xe67b08);
+  }
+  const mesh = batch(),
+    base = parts.map((_, i) => {
+      const matrix = new T.Matrix4();
+      mesh.getMatrixAt(i, matrix);
+      return matrix;
+    });
+  mesh.frustumCulled = false;
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  const shade = new T.Mesh(
+    new T.CircleGeometry(0.35, 12),
+    new T.MeshBasicMaterial({
+      color: 0x090919,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    }),
+  );
+  shade.rotation.x = -Math.PI / 2;
+  scene.add(shade);
+  let stride = 0,
+    gait = 0,
+    run = 0,
+    hand = 1,
+    turn = Math.PI,
+    ground = 0.03;
+  return function animate(dt, distance) {
+    const visible = !fps || (third && followDistance > 1.18 && !fixedSeat());
+    mesh.visible = shade.visible = visible;
+    if (!visible) {
+      turn = heading;
+      gait = 0;
+      return;
+    }
+    const open = carryingUmbrella(),
+      moving = distance > 0.0001 && distance < 1;
+    const ease = 1 - Math.exp(-dt * 13);
+    const speed = moving ? distance / dt : 0;
+    gait += ((moving ? 1 : 0) - gait) * ease;
+    run += (clamp((speed - 3.4) / 2, 0, 1) - run) * ease;
+    hand += ((open ? 1 : 0) - hand) * ease;
+    if (moving) stride += distance * (3.65 - run * 1.1);
+    turn +=
+      Math.atan2(Math.sin(heading - turn), Math.cos(heading - turn)) * ease;
+    const level =
+      Math.abs(player.y - 78) < 6.1
+        ? 0.36
+        : onPavement(player.x, player.y)
+          ? 0.22
+          : 0.03;
+    ground += (level - ground) * ease;
+    const sway = Math.sin(stride) * gait;
+    const wet =
+      third && moving && level === 0.03 && !sheltered(player.x, player.y);
+    const step = stride / Math.PI + 0.5,
+      age = step % 1;
+    const side = Math.floor(step) % 2 ? 1 : -1;
+    for (let i = 0; i < droplets.length; i++) {
+      const drop = droplets[i],
+        u = age * 1.8 + i * 0.025;
+      if (!wet || u >= 1) {
+        drop.position.y = -5;
+        drop.scale.setScalar(0.001);
+        continue;
+      }
+      const a = i * 2.4;
+      drop.position.set(
+        side * 0.116 + Math.cos(a) * (0.11 + u * 0.22),
+        u * (1 - u) * (0.38 + i * 0.058),
+        0.28 - age * 0.93 + Math.sin(a) * u * 0.26,
+      );
+      drop.scale.setScalar(0.98 - u * 0.8);
+    }
+    root.rotation.y = turn;
+    body.position.y = 0.69 + 0.027 * sway * sway + 0.007 * Math.sin(t * 2.4);
+    body.rotation.x = 0.035 * gait + 0.12 * run;
+    body.rotation.y = -0.055 * sway;
+    head.rotation.y =
+      0.17 *
+      Math.sin(t * 0.92) *
+      Math.pow(Math.max(0, Math.sin(t * 0.57)), 4) *
+      (1 - gait);
+    head.rotation.x = -body.rotation.x * 0.7;
+    let lowest = 0;
+    for (let i = 0; i < 2; i++) {
+      const { hip, knee, arm, elbow } = limbs[i],
+        s = i ? 1 : -1;
+      const bend =
+        Math.max(0, s * Math.cos(stride)) * gait * (0.52 + 0.48 * run);
+      hip.rotation.x = s * sway * (0.55 + 0.22 * run) - bend * 0.42;
+      knee.rotation.x = bend;
+      const ankle = hip.rotation.x + bend;
+      const sole =
+        0.31 * Math.cos(hip.rotation.x) +
+        0.382 * Math.cos(ankle) +
+        Math.sin(ankle) * (ankle > 0 ? 0.206 : -0.114);
+      lowest = Math.max(lowest, sole);
+      const hold = i === 0 ? hand : 0;
+      arm.rotation.x =
+        -s * sway * (0.42 + 0.19 * run) * (1 - hold) - 0.4 * hold;
+      elbow.rotation.x = -(0.1 + 0.45 * run) * (1 - hold) - 1.35 * hold;
+    }
+    // Keep the supporting shoe planted when the knees swing forward.
+    root.position.y = (lowest - 0.692) * gait;
+    umbrella.rotation.z = -0.065 + 0.038 * sway;
+    umbrella.rotation.x = -0.065 - body.rotation.x + 0.018 * Math.sin(t * 2);
+    mesh.count = open ? parts.length : closedCount;
+    mesh.position.set(player.x, ground, player.y);
+    mesh.scale.setScalar(eventMode === 2 ? 1 : 1.5);
+    shade.position.set(player.x, level + 0.012, player.y);
+    root.updateMatrixWorld();
+    for (let i = 0; i < mesh.count; i++)
+      mesh.setMatrixAt(i, m.multiplyMatrices(parts[i].matrixWorld, base[i]));
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+}
+const animateTraveler = createTraveler();
+
+// Reuse the perspective camera and movement collision map. Cache stationary probes.
+let followDistance = 3.8,
+  clearance = 3.8,
+  lastX = NaN,
+  lastZ = NaN,
+  lastYaw = NaN;
+function fixedSeat() {
+  return rest && (near === 35 || railMemory.get(near) === platformSpots[2]);
+}
+function followPlayer(dt) {
+  const x = player.x,
+    z = player.y,
+    sx = Math.sin(angle),
+    sz = Math.cos(angle);
+  if (
+    x !== lastX ||
+    z !== lastZ ||
+    Math.abs(angle - lastYaw) > 0.001 ||
+    !Number.isFinite(lastYaw)
+  ) {
+    lastX = x;
+    lastZ = z;
+    lastYaw = angle;
+    clearance = 3.8;
+    for (let i = 1; i <= 12; i++) {
+      const d = i * (4 / 12);
+      if (!free(x + sx * d, z + sz * d)) {
+        clearance = Math.max(0, d - 0.4);
+        break;
+      }
+    }
+  }
+  const before = followDistance;
+  followDistance = Math.min(
+    clearance,
+    followDistance + (clearance - followDistance) * (1 - Math.exp(-dt * 7)),
+  );
+  if (Math.abs(before - followDistance) > 0.001) mirrorTick = -1;
+  const viewPitch = clamp(pitch, -1.15, 0.37);
+  const orbit = clamp(0.236 - viewPitch, 0.04, 1.35);
+  const back = followDistance * Math.cos(orbit);
+  const rise = Math.sin(orbit) * followDistance;
+  const ceiling =
+    sheltered(x, z) || sheltered(x + sx * back, z + sz * back) ? 2.73 : 6;
+  const height = Math.min(ceiling, 1.38 + rise);
+  eye.position.set(x + sx * back, height, z + sz * back);
+  // Ease toward a shoulder view in tight alleys.
+  const close = clamp((2.8 - followDistance) / 1.65, 0, 1);
+  const zoomBias = clamp((74 - eye.fov) * 0.008, 0, 0.22);
+  eye.rotation.x =
+    viewPitch -
+    zoomBias +
+    Math.atan2(1.38 + rise - height, Math.max(1, back)) +
+    0.12 * -close;
+}

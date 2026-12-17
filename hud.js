@@ -32,6 +32,37 @@ const mapKey = action(
   "M1 5l7-3 8 3 7-3v17l-7 3-8-3-7 3z M4 7v11l3-1V6zm6-1v11l5 2V8zm8 2v10l2-1V7z",
 );
 action("book", "Buku kenangan", agenda);
+const umbrellaKey = action(
+  "umbrellaKey",
+  "Payung",
+  () => {
+    umbrellaEnabled = !umbrellaEnabled;
+    try {
+      localStorage.setItem("neduh.umbrella", umbrellaEnabled ? "on" : "off");
+    } catch {}
+    syncUmbrella();
+    mirrorTick = -1;
+    say(
+      !umbrellaEnabled
+        ? "Payung ditutup"
+        : carryingUmbrella()
+          ? "Payung dibuka"
+          : "Payung aktif saat di luar",
+      1300,
+    );
+  },
+  "M11 1h2v2h4v2h3v3h2v3h1v3h-4v-2h-4v2h-2v6h-2v2H7v-2H5v-3h2v2h4v-5H9v-2H5v2H1v-3h1V8h2V5h3V3h4Z",
+);
+umbrellaKey.setAttribute("role", "switch");
+const umbrellaState = document.createElement("span");
+umbrellaState.setAttribute("aria-hidden", "true");
+umbrellaKey.append(umbrellaState);
+function syncUmbrella() {
+  umbrellaKey.setAttribute("aria-checked", String(umbrellaEnabled));
+  umbrellaState.textContent = umbrellaEnabled ? "ON" : "OFF";
+}
+syncUmbrella();
+
 action(
   "eventKey",
   "Event",

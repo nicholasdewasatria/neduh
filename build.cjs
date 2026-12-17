@@ -15,6 +15,7 @@ for (const name of ["2.5D", "3D"]) {
     .replace("// WORLD", () =>
       is3
         ? read("world.js")
+            .replace("// TRAVELER", () => read("traveler.js"))
             .replace("/*ROAD*/", () => read("rain-road.glsl"))
             .replace("// BLOCKS", () =>
               read("blocks.js").replace("// DISTRICTS", () =>

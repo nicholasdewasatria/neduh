@@ -19,7 +19,7 @@ function sitDown(fresh, cafe = false, shop = false) {
         : ["Wedang jahe", "Kopi", "Nasi kucing"][i];
   });
   $("standUp").textContent = shop || cafe ? "Keluar" : "Berdiri";
-  savedView = { fps, angle, aim, pitch, zoom: zoom.value };
+  savedView = { fps, third, angle, aim, pitch, zoom: zoom.value };
   perspective(true);
   zoom.value = 100;
   angle = aim = Math.PI / 2;
@@ -43,7 +43,7 @@ stall.onclose = () => {
   shopping = porch = interior.visible = false;
   products.forEach((p) => (p.visible = false));
   game.classList.remove("seated");
-  perspective(savedView.fps);
+  perspective(savedView.fps, false, false, savedView.third);
   ({ angle, aim, pitch } = savedView);
   zoom.value = savedView.zoom;
   for (const dish of dishes) dish.visible = false;

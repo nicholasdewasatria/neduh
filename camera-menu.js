@@ -46,9 +46,9 @@ function switchAfterDraw() {
       outgoing = layer;
     }
   }
-  perspective(!fps, false, true);
+  perspective(!third, false, true, fps && !third);
   zoom.value = 100;
-  say(fps ? "First Person" : "Isometric", 1500);
+  say(third ? "Third Person" : fps ? "First Person" : "Isometric", 1500);
 }
 function resetView() {
   zoom.value = 100;
@@ -58,7 +58,7 @@ function resetView() {
         ? Math.atan2(player.x, player.y)
         : 0.69
       : 0.13;
-  if (fps) pitch = tuguPitch();
+  if (fps) pitch = third ? -0.085 : tuguPitch();
   mirrorTick = -1;
 }
 switchView.innerHTML =
