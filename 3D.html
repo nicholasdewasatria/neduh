@@ -53,9 +53,12 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 .fps #leftCam,.fps #rightCam,.fps #guide canvas{display:none}
 .fps #guide{padding:0 10px;min-height:35px}
 #startFPS{color:#9fefff;border-color:#468aab}
+#pad{display:none;position:absolute;bottom:23%;left:8%;width:94px;height:94px;border-radius:50%;border:1px solid #bde7ff77;background:#0b123950;pointer-events:none}
+#pad i{position:absolute;left:29px;top:29px;width:34px;height:34px;border-radius:50%;background:#ffce7499;border:2px solid #fff1c9}
+@media(pointer:coarse){.fps:not(.idle) #pad{display:block}}
 </style>
 <main id="game">
-<canvas id="view"></canvas>
+<canvas id="view"></canvas><div id="pad"><i id="knob"></i></div>
 <header><button id="place" title="Buku kenangan"><span class=gold id=pin></span>Tugu Jogja</button><div class=row><div class=chip><span id=weather></span><span id=clock>22:30</span></div><button id=book aria-label="Buku kenangan" title="Buku kenangan"></button></div></header>
 <div id=spin class=row><button id=sprintKey hidden aria-label="Berlari">Lari</button><button id=leftCam aria-label="Putar kiri">↶</button><button id=rightCam aria-label="Putar kanan">↷</button></div><footer><div class=row id=transport><button id=music title="Musik dan suara hujan" aria-label="Putar musik dan suara hujan"><span id=play></span><span id=song>Hujan di Ujung Gang</span></button><button id=skip aria-label="Berikutnya">▶▶</button><button id=playlist>♫ Lagu</button></div><div class=row><button id=idle title="Duduk sejenak (I)" aria-label="Mode santai"></button><button id=full title="Layar penuh (F)" aria-label="Layar penuh"></button><button id=settings aria-label="Pengaturan" title="Pengaturan"></button></div></footer>
 <div id=info></div><button id=use hidden></button><div id=note hidden role=status></div>

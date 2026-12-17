@@ -479,6 +479,29 @@ for (let i = 0; i < 4; i++) {
   box(8.8, 0.51, z, 1.1, 0.64, 1, 0x236450);
 }
 batch();
+// Backlit towers just beyond the rail line.
+for(let side of [-1,1])for(let j=0;j<5;j++){
+  const x=side*(10+8*j),z=-40+(j%2)*6,h=14+(j*7+(side+1)*3)%13;
+  box(x,0,z,6.4,h,6,0x191f47);
+  box(x,h,z,4,.68,4,blue);
+  box(x,h+.68,z,.12,1.45,.12,ink);
+  box(x,h+2.13,z,.29,.32,.29,pink);
+  for(let level=9;level<h;level+=2){
+    box(x,level,z+3,5.9,.57,.12,0x303960);
+    for(let k=-2;k<=2;k++)if((level+k*7+j)%4===1)
+      box(x+k,level,z+3.08,.74,.49,.08,k===0?cyan:gold);
+  }
+}
+const skyline=batch();
+sign(-12.9,5.25,-8.24,"NEDUH",0xf55311,.184);
+for(let side of [-1,1]){
+  tree(13*side,7.7);
+  for(let i=0;i<4;i++){
+    box(side*6.55,4.19+.11*i,6.55,.76-i*.18,.11,.23,gold);
+  }
+  shine(side*6.55,3.3,6.98,"#ff8f23",2.5);
+}
+batch();
 // BLOCKS
 let trainAt = -13.25,
   heart = -5,
@@ -677,7 +700,7 @@ function camera(dt) {
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     cutaway.value.z=0;
-    glow.position.set(0,0,0);
+    glow.position.set(Math.sin(angle)*.42,0,Math.cos(angle)*.42);
     glow.material.size=view.height*.095;
     return;
   }
@@ -796,6 +819,7 @@ function spotHit(mx, my) {
 let mirrorTick = -1;
 function draw() {
   eventFrame();
+  skyline.visible=fps;
   streamCity();
   love.visible = t - heart < 2.8;
   love.position.set(-6.8, 2 + (t - heart) * 0.35, 10);
@@ -854,4 +878,5 @@ function draw() {
   floorMat.uniforms.street.value=fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
+  if(fps)drawUmbrella();
 }

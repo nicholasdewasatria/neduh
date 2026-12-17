@@ -187,6 +187,7 @@ use.onclick = interact;
 
 // WORLD
 function pauseWalk() {
+  $("knob").style.transform="";
   lookDrag=null;
   pointer = null;
   stick = [0, 0];
@@ -297,10 +298,12 @@ view.onpointermove = (e) => {
     n = Math.hypot(x, y);
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
+  if(fps)$("knob").style.transform="translate("+stick[0]*28+"px,"+stick[1]*28+"px)";
 };
 view.onpointerup = (e) => {
   if(lookDrag?.id===e.pointerId){lookDrag=null;return;}
   if (pointer?.id !== e.pointerId) return;
+  $("knob").style.transform="";
   if (!fps && !pointer.drag) {
     let [x, y] = groundPoint(pointer.x, pointer.y);
     if (eventMode !== 2) {

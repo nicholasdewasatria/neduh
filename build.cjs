@@ -25,7 +25,7 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EXTRAS", () =>
       is3
-        ? read("stage.js") + "\n" + read("atlas.js")
+        ? read("umbrella.js") + "\n" + read("stage.js") + "\n" + read("atlas.js")
         : 'const plates=["data:image/jpeg;base64,' +
           base("concert.jpg") +
           '","data:image/jpeg;base64,' +
