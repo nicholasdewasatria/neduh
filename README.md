@@ -4,7 +4,7 @@
 
 ## Jalan singkat ke tiga kawasan
 
-[Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk **Peta** atau tekan Tab, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
+[Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk nama lokasi atau tekan Tab, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
 
 Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, belok kiri di gerbang UII menuju bulevar dan selasar. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
 
@@ -35,7 +35,7 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 
 ## Pasang Neduh dan main offline
 
-Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tekan **Play**, ketuk nama lokasi di kiri atas, lalu tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.
+Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tekan **Play**, buka **Menu > Event**, lalu tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.
 
 - Di Chrome atau Edge, pilih **Pasang Neduh** lalu ikuti dialog pemasangan jika tersedia.
 - Di iPhone atau iPad, buka dengan Safari dan pilih **Bagikan → Tambahkan ke Layar Utama**. Jika tersedia, aktifkan **Buka sebagai App Web**.
@@ -58,8 +58,8 @@ Kota ini interpretasi fiktif dengan jarak yang dipadatkan. Kafe dan angkringan m
 
 Pilih **Play** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
 
-- Minimap di kiri atas membuka peta besar. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
-- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 52 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
+- Ketuk nama lokasi untuk membuka peta. Minimap hanya muncul selama navigasi. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
+- Gunakan Shift atau tarik joystick sampai tepi. Buka buku untuk memilih satu dari 52 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
 - Dari Tugu menuju selatan, lewati Malioboro, lewati Taman Selatan dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
 - Area konser dan festival tetap berupa adegan terpisah. Kembali ke kota melalui agenda Tugu Jogja. Pagar bercahaya menandai batas peta. Bangunan di luar pagar merupakan latar.
 
@@ -78,12 +78,14 @@ Satu malam hujan di Tugu Jogja. Nikmati konser, kumpulkan cap di antara lampion,
 |---|---|---|
 | Jalan | WASD, panah, klik tujuan | Ketuk atau seret |
 | Aksi | E | Tombol aksi |
-| Buku | J | Ikon buku |
-| Agenda | V | Nama acara |
-| Musik | M dan L | Putar dan Lagu |
-| Kamera 3D | Q / R dan roda mouse | Panah putar dan zoom di pengaturan |
-| Santai | I | Ikon bulan |
-| Layar penuh | F | Ikon layar penuh jika didukung |
+| Buku | J | Menu > Buku kenangan |
+| Agenda | V | Menu > Event |
+| Musik | M dan L | Judul lagu |
+| Kamera 3D | Q / R dan roda mouse | Ikon kamera atau cubit sisi kanan untuk zoom |
+| Santai | I | Menu > Mode santai |
+| Layar penuh | F | Menu > Layar penuh jika didukung |
+
+Dalam mode 3D, UI memudar setelah 5 detik tanpa aktivitas. Sentuh layar untuk menampilkannya lagi. Angka FPS di kanan atas diperbarui sekali per detik.
 
 Pada HP, coba orientasi landscape untuk melihat lebih banyak area. Gunakan pengaturan hemat daya atau 2.5D bila WebGL 2 tidak tersedia.
 

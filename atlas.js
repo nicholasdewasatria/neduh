@@ -279,12 +279,7 @@ function goTour(i) {
     else arrive();
   }
 }
-const sprintKey = $("sprintKey");
 let running = false;
-sprintKey.onclick = () => {
-  running = !running;
-  sprintKey.setAttribute("aria-pressed", String(running));
-};
 const guide = document.createElement("button");
 guide.id = "guide";
 guide.title = "Peta kota (Tab)";
@@ -418,15 +413,16 @@ let lastMap = -1;
 function updateGuide() {
   const active = eventMode === 2;
   switchView.hidden = !active;
-  sprintKey.hidden = !active;
-  guide.hidden = !active;
+  const hideMap = !active || !path.length || rest;
+  if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
-  if (t - lastMap > 0.1) {
+  if (!hideMap && t - lastMap > 0.1) {
     paintMap(mini, false);
     guide.lastChild.textContent = "Peta · " + found.size + "/" + spots.length;
     lastMap = t;
   }
+  if (!beacons.visible) return;
   let n = 0;
   spots.forEach(([x, z], i) => {
     if (found.has(i) || Math.hypot(player.x - x, player.y - z) > 34) return;
@@ -441,9 +437,7 @@ function updateGuide() {
 }
 function mapOpen() {
   if (eventMode !== 2 || rest) return;
-  pointer = null;
-  stick = [0, 0];
-  keys = {};
+  pauseWalk();
   options.hidden = true;
   entries.hidden = false;
   titleText.textContent =

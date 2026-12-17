@@ -65,7 +65,7 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EVENTS", () => read("events.js") + "\n" + read("round.js"));
   const code = require("esbuild").buildSync({
-    stdin: { contents: is3 ? source + "\n" + read("camera-menu.js") : source, resolveDir: process.cwd() },
+    stdin: { contents: is3 ? source + "\n" + read("camera-menu.js") + "\n" + read("hud.js") : source, resolveDir: process.cwd() },
     bundle: true,
     minify: true,
     write: false,
@@ -95,6 +95,7 @@ for (const name of ["2.5D", "3D"]) {
           .replace("OTHER", is3 ? "2.5D" : "3D")
           .replace("ALT", is3 ? "./index.html" : "./3d.html"),
       )
+      .replace("/*HUD_STYLE*/", () => is3 ? read("hud.css") : "")
       .replace("/*GAME*/", () => code)
       .replace(
         "</html>",

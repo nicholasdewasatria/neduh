@@ -1,0 +1,238 @@
+#game header,
+#game footer,
+#game #spin,
+#game #guide,
+#game #use,
+#game #stamp {
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+#game.faded > :is(header, footer, #spin, #guide, #use, #stamp) {
+  opacity: 0;
+  visibility: hidden;
+}
+#game header button,
+#game .chip,
+#game #playlist,
+#game #lensBtn:not([aria-expanded="true"]) {
+  background: #080e26be;
+  border: 1px solid #afcaff4d;
+  box-shadow: 0 2px 5px #04091b45;
+  border-radius: 13px;
+}
+#game header,
+#game footer {
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+}
+#game header .row {
+  gap: 7px;
+}
+#game #drawerButton {
+  width: 44px;
+  padding: 0;
+  color: #fff1cf;
+}
+#game .chip {
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+#rate {
+  position: absolute;
+  top: 47px;
+  right: 1px;
+  font: 600 10px/1.4 monospace;
+  color: #e2f4ffcb;
+  text-shadow:
+    0 1px 3px #000,
+    0 1px 2px #000;
+}
+#game #place {
+  line-height: 1.3;
+  max-width: calc(100vw - 181px);
+  text-align: left;
+}
+#game #place:after {
+  display: none;
+}
+#game #place #pin {
+  background: #ffcf70;
+  box-shadow: none;
+  flex: none;
+  width: 13px;
+  height: 16px;
+  clip-path: polygon(
+    23% 0,
+    77% 0,
+    77% 12%,
+    100% 12%,
+    100% 60%,
+    80% 60%,
+    80% 75%,
+    62% 75%,
+    62% 100%,
+    38% 100%,
+    38% 75%,
+    20% 75%,
+    20% 60%,
+    0 60%,
+    0 12%,
+    23% 12%,
+    23% 0,
+    34% 25%,
+    34% 50%,
+    66% 50%,
+    66% 25%,
+    34% 25%
+  );
+}
+#game #playlist {
+  color: #ffdb8e;
+  padding: 0 13px;
+  font-size: 14px;
+  gap: 8px;
+}
+#game #song {
+  display: block;
+  max-width: min(56vw, 240px);
+  color: #fff5e5;
+}
+#game #skip,
+#game #pad:not(.moving) {
+  display: none !important;
+}
+#game #spin {
+  top: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+}
+#game #lens {
+  top: auto;
+  bottom: 54px;
+}
+#game #pad.moving {
+  display: block;
+  transform: translate(-50%, -50%);
+  bottom: auto;
+}
+#pad.fast {
+  border-color: #ffcf71;
+  background: #2c1e2166;
+}
+#pad.fast i {
+  background: #ffd277;
+}
+#game #guide {
+  padding: 4px;
+  background: #070d24bb;
+}
+#game #guide canvas {
+  display: block;
+}
+#guide span {
+  display: none;
+}
+#game #drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(310px, 84vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  border-left: 1px solid #a8bcf138;
+  border-radius: 0;
+  background: linear-gradient(155deg, #161e3bf7, #060b21f2);
+  padding: max(22px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    18px;
+  box-shadow: -12px 0 40px #03061a55;
+}
+#drawer[open] {
+  animation: slidein 0.2s ease-out;
+}
+@keyframes slidein {
+  from {
+    transform: translateX(100%);
+  }
+}
+#drawer::backdrop {
+  background: #02062061;
+}
+#drawer .row {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+#drawer h2 {
+  font: 36px pixel;
+  letter-spacing: -1px;
+  color: #fff7e8;
+}
+#drawer h2 span,
+#actions svg {
+  color: #ffd179;
+}
+#drawer button {
+  display: flex;
+  box-shadow: none;
+  background: transparent;
+  border: 1px solid transparent;
+  gap: 16px;
+  font-size: 16px;
+  min-height: 48px;
+}
+#drawer button:is(:hover, :focus-visible, :active) {
+  background: #9fb8ff17;
+  border-color: #96acdd42;
+}
+#actions button {
+  width: 100%;
+  justify-content: flex-start;
+  margin: 4px 0;
+}
+#actions #homeKey {
+  margin-top: 15px;
+  border-top: 1px solid #b1b6e133;
+  border-radius: 0;
+  padding-top: 12px;
+}
+#drawer #dismiss {
+  width: 44px;
+  padding: 0;
+}
+#queue #music {
+  margin: 14px 0;
+  width: 100%;
+}
+#queue #tagline {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px), (max-height: 520px) {
+  #game #spin {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  #game #guide canvas {
+    width: 70px;
+    height: 58px;
+  }
+}
+@media (max-width: 369px) {
+  #game #weather {
+    display: block;
+  }
+  #game .chip {
+    padding: 0 6px;
+  }
+  #game #place {
+    font-size: 12px;
+    max-width: calc(100vw - 163px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #drawer[open] {
+    animation: none;
+  }
+}

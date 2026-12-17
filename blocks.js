@@ -208,7 +208,7 @@ function streamCity() {
   const district = eventMode === 2 ? region(player.x, player.y) : -1;
   if (district !== -1 && place.lastChild.textContent !== districts[district]) {
     place.lastChild.textContent = districts[district];
-    place.setAttribute("aria-label", districts[district] + " · Agenda malam");
+    place.setAttribute("aria-label", districts[district] + " · Peta kota");
   }
 
   for (const tile of tiles)

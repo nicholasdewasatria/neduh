@@ -55,6 +55,7 @@ function endRound(won) {
   const score = stamps.size * 100 + secs * 5;
   sprint = false;
   pauseWalk();
+  if (is3) $("drawer").close();
   for (const d of [venues, panel, queue]) d.close();
   if (score > best) {
     best = score;

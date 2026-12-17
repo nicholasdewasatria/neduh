@@ -47,8 +47,8 @@ function changeEvent(i) {
   near = -1;
   use.hidden = note.hidden = info.hidden = true;
   place.innerHTML = '<span id="pin"></span>' + venueNames[i];
-  place.title = "Agenda malam";
-  place.setAttribute("aria-label", venueNames[i] + " · Agenda malam");
+  place.title = is3 && i === 2 ? "Peta kota" : "Agenda malam";
+  place.setAttribute("aria-label", venueNames[i] + " · " + place.title);
   $("venueList")
     .querySelectorAll("button:not([id])")
     .forEach((b, k) => b.classList.toggle("active", i === k));

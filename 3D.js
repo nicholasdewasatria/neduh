@@ -213,9 +213,14 @@ function interact() {
 }
 use.onclick = interact;
 
+const fingers = new Map(),
+  pad = $("pad");
+let pinch = null;
 // WORLD
 function pauseWalk() {
-  $("knob").style.transform = "";
+  releaseStick();
+  fingers.clear();
+  pinch = null;
   lookDrag = null;
   pointer = null;
   stick = [0, 0];
@@ -321,6 +326,7 @@ view.onpointerdown = (e) => {
     relax();
     return;
   }
+  if (beginTouch(e)) return;
   if (fps && (e.pointerType === "mouse" || e.offsetX > W * 0.42)) {
     view.setPointerCapture(e.pointerId);
     lookDrag = { id: e.pointerId, x: e.offsetX, y: e.offsetY };
@@ -328,11 +334,17 @@ view.onpointerdown = (e) => {
   }
   if (pointer) return;
   view.setPointerCapture(e.pointerId);
+  if (e.pointerType === "touch" && e.offsetX <= W * 0.42) {
+    pad.style.left = e.offsetX + "px";
+    pad.style.top = e.offsetY + "px";
+    pad.classList.add("moving");
+  }
   pointer = { id: e.pointerId, x: e.offsetX, y: e.offsetY, drag: false };
   path = [];
   info.hidden = true;
 };
 view.onpointermove = (e) => {
+  if (zoomTouch(e)) return;
   if (lookDrag?.id === e.pointerId) {
     const speed = 3.2 / Math.max(420, Math.min(W, H));
     aim -= (e.offsetX - lookDrag.x) * speed;
@@ -348,17 +360,26 @@ view.onpointermove = (e) => {
     n = Math.hypot(x, y);
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
-  if (fps)
+  if (e.pointerType === "touch") {
+    running = n >= 46;
+    pad.classList.toggle("fast", running);
+  }
+  if (pad.classList.contains("moving"))
     $("knob").style.transform =
-      "translate(" + stick[0] * 28 + "px," + stick[1] * 28 + "px)";
+      "translate(" +
+      stick[0] * Math.min(n * 0.66, 30) +
+      "px," +
+      stick[1] * Math.min(n * 0.66, 30) +
+      "px)";
 };
 view.onpointerup = (e) => {
+  finishTouch(e);
   if (lookDrag?.id === e.pointerId) {
     lookDrag = null;
     return;
   }
   if (pointer?.id !== e.pointerId) return;
-  $("knob").style.transform = "";
+  releaseStick();
   if (!fps && !pointer.drag) {
     let [x, y] = groundPoint(pointer.x, pointer.y);
     if (eventMode !== 2) {
@@ -383,6 +404,7 @@ view.onpointercancel = pauseWalk;
 onblur = pauseWalk;
 onkeydown = (e) => {
   if (
+    drawer.open ||
     stall.open ||
     startMenu.open ||
     resultBox.open ||
@@ -530,7 +552,15 @@ document.onvisibilitychange = () => {
 function frame(now) {
   requestAnimationFrame(frame);
   const cap =
-    panel.open || startMenu.open ? 10 : rest ? 15 : low ? 20 : touch ? 30 : 60;
+    drawer.open || panel.open || startMenu.open
+      ? 10
+      : rest
+        ? 15
+        : low
+          ? 20
+          : touch
+            ? 30
+            : 60;
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;
@@ -539,6 +569,7 @@ function frame(now) {
   if (!panel.open) {
     t += dt;
     if (
+      !drawer.open &&
       !stall.open &&
       !rest &&
       !queue.open &&
@@ -556,6 +587,7 @@ function frame(now) {
   pulse();
   nearby();
   draw();
+  updateHUD(now);
   const minutes = (1350 + Math.floor(t / 60)) % 1440;
   clock.textContent =
     String(Math.floor(minutes / 60)).padStart(2, "0") +

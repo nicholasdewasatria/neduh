@@ -23,11 +23,6 @@
     parent.append(b);
     return b;
   }
-  icon(
-    $("sprintKey"),
-    "Lari",
-    '<circle cx="16" cy="4" r="2"/><path d="M4 10l4-3 6 1 3 5 4-1M13 8l-4 6 6 2-1 6M9 14l-3 5H2"/>',
-  );
   const toggle = key(
     spin,
     "lensBtn",
