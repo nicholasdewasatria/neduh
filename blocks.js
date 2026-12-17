@@ -7,12 +7,32 @@ const eastWest = x => x < 0 ? 8 : 9;
 
 const offset = (q) => Math.abs(q - 52 * Math.round(q / 52));
 const edge = (x, z) => Math.abs(x) > 71 || z < -71 || z > 123;
+function curb(distance, width) {
+  return width + (6-width)*clamp((Math.floor(distance)-23)/6,0,1);
+}
+function onPavement(x,z) {
+  const a=Math.abs(x), b=Math.abs(z);
+  if (a>=30 || b>=30) return offset(x)>6 && offset(z)>6;
+  return a>=curb(b,northSouth(z)) && b>=curb(a,eastWest(x));
+}
 // DISTRICTS
 function localTile(x, z) {
-  box(x, 0, z, 40, 0.19, 40, 0x393856);
+  const inner = Math.abs(x) === 26 && Math.abs(z) === 26;
+  if (inner) {
+    // Keep the far edges of the block on the existing 12 m street grid.
+    const sx = Math.sign(x), sz = Math.sign(z);
+    const slab = (a,b,c,d) => box(sx*(a+b)/2,0,sz*(c+d)/2,b-a,0.19,d-c,0x393856);
+    slab(30,46,6,46);
+    slab(6,30,30,46);
+    slab(northSouth(z),24,eastWest(x),24);
+    for (let j=0;j<6;j++) {
+      slab(24+j,25+j,curb(24.5+j,eastWest(x)),30);
+      slab(curb(24.5+j,northSouth(z)),24,24+j,25+j);
+    }
+  } else box(x, 0, z, 40, 0.19, 40, 0x393856);
   for (let a of [-1, 1]) {
-    box(x + 19.9 * a, 0.15, z, 0.2, 0.08, 40, slate);
-    box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
+    if (!inner || a*x>0) box(x + 19.9 * a, 0.15, z, 0.2, 0.08, 40, slate);
+    if (!inner || a*z>0) box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
     for (let b of [-1, 1]) {
       const u = x + a * 12,
         v = z + b * 12;
@@ -59,34 +79,30 @@ for (const x of avenues)
   }
 batch();
 
-// The northern approach narrows gradually between the two pavements.
-for (const x of [-1, 1])
-  for (const z of [-1, 1]) {
-    for (let j = 0; j < 18; j++) {
-      const u = 6.5 + j,
-        extra = z < 0 ? Math.min(0.85, j * 0.11) : 0;
-      const tile = j % 2 ? 0x615e71 : 0x69667a;
-      box(
-        x * (7.22 - extra / 2),
-        0.03,
-        z * u,
-        2.42 + extra,
-        0.171,
-        0.986,
-        tile,
-      );
-      box(x * u, 0.192, z * 7.21, 0.986, 0.011, 2.4, tile);
-      box(x * (7.05 - extra * 0.5), 0.205, z * u, 0.27, 0.014, 0.97, 0xcc9941);
-      box(x * u, 0.205, z * 7.05, 0.97, 0.014, 0.27, 0xd3a64b);
-      const edgeColor = j % 2 ? 0x322e43 : 0xc6b9ae;
-      box(x * (6 - extra), 0, z * u, 0.15, 0.208, 1, edgeColor);
-      box(x * u, 0, z * 6, 0.99, 0.21, 0.15, edgeColor);
-    }
-    for (const i of [8, 11, 16, 19]) {
-      box(6.23 * x, 0.2, i * z, 0.16, 0.57, 0.16, 0x195042);
-      box(6.23 * x, 0.77, i * z, 0.17, 0.09, 0.17, gold);
+// Continuous paving with a tactile strip along both arms of each corner.
+for (const x of [-1,1]) for (const z of [-1,1]) {
+  const ns=northSouth(z), ew=eastWest(x);
+  for (const vertical of [true,false]) {
+    const start = vertical ? ew : ns+3;
+    const width = vertical ? ns : ew;
+    for(let j=start; j<30; j++) {
+      const end=Math.min(30,j+1), u=(j+end)/2;
+      const edge=curb(u,width);
+      const strip=(v,y,w,h,col)=>vertical
+        ? box(x*v,y,z*u,w,h,end-j,col)
+        : box(x*u,y,z*v,end-j,h,w,col);
+      strip(edge+1.5,0.19,3,0.014,Math.floor(j)%2?0x615e71:0x69667a);
+      strip(edge,0,0.14,0.211,Math.floor(j)%2?0x322e43:0xc6b9ae);
+      if (!vertical || j>=ew+1) strip(edge+1.4,0.205,0.26,0.013,0xcc9941);
     }
   }
+  box(x*(ns+2.2),0.205,z*(ew+1.4),1.6,0.013,0.26,0xcc9941);
+  box(x*(ns+1.5),0,z*ew,3,0.21,0.14,0xc6b9ae);
+  for (const i of [11,16,19,22]) {
+    box((ns+0.28)*x,0.2,i*z,0.16,0.57,0.16,0x195042);
+    box((ns+0.28)*x,0.77,i*z,0.17,0.09,0.17,gold);
+  }
+}
 batch();
 // Legible boards use small local textures, with no remote fonts or assets.
 function streetBoard(name, x, z, yaw) {
@@ -115,10 +131,10 @@ function streetBoard(name, x, z, yaw) {
   box(x, 0.2, z, 0.12, 2.8, 0.12, 0x13583c);
   box(x, 3.49, z, 0.19, 0.13, 0.19, gold);
 }
-streetBoard("JL. P. MANGKUBUMI", 6.25, -10, -0.53);
-streetBoard("JL. MARGO UTOMO", -6.42, 19, 2.5);
-streetBoard("JL. DIPONEGORO", -10, -6.38, 0.99);
-streetBoard("JL. JEND. SUDIRMAN", 10, 6.38, -2.29);
+streetBoard("JL. P. MANGKUBUMI", 5.4, -11.8, -0.53);
+streetBoard("JL. MARGO UTOMO", -6.9, 20, 2.5);
+streetBoard("JL. DIPONEGORO", -10, -8.38, 0.99);
+streetBoard("JL. JEND. SUDIRMAN", 11, 9.38, -2.29);
 batch();
 function streamCity() {
   const range = low ? 75 : 92;

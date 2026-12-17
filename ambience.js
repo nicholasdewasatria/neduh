@@ -70,7 +70,7 @@ function streetSound(distance) {
   pace %= stride;
   lastFoot = ac.currentTime;
   const step = ac.createBufferSource();
-  const wet = offset(player.x) < 6 || offset(player.y) < 6;
+  const wet = !onPavement(player.x, player.y);
   step.buffer = footClips[Number(wet)];
   step.playbackRate.value = 0.89 + 0.22 * Math.random();
   step.connect(stepGain);

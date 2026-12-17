@@ -54,8 +54,8 @@ const traffic = [
 const lenses = [];
 for (const vertical of [false, true])
   for (const d of [-1, 1]) {
-    const x = vertical ? d * 5.96 : -15 * d,
-      z = vertical ? -15 * d : -d * 5.96;
+    const x = vertical ? d * (northSouth(-d) + 0.15) : -15 * d,
+      z = vertical ? -15 * d : -d * (eastWest(-d) + 0.15);
     box(x, 0.02, z, 0.16, 3.34, 0.16, 0x1b453a);
     box(x, 2.54, z, 0.49, 1.49, 0.49, ink);
     for (let j = 0; j < 3; j++) {
@@ -128,14 +128,14 @@ function streetFrame() {
 
 // Combine all pedestrians in one dynamic instance buffer, including their legs.
 const walks = [
-  [7.25, 8.1, 7.25, 16, 0xa956bf, 0xff99cb, 0x30518e],
-  [-7.25, -10, -7.25, -22, 0xe42358, 0xff706c, 0x715679],
-  [-7.3, -13.5, 7.4, -13.5, 0x1aa79b, 0x54e2b2, 0x293f68],
-  [-18, 6.95, -8.6, 6.95, 0xff8430, 0xffbe3b, 0x784856],
-  [8.5, -7.1, 18, -7.1, 0x5b6cca, 0x908aff, 0x664578],
-  [7.1, 6.96, 13, 6.96, 0x0189ad, 0x4ecde0, 0x2c476a],
-  [-7.35, 16.5, -7.35, 25.3, 0xde3c59, 0xff9676, 0x427a71],
-  [8.32, -10.2, 8.32, -22, 0xff9531, 0xffca65, 0x396677],
+  [7.95, 10.6, 7.95, 17, 0xa956bf, 0xff99cb, 0x30518e],
+  [-6.45, -10, -6.45, -22, 0xe42358, 0xff706c, 0x715679],
+  [-6.4, -13.5, 6.4, -13.5, 0x1aa79b, 0x54e2b2, 0x293f68],
+  [-18, 9.25, -8.6, 9.25, 0xff8430, 0xffbe3b, 0x784856],
+  [7, -10.1, 18, -10.1, 0x5b6cca, 0x908aff, 0x664578],
+  [8.1, 10.48, 15, 10.48, 0x0189ad, 0x4ecde0, 0x2c476a],
+  [-7.95, 18.5, -7.95, 25.3, 0xde3c59, 0xff9676, 0x427a71],
+  [6.55, -15, 6.55, -22, 0xff9531, 0xffca65, 0x396677],
 ];
 const people = walks.map(([x, z, u, w, col, top, coat], i) => {
   const start = data.length;
@@ -184,7 +184,7 @@ function pedestrianFrame() {
     const x = p.x + p.dx * f,
       z = p.z + p.dz * f;
     const phase = Math.sin(f * p.length * 4.6);
-    const height = (Math.abs(x) > 6 ? 0.2 : 0) + 0.042 * Math.abs(phase);
+    const height = (onPavement(x,z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
     const yaw = Math.atan2(p.dx, p.dz) + (trip > 1 ? Math.PI : 0);
     bodyMatrix.makeRotationY(yaw);
     bodyMatrix.multiply(stepOffset.makeScale(p.scale, p.scale, p.scale));

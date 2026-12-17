@@ -34,8 +34,8 @@ function free(x, z) {
   if (Math.hypot(x, z) < islandRadius + 0.35) return false;
   if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
     return false;
-  if (Math.hypot(Math.abs(x) - 8, Math.abs(z) - 18.6) < 0.8 ||
-      Math.hypot(Math.abs(x) - 20, Math.abs(z) - 8) < 0.8) return false;
+  if (Math.hypot(Math.abs(x) - (z < 0 ? 7.5 : 9), Math.abs(z) - 22) < 0.8 ||
+      Math.hypot(Math.abs(x) - 21, Math.abs(z) - (x < 0 ? 10 : 11)) < 0.8) return false;
   // Test in the same local frame used to author the shops and garden.
   const [dx, dz] = x < 0
     ? z < 0 ? corners.cafe : corners.stall

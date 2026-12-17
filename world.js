@@ -252,10 +252,11 @@ function pole(x, z) {
 }
 for (let a of [-1, 1])
   for (let b of [-1, 1]) {
-    if (a === -1 && b === -1) pole(-6.55, -13);
-    else pole(a * 6.55, b * 6.55);
-    pole(a * 6.5, b * 17);
-    pole(a * 17, b * 6.5);
+    const px = b < 0 ? 5.55 : 7.05;
+    const pz = a < 0 ? 8.55 : 9.55;
+    pole(a * px, b * pz);
+    pole(a * px, b * 18);
+    pole(a * 18, b * pz);
   }
 function tree(x, z) {
   box(x, 0.2, z, 0.35, 2.3, 0.35, 0x55343b);
@@ -272,8 +273,8 @@ function tree(x, z) {
 }
 for (let a of [-1, 1])
   for (let b of [-1, 1]) {
-    tree(a * 8, b * 18.6);
-    tree(a * 20, b * 8);
+    tree(a * (b < 0 ? 7.5 : 9), b * 22);
+    tree(a * 21, b * (a < 0 ? 10 : 11));
     tree(a * 7, b * 26);
   }
 // Pixel lettering, local +Z is the front of each sign
@@ -622,8 +623,8 @@ for (let i = 0; i < 5; i++)
 for (let a of [-1, 1])
   for (let b of [-1, 1])
     for (let j = 0; j < 4; j++) {
-      box(a * (10 + j * 2), 0.21, b * 6.24, 0.13, 0.63, 0.13, ink);
-      box(a * (10 + j * 2), 0.77, b * 6.24, 0.14, 0.13, 0.14, cream);
+      box(a * (10 + j * 2), 0.21, b * 5.3, 0.13, 0.63, 0.13, ink);
+      box(a * (10 + j * 2), 0.77, b * 5.3, 0.14, 0.13, 0.14, cream);
     }
 
 // Southeast pocket garden and the miniature Golong Gilig.
@@ -707,9 +708,9 @@ sign(-12.3, 6.12, -11.4, "NDALEM", 0x245842, 0.143);
 for (let side of [-1, 1]) {
   tree(side < 0 ? -16.5 : 15.5, side < 0 ? 10.9 : 11.9);
   for (let i = 0; i < 4; i++) {
-    box(side * 6.55, 4.19 + 0.11 * i, 6.55, 0.76 - i * 0.18, 0.11, 0.23, gold);
+    box(side * 7.05, 4.19 + 0.11 * i, side < 0 ? 8.55 : 9.55, 0.76 - i * 0.18, 0.11, 0.23, gold);
   }
-  shine(side * 6.55, 3.3, 6.98, "#ff8f23", 2.5);
+  shine(side * 7.05, 3.3, side < 0 ? 8.98 : 9.98, "#ff8f23", 2.5);
 }
 batch();
 // BLOCKS
@@ -797,7 +798,7 @@ function walker(col, top) {
       x,
       Math.abs(z - 78) < 6.1
         ? 0.36
-        : offset(x) > 6 && offset(z) > 6
+        : onPavement(x, z)
           ? 0.22
           : 0.03,
       z,
