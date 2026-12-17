@@ -382,6 +382,11 @@ function mix() {
     0.03,
   );
   fileGain.gain.setTargetAtTime(vol.value * 0.009, ac.currentTime, 0.02);
+  stepGain.gain.setTargetAtTime(
+    $("stepsVol").value * 0.0018,
+    ac.currentTime,
+    0.03,
+  );
   rainBus.gain.setTargetAtTime(rainvol.value * 0.002, ac.currentTime, 0.05);
 }
 function tune() {
@@ -419,6 +424,7 @@ function toggleAudio() {
     rainBus = ac.createGain();
     linkAudio();
     rainBus.connect(ac.destination);
+    makeAmbience();
     let noise = ac.createBuffer(1, ac.sampleRate * 5, ac.sampleRate),
       d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -446,7 +452,7 @@ function toggleAudio() {
 }
 icon("play", "M6 3v18l15-9z");
 music.onclick = sound.onclick = toggleAudio;
-vol.oninput = rainvol.oninput = mix;
+vol.oninput = rainvol.oninput = $("stepsVol").oninput = mix;
 document.onvisibilitychange = () => {
   pauseWalk();
   if (playing) {
@@ -466,6 +472,8 @@ function frame(now) {
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;
+  const prevX = player.x,
+    prevY = player.y;
   if (!panel.open) {
     t += dt;
     if (
@@ -477,6 +485,7 @@ function frame(now) {
     )
       move(dt);
   }
+  streetSound(Math.hypot(player.x - prevX, player.y - prevY));
   camera(dt);
   tickRound();
   updateGuide();

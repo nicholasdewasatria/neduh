@@ -26,7 +26,11 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EXTRAS", () =>
       is3
-        ? read("street.js") + "\n" + read("umbrella.js") +
+        ? read("ambience.js") +
+          "\n" +
+          read("street.js") +
+          "\n" +
+          read("umbrella.js") +
           "\n" +
           read("stage.js") +
           "\n" +
