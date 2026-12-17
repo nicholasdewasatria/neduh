@@ -172,6 +172,17 @@ let track = 0,
   analyser,
   level,
   fileGain;
+const jogjaTitle="Sesuatu di Jogja · Adhitia Sofyan";
+const jogjaUrl="https://www.youtube.com/watch?v=l2mI4vL95kU";
+function jogjaLink(){
+ const link=document.createElement("a");
+ link.href=jogjaUrl;
+ link.target="_blank";
+ link.rel="noopener noreferrer";
+ link.textContent="Buka di YouTube";
+ link.style.color="#95eef7";
+ return link;
+}
 function renderList() {
   let rows = $("tracks");
   rows.replaceChildren();
@@ -186,6 +197,9 @@ function renderList() {
     };
     rows.append(b);
   });
+  const official=jogjaLink();
+  official.textContent=jogjaTitle+" · YouTube ↗";
+  rows.append(official);
 }
 function currentLabel() {
   song.textContent = list[track].name;
