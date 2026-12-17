@@ -88,7 +88,7 @@ const spots = [
     1333,
     761,
     "Minimarket",
-    "Beli roti",
+    "Masuk minimarket",
     "Roti cokelat hangat untuk perjalanan pulang.",
     1420,
     680,
@@ -158,6 +158,7 @@ function interact() {
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
+  if (near === 3) return sitDown(fresh, false, true);
   if (near === 2 || near === 32) return sitDown(fresh, near === 32);
   if (near === 4) {
     selectTrack(track === 1 ? 0 : 1);

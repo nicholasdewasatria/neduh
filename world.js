@@ -379,6 +379,10 @@ for (let i = 0; i < 6; i++)
   box(-8.56, 4.42 + i * 0.69, 9.35, 0.12, 0.22, 0.56, white);
 building(13, -13, 8, 8, 6, 2);
 sign(13, 3.15, -8.83, "MINIMART", 0xe8193c, 0.151);
+box(8.22, 3.01, -12.8, 1.92, 0.19, 7.4, 0x254066);
+box(7.28, 2.96, -12.8, 0.1, 0.12, 7.4, cyan);
+box(7.28, 3.08, -12.8, 0.1, 0.095, 7.4, pink);
+box(8.6, 0.22, -11.6, 0.56, 0.54, 2.84, 0x8c4e38);
 // Corner coffee house, with two street-facing galleries and a stepped gable.
 box(-14, 0.19, -14, 9, 3, 9, 0xc1b9b4);
 box(-14, 6.1, -14, 9, 2.94, 9, 0xc1b9b4);
@@ -865,7 +869,10 @@ function camera(dt) {
       eye.fov !== clamp((72 * 100) / zoom.value, 48, 86)
     )
       mirrorTick = -1;
-    if (cafeVisit) {
+    if (shopping) {
+      if (porch) focus.set(8.1, 2.12, -11.6);
+      else focus.set(13, 2.05, -10.36);
+    } else if (cafeVisit) {
       if (balcony) focus.set(-11.2, 5.08, -8.5);
       else focus.set(-12.38, 5.02, -14);
     } else if (stall.open)
@@ -1040,6 +1047,7 @@ function draw() {
     z += focus.z;
     if (x > -8.9 && x < -5.9 && Math.abs(z - 13) < 1.95 && y < 2.53) y = -1;
     if (x < -9.5 && x > -18.5 && z < -9.5 && z > -18.5 && y < 9) y = -1;
+    if (x > 7.4 && x < 17 && z < -9 && z > -17 && y < 4) y = -1;
     let offset = 6 * i;
     rainArray[offset] = x;
     rainArray[offset + 1] = y;

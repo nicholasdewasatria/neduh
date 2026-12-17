@@ -30,6 +30,8 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("ambience.js") +
           "\n" +
+          read("shop.js") +
+          "\n" +
           read("cafe.js") +
           "\n" +
           read("stall.js") +

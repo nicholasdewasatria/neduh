@@ -1,15 +1,24 @@
 // Angkringan: a fixed seat in the same scene, with two viewing directions.
 const stall = $("stall");
 let savedView;
-function sitDown(fresh, cafe = false) {
+function sitDown(fresh, cafe = false, shop = false) {
+  shopping = shop;
+  selection = -1;
   cafeVisit = cafe;
   ordered = false;
-  stall.setAttribute("aria-label", cafe ? "Kafe Ndalem" : "Angkringan Tugu");
+  stall.setAttribute(
+    "aria-label",
+    shop ? "Minimarket" : cafe ? "Kafe Ndalem" : "Angkringan Tugu",
+  );
   stall.querySelectorAll("[data-order]").forEach((b, i) => {
     b.hidden = cafe && i !== 1;
-    if (i === 1) b.textContent = cafe ? "Pesan kopi" : "Kopi";
+    b.textContent = shop
+      ? snacks[i]
+      : cafe
+        ? "Pesan kopi"
+        : ["Wedang jahe", "Kopi", "Nasi kucing"][i];
   });
-  $("standUp").textContent = cafe ? "Keluar" : "Berdiri";
+  $("standUp").textContent = shop || cafe ? "Keluar" : "Berdiri";
   savedView = { fps, angle, aim, pitch, zoom: zoom.value };
   perspective(true);
   zoom.value = 100;
@@ -25,11 +34,14 @@ function sitDown(fresh, cafe = false) {
     cafeSeat(false);
     $("orderText").textContent = "Kafe Ndalem · Lantai dua";
   }
+  if (shop) shopView(false);
   stall.showModal();
 }
 stall.onclose = () => {
   stall.classList.remove("balcony", "quiet");
   cafeVisit = balcony = cafeInterior.visible = coffeeCup.visible = false;
+  shopping = porch = interior.visible = false;
+  products.forEach((p) => (p.visible = false));
   game.classList.remove("seated");
   perspective(savedView.fps);
   ({ angle, aim, pitch } = savedView);
@@ -49,6 +61,7 @@ function lookAtStall() {
   mirrorTick = -1;
 }
 $("lookOut").onclick = () => {
+  if (shopping) return shopView(!porch);
   if (cafeVisit) return cafeSeat(!balcony);
   if (aim === Math.PI / 2) {
     aim = Math.atan2(-5.86, 13);
@@ -80,6 +93,12 @@ const responses = [
 ];
 stall.querySelectorAll("[data-order]").forEach((button, i) => {
   button.onclick = () => {
+    if (shopping) {
+      selection = i;
+      shopView(false);
+      chime(true);
+      return;
+    }
     if (cafeVisit) {
       ordered = true;
       cafeSeat(balcony);
