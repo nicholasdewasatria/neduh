@@ -33,7 +33,7 @@ function perspective(enabled, spawn=false) {
   } else if (fps) aim=Math.atan2(player.x,player.y);
   else aim=.69;
   angle=aim;
-  pitch=.17;
+  pitch=.085;
   mirrorTick=-1;
 }
 switchView.onclick=()=>perspective(!fps);
@@ -580,25 +580,14 @@ const mirror = new T.WebGLRenderTarget(512, 256);
 const floorMat = new T.ShaderMaterial({
   uniforms: {
     tex: { value: mirror.texture },
+    street:{value:false},
     tick: { value: 0 },
     sz: { value: new T.Vector2() },
   },
   vertexShader:
     "varying vec3 pos; void main(){vec4 w=modelMatrix*vec4(position,1.);pos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
   fragmentShader: `
-uniform sampler2D tex;uniform vec2 sz;uniform float tick;varying vec3 pos;
-float hash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-void main(){
- vec2 uv=gl_FragCoord.xy/sz;
- float n=hash(floor(pos.xz*13.));
- float h=hash(floor(uv*vec2(185.,460.)));
- h+=sin(5.*tick+46.*h)*.07;vec2 offset=vec2((n-.5)*.006,(h-.5)*.047);
- vec3 r=texture2D(tex,uv+offset).rgb;
- vec3 c=vec3(.036,.045,.097)+n*.042+sqrt(r)*(.26+.5*h);
- vec2 q=abs(pos.xz)-6.55;
- c+=vec3(.4,.19,.032)*exp(-.54*length(q));
- gl_FragColor=vec4(c,1.);
-}`,
+/*ROAD*/`,
 });
 const floor = new T.Mesh(new T.PlaneGeometry(540, 540), floorMat);
 floor.rotation.x = -Math.PI / 2;
@@ -665,7 +654,8 @@ function resize() {
     Math.sqrt((low ? 360000 : touch ? 720000 : 1460000) / (W * H)),
   );
   renderer.setSize(Math.floor(W * ratio), Math.floor(H * ratio), false);
-  mirror.setSize(Math.floor(view.width * 0.43), Math.floor(view.height * 0.43));
+  const fraction=low?.32:touch?.44:.54;
+  mirror.setSize(Math.floor(view.width*fraction),Math.floor(view.height*fraction));
   floorMat.uniforms.sz.value.set(view.width, view.height);
 }
 addEventListener("resize", resize);
@@ -679,9 +669,9 @@ rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
   if(fps){
-    focus.set(player.x,1.85,player.y);
+    focus.set(player.x,2.32,player.y);
     eye.aspect=W/H;
-    eye.fov=clamp(64*100/zoom.value,48,86);
+    eye.fov=clamp(72*100/zoom.value,48,86);
     eye.position.copy(focus);
     eye.rotation.set(pitch,angle,0,"YXZ");
     eye.updateProjectionMatrix();
@@ -861,6 +851,7 @@ function draw() {
     renderer.setRenderTarget(null);
     floor.visible = rain.visible = glow.visible = true;
   }
+  floorMat.uniforms.street.value=fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
 }

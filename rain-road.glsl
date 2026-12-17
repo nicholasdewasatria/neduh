@@ -1,0 +1,56 @@
+uniform sampler2D tex;
+uniform vec2 sz;
+uniform float tick;
+uniform bool street;
+varying vec3 pos;
+float hash(vec2 p){
+  vec3 v=fract(p.xyx*.1031);
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+float noise(vec2 p){
+  vec2 a=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),
+             mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/sz;
+  vec2 p=pos.xz;
+  float dist=length(cameraPosition.xz-p);
+  float fade=street ? 1.-smoothstep(9.,34.,dist) : 1.;
+  float pool=noise(p*.73);
+  float wave=noise(p*vec2(3.,10.)+vec2(0.,tick*.75));
+  float fine=sin(p.y*52.+wave*7.+tick*2.);
+  float shift=(wave-.5)*.035+fine*.003;
+  float ripple=0.;
+  if(street && dist<17.){
+    vec2 cell=p*.78;
+    float seed=hash(floor(cell));
+    float age=fract(tick*1.18+seed*31.);
+    vec2 center=.25+.5*vec2(seed,fract(seed*19.));
+    float delta=length(fract(cell)-center)-age*.24;
+    ripple=(1.-smoothstep(.002,.014,abs(delta)))*(1.-age);
+  }
+  vec2 st=uv+fade*vec2(.002*(pool-.5),shift+ .018*ripple);
+  vec2 dy=vec2(.001,.009+.012*pool);
+  vec3 ref=texture2D(tex,st).rgb*.34;
+  ref+=(texture2D(tex,st+dy).rgb+texture2D(tex,st-dy).rgb)*.23;
+  ref+=(texture2D(tex,st+dy*2.).rgb+texture2D(tex,st-dy*2.).rgb)*.10;
+  vec3 base=vec3(.040,.05,.115)+pool*.028;
+  vec3 light=sqrt(max(ref-.009,vec3(0.)));
+  vec3 c=base+light*(.55+.32*pool+.09*wave)*mix(.35,1.,fade);
+  c+=vec3(.46,.21,.04)*exp(-.54*length(abs(p)-6.55));
+  c+=vec3(.38,.13,.01)*exp(-1.55*abs(length(p)-4.55));
+  // Long glints in the shallows, aligned with the island and lanterns.
+  if(street && length(p)<24.){
+    vec2 dir=normalize(cameraPosition.xz+vec2(.0001));
+    float across=dot(p,vec2(dir.y,-dir.x)) + (wave-.5)*.38;
+    float strip=exp(-abs(across)*1.6);
+    float lamps=exp(-abs(abs(across)-3.5)*4.);
+    float streak=(.38+.62*wave+.13*fine)*(1.-smoothstep(4.,24.,length(p)));
+    c+=vec3(.76,.35,.025)*streak*(strip+lamps);
+  }
+  c+=vec3(.33,.45,.62)*ripple*fade;
+  gl_FragColor=vec4(c,1.);
+}

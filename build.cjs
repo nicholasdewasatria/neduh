@@ -14,7 +14,7 @@ for (const name of ["2.5D", "3D"]) {
   const source = read(name + ".js")
     .replace("// WORLD", () =>
       is3
-        ? read("world.js")
+        ? read("world.js").replace("/*ROAD*/", () => read("rain-road.glsl"))
             .replace("// BLOCKS", () =>
               read("blocks.js").replace("// DISTRICTS", () =>
                 read("districts.js"),
