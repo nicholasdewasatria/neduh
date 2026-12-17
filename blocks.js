@@ -1,6 +1,9 @@
 const avenues = [-52, 0, 52],
   crossroads = [-52, 0, 52, 104];
 const tiles = [];
+// Half widths toward Mangkubumi, Margo Utomo, Diponegoro and Sudirman.
+const northSouth = z => z < 0 ? 5 : 6.5;
+const eastWest = x => x < 0 ? 8 : 9;
 
 const offset = (q) => Math.abs(q - 52 * Math.round(q / 52));
 const edge = (x, z) => Math.abs(x) > 71 || z < -71 || z > 123;
@@ -36,18 +39,19 @@ for (let x = -78; x <= 78; x += 52)
 for (const x of avenues)
   for (const z of crossroads) {
     const plaza = x === 0 && z === 0;
-    const crossing = plaza ? 13.5 : 7.5;
-    if (plaza) {
-      for (const d of [-1, 1]) {
-        roadMark(-2.7 * d, 15 * d, 5.3, 0.17);
-        roadMark(15 * d, 2.7 * d, 0.17, 5.3);
+    for (const side of [-1, 1]) {
+      const ns = plaza ? northSouth(side) : 6;
+      const ew = plaza ? eastWest(side) : 6;
+      const crossing = (plaza ? 13.5 : 7.5) * side;
+      if (plaza) {
+        roadMark(-side * ns / 2, 15 * side, ns - 0.35, 0.17);
+        roadMark(15 * side, side * ew / 2, 0.17, ew - 0.35);
       }
+      for (let i = 1 - Math.ceil(ns); i < ns - 0.25; i++)
+        roadMark(x + i, z + crossing, 0.54, 1.65);
+      for (let i = 1 - ew; i < ew; i++)
+        roadMark(x + crossing, z + i, 1.65, 0.54);
     }
-    for (const a of [-1, 1])
-      for (let i = -5; i <= 5; i++) {
-        roadMark(x + i, z + crossing * a, 0.54, 1.65);
-        roadMark(x + crossing * a, z + i, 1.65, 0.54);
-      }
     for (let j = 11; j <= 41; j += 3) {
       if (x !== 0 || Math.abs(z + j) > 15) roadMark(x, z + j, 0.11, 1.45);
       if (z !== 0 || Math.abs(x + j) > 15) roadMark(x + j, z, 1.45, 0.11);
