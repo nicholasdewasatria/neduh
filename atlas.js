@@ -241,18 +241,24 @@ spots.push(
   ],
   [-35, -33, "Masjid Ulil Albab", "Amati kubah", "Tenang sekali malam ini."],
 );
+for (const spot of platformSpots) {
+  railMemory.set(spots.length, spot);
+  spots.push(spot);
+}
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
+  ["Peron 1", -23, 35, 0.89, 0.06, "#ffdf95"],
 ];
 const tourLabels = [
   [28, -36],
   [0, -10],
   [-27, 31],
   [18, 64],
+  [-48, 17],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -329,7 +335,9 @@ function paintMap(c, big) {
   c.fillStyle = "#20554f";
   c.fillRect(-44, -44, 36, 16);
   c.fillStyle = "#96846d";
-  c.fillRect(-22, 25, 11, 20);
+  c.fillRect(-45, 25, 34, 20);
+  c.fillStyle = "#15223c";
+  c.fillRect(-45, 28, 26, 2);
   c.fillStyle = "#a8594d";
   c.fillRect(12, 39, 7, 31);
   c.strokeStyle = "#94d5df";

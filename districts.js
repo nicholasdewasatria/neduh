@@ -11,7 +11,7 @@ const districts = [
   "UII Jakal",
 ];
 function region(x, z) {
-  if (z >= 25 && z < 46 && x >= -24 && x < 6) return 8;
+  if (z >= 25 && z < 46 && x >= -46 && x < 6) return 8;
   if (z < -25 && z > -48 && x > -46 && x < 20) return 9;
   if (z < -26) return x < -18 ? 1 : 2;
   if (z < 26) return x < -26 ? 3 : 0;

@@ -158,6 +158,7 @@ function interact() {
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
+  if (railAction(near)) return;
   if (near === 35) {
     if (fps) {
       aim = 2.82;
@@ -257,6 +258,11 @@ function menu(opt) {
           route(x, y);
           if (fps && (idx === 8 || i === 39 || i === 19))
             path.arrive = () => {
+              if (railMemory.has(i)) {
+                aim = railMemory.get(i)[5];
+                pitch = 0.04;
+                return;
+              }
               aim = i === 19 ? (W < H ? 2.96 : Math.PI) : Math.PI / 2;
               pitch = i === 19 ? 0.074 : i === 39 ? 0.31 : 0.15;
             };

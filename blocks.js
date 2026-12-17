@@ -59,7 +59,7 @@ function localTile(x, z) {
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
       if (v === -38 && (u === -14 || u === -38)) continue;
       if (u === 14 && (v === 38 || v === 66)) continue;
-      if (u === -14 && v === 38) continue;
+      if ((u === -14 || u === -38) && v === 38) continue;
       neighborhood(u, v);
     }
   }

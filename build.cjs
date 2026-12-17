@@ -21,7 +21,10 @@ for (const name of ["2.5D", "3D"]) {
                 read("districts.js"),
               ),
             )
-            .replace("// LANDMARKS", () => read("landmarks.js"))
+            .replace(
+              "// LANDMARKS",
+              () => read("landmarks.js") + "\n" + read("platform.js"),
+            )
             .replace("// NAVIGATION", () => read("nav.js"))
         : "",
     )
@@ -73,7 +76,7 @@ for (const name of ["2.5D", "3D"]) {
         read("menu.html")
           .replace(
             "Jelajahi Tugu",
-            is3 ? "Jelajahi kota · 8 distrik" : "Jelajahi Tugu",
+            is3 ? "Jelajahi kota · 10 distrik" : "Jelajahi Tugu",
           )
           .replace("EDITION", is3 ? "3D · v0.6" : name)
           .replace(

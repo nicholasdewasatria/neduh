@@ -22,7 +22,7 @@ function free(x, z) {
     return false;
   if (x < -5 && x > -46 && z < -25 && z > -46) return true;
   if (x > 5.8 && x < 21 && z >= 30 && z < 72) return true;
-  if (x < -5.9 && x > -21 && z >= 24 && z <= 46) return true;
+  if (x < -5.9 && x > -46 && z >= 24 && z <= 46) return true;
   const a = offset(x),
     b = offset(z);
   const central = Math.abs(x) < 26 && Math.abs(z) < 26;

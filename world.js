@@ -956,6 +956,8 @@ function camera(dt) {
       else focus.set(-12.38, 5.02, -17);
     } else if (stall.open)
       focus.set(aim === Math.PI / 2 ? -8.15 : -8.36, 1.94, 16);
+    else if (rest && railMemory.get(near) === platformSpots[2])
+      focus.set(-32, 1.39, 39);
     else if (rest && near === 35) focus.set(7.01, 1.16, 49.8);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
@@ -1118,6 +1120,7 @@ function draw() {
   horizon.position.copy(cam.position);
   streamCity();
   updateDial();
+  stationRoof.visible = fps;
   for (const { x, z, group } of landmarks)
     group.visible =
       eventMode === 2 &&
