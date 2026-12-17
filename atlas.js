@@ -184,6 +184,22 @@ spots.push(
     "Dari balkon, lampu Tugu terlihat lebih dekat.",
   ],
 );
+spots.push(
+  [
+    -6,
+    35,
+    "Stasiun Tugu",
+    "Lihat jam stasiun",
+    "Hujan mereda di bawah jam keberangkatan.",
+  ],
+  [
+    -16,
+    35,
+    "Lobi stasiun",
+    "Cek keberangkatan",
+    "Kereta malam berangkat pukul 23.45 dari peron satu.",
+  ],
+);
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],

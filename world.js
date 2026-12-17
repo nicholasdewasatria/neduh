@@ -732,6 +732,7 @@ for (let side of [-1, 1]) {
 }
 batch();
 // BLOCKS
+// LANDMARKS
 let trainAt = -13.25,
   heart = -5,
   stick = [0, 0];
@@ -1098,6 +1099,11 @@ function draw() {
   skyline.visible = horizon.visible = fps;
   horizon.position.copy(cam.position);
   streamCity();
+  updateDial();
+  for (const { x, z, group } of landmarks)
+    group.visible =
+      eventMode === 2 &&
+      Math.hypot(x - player.x, z - player.y) < (low ? 53 : 76);
   love.visible = t - heart < 2.8;
   love.position.set(-9.3, 1.1 + (t - heart) * 0.35, 13);
   love.rotation.y = angle;
@@ -1120,9 +1126,7 @@ function draw() {
     y = 24 - ((t * 16 + y) % 24);
     x += focus.x + y * 0.11;
     z += focus.z;
-    if (x > -8.9 && x < -5.9 && Math.abs(z - 13) < 1.95 && y < 2.53) y = -1;
-    if (x < -9.5 && x > -18.5 && z < -9.5 && z > -18.5 && y < 9) y = -1;
-    if (x > 7.4 && x < 17 && z < -9 && z > -17 && y < 4) y = -1;
+    if (y < 3.9 && sheltered(x, z)) y = -1;
     let offset = 6 * i;
     rainArray[offset] = x;
     rainArray[offset + 1] = y;
@@ -1157,5 +1161,5 @@ function draw() {
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if (fps && !stall.open) drawUmbrella();
+  if (fps && !stall.open && !sheltered(player.x, player.y)) drawUmbrella();
 }

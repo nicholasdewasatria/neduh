@@ -232,6 +232,11 @@ function menu(opt) {
         b.onclick = () => {
           panel.close();
           route(x, y);
+          if (fps && idx === 8)
+            path.arrive = () => {
+              aim = Math.PI / 2;
+              pitch = 0.15;
+            };
         };
         entries.append(b);
       });

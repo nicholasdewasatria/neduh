@@ -18,6 +18,9 @@ function free(x, z) {
     Math.abs(x + 38 - Math.round((x + 38) / 7) * 7) < 2.5
   )
     return false;
+  if (solid.some(([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d))
+    return false;
+  if (x < -5.9 && x > -21 && z >= 24 && z <= 46) return true;
   const a = offset(x),
     b = offset(z);
   const central = Math.abs(x) < 26 && Math.abs(z) < 26;

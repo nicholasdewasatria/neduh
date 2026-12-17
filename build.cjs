@@ -21,6 +21,7 @@ for (const name of ["2.5D", "3D"]) {
                 read("districts.js"),
               ),
             )
+            .replace("// LANDMARKS", () => read("landmarks.js"))
             .replace("// NAVIGATION", () => read("nav.js"))
         : "",
     )

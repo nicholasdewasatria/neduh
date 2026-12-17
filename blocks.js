@@ -48,6 +48,7 @@ function localTile(x, z) {
       const u = x + a * 12,
         v = z + b * 12;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (u === -14 && v === 38) continue;
       neighborhood(u, v);
     }
   }
@@ -57,6 +58,7 @@ function localTile(x, z) {
       const u = x + a * 19,
         v = z + b * 19;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (u === -7 && v === 45) continue;
       box(u, 0.2, v, 0.24, 3.9, 0.24, 0x185044);
       box(u, 3.88, v, 0.68, 0.74, 0.68, lamp);
       box(u, 4.62, v, 0.85, 0.17, 0.85, ink);
