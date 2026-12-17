@@ -20,15 +20,9 @@ function free(x, z) {
     return false;
   const a = offset(x),
     b = offset(z);
-  if (Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59) return false;
-  if (x > 7.5 && x < 20.5 && z > 7.5 && z < 20.5) {
-    if (Math.abs(x - 12.06) < 0.86 && Math.abs(z - 14) < 1.9) return false;
-    if (Math.hypot(x - 14, z - 14) < 1.85) return false;
-    if (Math.hypot(x - 14, z - 7.9) < 0.8 || Math.hypot(x - 8, z - 18.6) < 0.8)
-      return false;
-    return Math.abs(x - 14) < 1.65 || Math.abs(z - 14) < 1.65;
-  }
-  if (a > 7.5 && a < 20.5 && b > 7.5 && b < 20.5) return false;
+  const central = Math.abs(x) < 26 && Math.abs(z) < 26;
+  if (!central && Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59) return false;
+  if (!central && a > 7.5 && a < 20.5 && b > 7.5 && b < 20.5) return false;
   if (
     Math.abs(z + 52) < 1.05 &&
     x >= -37 &&
@@ -36,16 +30,27 @@ function free(x, z) {
     Math.abs(((x + 88) % 8) - 4) < 1.05
   )
     return false;
-  if (Math.abs(x) > 22 || Math.abs(z) > 22) return true;
+  if (!central) return true;
   if (Math.hypot(x, z) < islandRadius + 0.35) return false;
   if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
     return false;
-  if (
-    Math.hypot(Math.abs(x) - 14, z - 7.9) < 0.68 ||
-    Math.hypot(Math.abs(x) - 8, Math.abs(z) - 18.6) < 0.8 ||
-    Math.hypot(Math.abs(x) - 20, Math.abs(z) - 8) < 0.8
-  )
-    return false;
+  if (Math.hypot(Math.abs(x) - 8, Math.abs(z) - 18.6) < 0.8 ||
+      Math.hypot(Math.abs(x) - 20, Math.abs(z) - 8) < 0.8) return false;
+  // Test in the same local frame used to author the shops and garden.
+  const [dx, dz] = x < 0
+    ? z < 0 ? corners.cafe : corners.stall
+    : z < 0 ? corners.shop : corners.garden;
+  x -= dx;
+  z -= dz;
+  if (Math.hypot(Math.abs(x) - 14, z - 7.9) < 0.8) return false;
+  if (x > 7.5 && x < 20.5 && z > 7.5 && z < 20.5) {
+    if (Math.abs(x - 12.06) < 0.86 && Math.abs(z - 14) < 1.9) return false;
+    if (Math.hypot(x - 14, z - 14) < 1.85) return false;
+    return Math.abs(x - 14) < 1.65 || Math.abs(z - 14) < 1.65;
+  }
+  if (x < -8.6 && x > -19 && z < -7.5 && z > -19) return false;
+  if (x > 8.5 && x < 17.5 && z < -8.5 && z > -17.5) return false;
+  if (x < -8.5 && x > -17.5 && z > 8.5 && z < 17.5) return false;
   return !(
     (x < -6.65 && z > 9.2 && z < 15.25 && x > -9) ||
     (x > 9.8 && x < 13.75 && z < -6.45 && z > -9)

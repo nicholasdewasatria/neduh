@@ -62,6 +62,7 @@ for (let z of [-11.4, -16.5, -14]) {
   }
 }
 const cafeInterior = batch();
+cafeInterior.position.z = corners.cafe[1];
 cafeInterior.visible = false;
 // Coffee cup with a loop handle and a saucer.
 box(0, 0, 0, 0.42, 0.035, 0.42, cream);
@@ -79,12 +80,12 @@ function cafeSeat(outside) {
   stall.classList.toggle("balcony", outside);
   stall.classList.remove("quiet");
   $("quiet").textContent = "Nikmati hujan";
-  angle = aim = outside ? Math.atan2(-11.2, -8.5) : Math.PI / 2;
+  angle = aim = outside ? Math.atan2(-11.2, -11.5) : Math.PI / 2;
   pitch = outside ? 0.087 : -0.22;
   cafeInterior.visible = !outside;
   coffeeCup.visible = ordered;
-  if (outside) coffeeCup.position.set(-10.62, 4.24, -7.86);
-  else coffeeCup.position.set(-13.52, 4.32, -14);
+  if (outside) coffeeCup.position.set(-10.62, 4.24, -10.86);
+  else coffeeCup.position.set(-13.52, 4.32, -17);
   $("lookOut").textContent = outside ? "Dalam kafe" : "Ke balkon";
   mirrorTick = -1;
 }

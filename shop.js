@@ -70,6 +70,7 @@ for (const a of [-1, 1]) {
 }
 box(13, 2, -13.4, 0.11, 0.04, 0.025, 0x994237);
 const interior = batch();
+interior.position.z = corners.shop[1];
 interior.visible = false;
 const products = [];
 for (let i = 0; i < 3; i++) {
@@ -95,6 +96,7 @@ for (let i = 0; i < 3; i++) {
     box(13, 1.59, z, 0.16, 0.16, 0.15, white);
   }
   products.push(batch());
+  products[i].position.z = corners.shop[1];
   products[i].visible = false;
 }
 function shopView(outside) {
@@ -103,7 +105,7 @@ function shopView(outside) {
   stall.classList.remove("quiet");
   stall.classList.toggle("balcony", outside);
   $("quiet").textContent = "Nikmati hujan";
-  angle = aim = outside ? Math.atan2(6.76, -12.35) : 0;
+  angle = aim = outside ? Math.atan2(6.76, -16.35) : 0;
   pitch = outside ? 0.24 : -0.105;
   interior.visible = !outside;
   products.forEach((item, i) => (item.visible = !outside && selection === i));

@@ -388,13 +388,26 @@ function building(x, z, w, d, h, kind = 0) {
   box(x + w * 0.32, h + 0.39, z, 0.06, 1.47, 0.06, ink);
   box(x + w * 0.32, h + 1.86, z, 0.17, 0.16, 0.17, pink);
 }
-building(-13, 13, 8, 8, 9, 1);
+// Move whole corner models once before instancing, keeping the rail line fixed.
+const corners = {
+  cafe: [0, -3], shop: [0, -4], stall: [-2.5, 3], garden: [1.5, 4],
+};
+function placeCorner(item) {
+  const [dx, dz] = item[2] < 0
+    ? item[0] < 0 ? corners.cafe : corners.shop
+    : item[0] < 0 ? corners.stall : corners.garden;
+  item[0] += dx;
+  item[2] += dz;
+}
+let cornerStart = data.length;
+const glowStart = lights.length;
+building(-13, 13, 8, 8, 8.4, 1);
 sign(-8.78, 6.35, 13, "NEDUH", 0xff600b, 0.185, true);
 sign(-8.8, 3.46, 12, "KOPI", 0x007fbc, 0.155, true);
 box(-8.79, 4, 9.36, 0.35, 4.65, 0.9, pink);
 for (let i = 0; i < 6; i++)
   box(-8.56, 4.42 + i * 0.69, 9.35, 0.12, 0.22, 0.56, white);
-building(13, -13, 8, 8, 6, 2);
+building(13, -13, 8, 8, 6.8, 2);
 sign(13, 3.15, -8.83, "MINIMART", 0xe8193c, 0.151);
 box(7.86, 3.01, -12.8, 2.64, 0.19, 7.4, 0x254066);
 box(6.55, 2.96, -12.8, 0.1, 0.12, 7.4, cyan);
@@ -571,6 +584,7 @@ for (let i = 0; i < 2; i++) {
 }
 for (let i = 0; i < 3; i++)
   box(-10 - i * 0.9, 0.2, 7.8, 0.87, 0.91, 0.94, 0x268da8);
+for (let i = cornerStart; i < data.length; i++) placeCorner(data[i]);
 // End of the viaduct at the north station, beyond the Tugu skyline.
 const railZ = -52;
 box(30, 5, railZ, 136, 0.82, 3.1, slate);
@@ -581,6 +595,7 @@ for (const a of [-1, 1]) {
   for (let j = -38; j <= 96; j += 2)
     box(j, 5.8, railZ + a * 1.48, 0.1, 0.43, 0.1, blue);
 }
+cornerStart = data.length;
 // Storefront frames and bollards
 for (let x of [9.3, 10.8, 12.35, 13.9, 15.45, 16.8]) {
   box(x, 0.2, -8.87, 0.09, 2.5, 0.2, dark);
@@ -667,6 +682,8 @@ for (const z of [11, 17]) {
   box(17.6, 0.22, z, 2.3, 0.52, 0.64, 0x98614a);
   box(17.6, 0.74, z + 0.26, 2.3, 0.55, 0.11, 0xb16f4d);
 }
+for (let i = cornerStart; i < data.length; i++) placeCorner(data[i]);
+for (let i = glowStart; i < lights.length; i++) placeCorner(lights[i]);
 batch();
 // Backlit towers just beyond the rail line.
 for (let side of [-1, 1])
@@ -686,9 +703,9 @@ for (let side of [-1, 1])
     }
   }
 const skyline = batch();
-sign(-12.3, 6.12, -8.4, "NDALEM", 0x245842, 0.143);
+sign(-12.3, 6.12, -11.4, "NDALEM", 0x245842, 0.143);
 for (let side of [-1, 1]) {
-  tree(14 * side, 7.9);
+  tree(side < 0 ? -16.5 : 15.5, side < 0 ? 10.9 : 11.9);
   for (let i = 0; i < 4; i++) {
     box(side * 6.55, 4.19 + 0.11 * i, 6.55, 0.76 - i * 0.18, 0.11, 0.23, gold);
   }
@@ -899,13 +916,13 @@ function camera(dt) {
     );
     if (eye.aspect !== W / H || eye.fov !== fov) mirrorTick = -1;
     if (shopping) {
-      if (porch) focus.set(6.76, 2.12, -12.35);
-      else focus.set(13, 2.05, -10.36);
+      if (porch) focus.set(6.76, 2.12, -16.35);
+      else focus.set(13, 2.05, -14.36);
     } else if (cafeVisit) {
-      if (balcony) focus.set(-11.2, 5.08, -8.5);
-      else focus.set(-12.38, 5.02, -14);
+      if (balcony) focus.set(-11.2, 5.08, -11.5);
+      else focus.set(-12.38, 5.02, -17);
     } else if (stall.open)
-      focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
+      focus.set(aim === Math.PI / 2 ? -8.15 : -8.36, 1.94, 16);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov;
@@ -1014,10 +1031,10 @@ function spotHit(mx, my) {
   const scale = H / (cam.top * 2);
   const targets = [
     [0, 0, palHeight],
-    [-6.9, 10, 0.74],
-    [-7.6, 13, 2.6],
-    [13, -8.6, 4.7],
-    [-10, 7.8, 1.2],
+    [-9.4, 13, 0.74],
+    [-10.1, 16, 2.6],
+    [13, -12.6, 4.7],
+    [-12.5, 10.8, 1.2],
     [0, railZ, 8],
   ];
   for (let i = 0; i < targets.length; i++) {
@@ -1055,7 +1072,7 @@ function draw() {
   horizon.position.copy(cam.position);
   streamCity();
   love.visible = t - heart < 2.8;
-  love.position.set(-6.8, 2 + (t - heart) * 0.35, 10);
+  love.position.set(-9.3, 1.1 + (t - heart) * 0.35, 13);
   love.rotation.y = angle;
   ring.visible = !!path.length;
   if (path.length) {

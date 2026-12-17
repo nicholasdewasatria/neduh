@@ -64,7 +64,7 @@ $("lookOut").onclick = () => {
   if (shopping) return shopView(!porch);
   if (cafeVisit) return cafeSeat(!balcony);
   if (aim === Math.PI / 2) {
-    aim = Math.atan2(-5.86, 13);
+    aim = Math.atan2(-8.36, 16);
     pitch = 0.25;
     $("lookOut").textContent = "Lihat gerobak";
     mirrorTick = -1;
@@ -83,6 +83,7 @@ for (let i = 0; i < 3; i++) {
     box(-7.25, 1.66, 13, 0.18, 0.04, 0.15, 0xd45020);
   }
   const dish = batch();
+  dish.position.set(corners.stall[0], 0, corners.stall[1]);
   dish.visible = false;
   dishes.push(dish);
 }
