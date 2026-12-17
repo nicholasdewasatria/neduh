@@ -20,6 +20,7 @@ function free(x, z) {
     return false;
   if (solid.some(([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d))
     return false;
+  if (x > 5.8 && x < 21 && z >= 30 && z < 72) return true;
   if (x < -5.9 && x > -21 && z >= 24 && z <= 46) return true;
   const a = offset(x),
     b = offset(z);

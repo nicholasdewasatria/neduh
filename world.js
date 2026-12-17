@@ -939,6 +939,7 @@ function camera(dt) {
       else focus.set(-12.38, 5.02, -17);
     } else if (stall.open)
       focus.set(aim === Math.PI / 2 ? -8.15 : -8.36, 1.94, 16);
+    else if (rest && near === 35) focus.set(7.01, 1.16, 49.8);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov;

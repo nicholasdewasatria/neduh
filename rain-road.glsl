@@ -52,5 +52,9 @@ void main(){
     c+=vec3(.76,.35,.025)*streak*(strip+lamps);
   }
   c+=vec3(.33,.45,.62)*ripple*fade;
+  if(p.x>6.&&p.x<14.&&p.y>=30.&&p.y<72.){
+    vec2 seam=fract(p*vec2(1.25,1.9));
+    c=(c*1.12+vec3(.17,.135,.126)+vec3(.31,.17,.035)*wave*exp(-abs(p.x-10.75)*1.5))*mix(.71,1.,step(.026,min(seam.x,seam.y)));
+  }
   gl_FragColor=vec4(c,1.);
 }

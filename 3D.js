@@ -158,6 +158,15 @@ function interact() {
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
+  if (near === 35) {
+    if (fps) {
+      aim = 2.82;
+      pitch = 0.08;
+    }
+    relax();
+    return;
+  }
+  if (near === 38) chime(true);
   if (near === 3) return sitDown(fresh, false, true);
   if (near === 2 || near === 32) return sitDown(fresh, near === 32);
   if (near === 4) {

@@ -117,6 +117,7 @@ function streetFrame() {
     const limit = vertical ? 68 : 88;
     if (car.s > limit) car.s -= limit * 2;
     mesh.visible =
+      !(vertical && z > 44) &&
       eventMode === 2 &&
       Math.hypot(player.x - x, player.y - z) < (low ? 34 : 50);
     if (!mesh.visible) continue;

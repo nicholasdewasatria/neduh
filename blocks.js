@@ -13,6 +13,7 @@ function curb(distance, width) {
 function onPavement(x, z) {
   const a = Math.abs(x),
     b = Math.abs(z);
+  if (x >= 6 && x < 14 && z >= 30 && z < 72) return false;
   if (a >= 30 || b >= 30) return offset(x) > 6 && offset(z) > 6;
   return a >= curb(b, northSouth(z)) && b >= curb(a, eastWest(x));
 }
@@ -34,20 +35,29 @@ function localTile(x, z) {
         0x393856,
       );
     slab(30, 46, 6, 46);
-    slab(6, 30, 30, 46);
+    slab(x > 0 && z > 0 ? 14 : 6, 30, 30, 46);
     slab(northSouth(z), 24, eastWest(x), 24);
     for (let j = 0; j < 6; j++) {
       slab(24 + j, 25 + j, curb(24.5 + j, eastWest(x)), 30);
       slab(curb(24.5 + j, northSouth(z)), 24, 24 + j, 25 + j);
     }
+  } else if (x === 26 && z === 78) {
+    box(30, 0, 78, 32, 0.19, 40, 0x393856);
+    box(10, 0, 85, 8, 0.19, 26, 0x393856);
   } else box(x, 0, z, 40, 0.19, 40, 0x393856);
   for (let a of [-1, 1]) {
-    if (!inner || a * x > 0) box(x + 19.9 * a, 0.15, z, 0.2, 0.08, 40, slate);
-    if (!inner || a * z > 0) box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
+    if (!(x === 26 && z === 78 && a < 0) && (!inner || a * x > 0))
+      box(x + 19.9 * a, 0.15, z, 0.2, 0.08, 40, slate);
+    if (
+      !(x === 26 && ((z === 26 && a > 0) || (z === 78 && a < 0))) &&
+      (!inner || a * z > 0)
+    )
+      box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
     for (let b of [-1, 1]) {
       const u = x + a * 12,
         v = z + b * 12;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (u === 14 && (v === 38 || v === 66)) continue;
       if (u === -14 && v === 38) continue;
       neighborhood(u, v);
     }
@@ -58,6 +68,7 @@ function localTile(x, z) {
       const u = x + a * 19,
         v = z + b * 19;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (u === 7 && (v === 45 || v === 59)) continue;
       if (u === -7 && v === 45) continue;
       box(u, 0.2, v, 0.24, 3.9, 0.24, 0x185044);
       box(u, 3.88, v, 0.68, 0.74, 0.68, lamp);
@@ -82,6 +93,7 @@ for (const x of avenues)
       }
       for (let i = 1 - Math.ceil(ns); i < ns - 0.25; i++)
         roadMark(x + i, z + crossing, 0.54, 1.65);
+      if (x === 0 && z === 52 && side === 1) continue;
       for (let i = 1 - ew; i < ew; i++)
         roadMark(x + crossing, z + i, 1.65, 0.54);
     }

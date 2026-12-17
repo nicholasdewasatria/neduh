@@ -200,12 +200,36 @@ spots.push(
     "Kereta malam berangkat pukul 23.45 dari peron satu.",
   ],
 );
+spots.push(
+  [
+    8,
+    51,
+    "Bangku Malioboro",
+    "Duduk di bangku",
+    "Lampu-lampu memanjang di atas trotoar basah.",
+  ],
+  [
+    11,
+    52,
+    "Etalase batik",
+    "Cari motif",
+    "Ada payung kecil di sela motif kawung.",
+  ],
+  [6, 56, "Andong", "Sapa kusir", "Kusir menunggu hujan reda."],
+  [
+    11,
+    55,
+    "Senandung gang",
+    "Dengar petikan gitar",
+    "Nadanya terselip di antara suara hujan.",
+  ],
+);
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
-  ["Malioboro", 9, 48, -Math.PI, 0.074, "#ffa993"],
+  ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
