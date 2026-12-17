@@ -739,9 +739,11 @@ function walkerBody(col, top, coat) {
       i % 2 ? top : col,
     );
 }
+// The unscaled figure stands 2.24 units tall without the umbrella.
+const humanScale=1.70/2.24;
 function walker(col, top) {
   const group = new T.Group();
-  group.scale.setScalar(1.16);
+  group.scale.setScalar(humanScale);
   cityGroup.add(group);
   walkerBody(col, top, 0x48567a);
   batch(group);
@@ -883,7 +885,7 @@ function camera(dt) {
       else focus.set(-12.38, 5.02, -14);
     } else if (stall.open)
       focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
-    else focus.set(player.x, 2.32, player.y);
+    else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = clamp((72 * 100) / zoom.value, 48, 86);
     eye.position.copy(focus);
@@ -933,7 +935,7 @@ function camera(dt) {
   cam.updateMatrixWorld();
   glow.position.copy(cam.position).sub(focus).normalize().multiplyScalar(0.74);
   glow.material.size = (view.height * 3.2) / h;
-  heroScreen.set(player.x, 1.4, player.y).project(cam);
+  heroScreen.set(player.x, 1.1, player.y).project(cam);
   cutaway.value.set(
     (heroScreen.x + 1) * view.width * 0.5,
     (heroScreen.y + 1) * view.height * 0.5,
