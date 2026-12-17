@@ -176,6 +176,13 @@ spots.push(
     "Ikuti jalur batu",
     "Dari Tugu ke Keraton hingga Panggung Krapyak.",
   ],
+  [
+    -14,
+    -7,
+    "Kafe Ndalem",
+    "Masuk kafe",
+    "Dari balkon, lampu Tugu terlihat lebih dekat.",
+  ],
 );
 const sprintKey = $("sprintKey");
 let running = false;

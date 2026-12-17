@@ -157,7 +157,7 @@ function interact() {
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
-  if (near === 2) return sitDown(fresh);
+  if (near === 2 || near === 32) return sitDown(fresh, near === 32);
   if (near === 4) {
     selectTrack(track === 1 ? 0 : 1);
     if (!fresh) {

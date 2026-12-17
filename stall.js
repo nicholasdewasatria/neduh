@@ -1,7 +1,15 @@
 // Angkringan: a fixed seat in the same scene, with two viewing directions.
 const stall = $("stall");
 let savedView;
-function sitDown(fresh) {
+function sitDown(fresh, cafe = false) {
+  cafeVisit = cafe;
+  ordered = false;
+  stall.setAttribute("aria-label", cafe ? "Kafe Ndalem" : "Angkringan Tugu");
+  stall.querySelectorAll("[data-order]").forEach((b, i) => {
+    b.hidden = cafe && i !== 1;
+    if (i === 1) b.textContent = cafe ? "Pesan kopi" : "Kopi";
+  });
+  $("standUp").textContent = cafe ? "Keluar" : "Berdiri";
   savedView = { fps, angle, aim, pitch, zoom: zoom.value };
   perspective(true);
   zoom.value = 100;
@@ -13,14 +21,25 @@ function sitDown(fresh) {
     (fresh ? "★ " + found.size + "/" + spots.length + " · " : "") +
     "Mau pesan apa malam ini?";
   $("lookOut").textContent = "Lihat Tugu";
+  if (cafe) {
+    cafeSeat(false);
+    $("orderText").textContent = "Kafe Ndalem · Lantai dua";
+  }
   stall.showModal();
 }
 stall.onclose = () => {
+  stall.classList.remove("balcony", "quiet");
+  cafeVisit = balcony = cafeInterior.visible = coffeeCup.visible = false;
   game.classList.remove("seated");
   perspective(savedView.fps);
   ({ angle, aim, pitch } = savedView);
   zoom.value = savedView.zoom;
   for (const dish of dishes) dish.visible = false;
+};
+$("quiet").onclick = () => {
+  $("quiet").textContent = stall.classList.toggle("quiet")
+    ? "Menu"
+    : "Nikmati hujan";
 };
 $("standUp").onclick = () => stall.close();
 function lookAtStall() {
@@ -30,6 +49,7 @@ function lookAtStall() {
   mirrorTick = -1;
 }
 $("lookOut").onclick = () => {
+  if (cafeVisit) return cafeSeat(!balcony);
   if (aim === Math.PI / 2) {
     aim = Math.atan2(-5.86, 13);
     pitch = 0.095;
@@ -60,6 +80,12 @@ const responses = [
 ];
 stall.querySelectorAll("[data-order]").forEach((button, i) => {
   button.onclick = () => {
+    if (cafeVisit) {
+      ordered = true;
+      cafeSeat(balcony);
+      $("orderText").textContent = "Kopi tubruk hangat untukmu.";
+      return;
+    }
     lookAtStall();
     dishes.forEach((dish, j) => (dish.visible = i === j));
     $("orderText").textContent = responses[i];

@@ -261,6 +261,7 @@ for (let a of [-1, 1])
   }
 // Pixel lettering, local +Z is the front of each sign
 const glyph = {
+  L: "1000/1000/1000/1000/1111",
   N: "10001/11001/10101/10011/10001",
   E: "1111/1000/1110/1000/1111",
   D: "1110/1001/1001/1001/1110",
@@ -379,7 +380,20 @@ for (let i = 0; i < 6; i++)
 building(13, -13, 8, 8, 6, 2);
 sign(13, 3.15, -8.83, "MINIMART", 0xe8193c, 0.151);
 // Corner coffee house, with two street-facing galleries and a stepped gable.
-box(-14, 0.19, -14, 9, 8.85, 9, 0xc1b9b4);
+box(-14, 0.19, -14, 9, 3, 9, 0xc1b9b4);
+box(-14, 6.1, -14, 9, 2.94, 9, 0xc1b9b4);
+box(-14, 3.19, -9.55, 9, 2.91, 0.13, 0xbe8762);
+box(-9.55, 3.19, -14, 0.13, 2.91, 9, 0xbe8762);
+box(-14, 3.18, -8.6, 9.7, 0.19, 2.55, 0xdfbb87);
+box(-10.62, 3.37, -7.86, 0.11, 0.75, 0.11, ink);
+box(-10.62, 4.12, -7.86, 0.88, 0.12, 0.82, 0x925333);
+for (const a of [-1, 1]) {
+  box(-14 + a * 1.2, 0.23, -8.89, 0.17, 2.82, 0.18, 0x814831);
+  box(-14 + a * 1.2, 2.14, -8.67, 0.27, 0.52, 0.28, lamp);
+}
+box(-14, 0.2, -8.98, 2.2, 2.8, 0.18, 0x593226);
+box(-14, 1, -8.82, 1.75, 1.7, 0.18, 0xffcd72);
+box(-14, 0.23, -8.7, 0.1, 2.54, 0.14, 0x713a2e);
 for (let axis = 0; axis < 2; axis++) {
   const face = (u, y, p, w, h, d, c) =>
     axis ? box(p, y, u, d, h, w, c) : box(u, y, p, w, h, d, c);
@@ -404,13 +418,15 @@ for (let axis = 0; axis < 2; axis++) {
       if (!floor) shine(axis ? -9 : u, 1.7, axis ? u : -9, "#ffad42", 3);
     }
     if (floor) {
-      face(-14, y + 0.94, -8.65, 9.55, 0.13, 0.19, cream);
+      const railPos = !axis && floor === 1 ? -7.39 : -8.65;
+      face(-14, y + 0.94, railPos, 9.55, 0.13, 0.19, cream);
       for (let j = 0; j < 26; j++)
-        face(-18.5 + j * 0.36, y + 0.17, -8.65, 0.12, 0.8, 0.13, 0xe5d7c3);
+        face(-18.5 + j * 0.36, y + 0.17, railPos, 0.12, 0.8, 0.13, 0xe5d7c3);
     }
   }
   face(-14, 8.94, -9.35, 9.68, 0.26, 1.28, white);
-  face(-14, 0.22, -8.14, 8.7, 0.64, 0.55, 0x244b39);
+  for (const end of [-1, 1])
+    face(-14 + end * 2.95, 0.22, -8.14, 2.91, 0.64, 0.55, 0x244b39);
 }
 for (let i = 0; i < 12; i++) {
   const width = 9.98 - i * 0.8;
@@ -419,7 +435,26 @@ for (let i = 0; i < 12; i++) {
 }
 box(-14, 9.58, -8.85, 0.58, 1.43, 0.15, blue);
 box(-14, 9.58, -8.73, 0.1, 1.43, 0.12, gold);
-sign(-14, 3.52, -8.47, "KOPI", 0x805031, 0.14);
+sign(-14, 3.52, -7.21, "KOPI", 0x805031, 0.14);
+// Street-facing wooden shutters and spice jars by the food cart.
+for (let i = 0; i < 9; i++) {
+  const z = 10 + i * 0.75;
+  box(-8.92, 0.22, z, 0.18, 2.68, 0.64, i % 2 ? 0x622f27 : 0x83442c);
+  box(-8.8, 2.65, z, 0.12, 0.22, 0.58, 0xffae49);
+}
+for (let j = 0; j < 3; j++) {
+  box(
+    -8.19,
+    1.43,
+    12 + j * 0.28,
+    0.22,
+    0.34,
+    0.21,
+    [0x962c26, 0x9b622e, 0xf0d388][j],
+  );
+  box(-8.19, 1.77, 12 + j * 0.28, 0.23, 0.06, 0.23, cream);
+}
+sign(-8.55, 3.51, 16.65, "SATE", 0x953320, 0.105, true);
 // Angkringan and Oyen
 box(-7.9, 0.53, 13, 1.35, 0.75, 3.3, 0x8b4025);
 box(-7.9, 1.28, 13, 1.65, 0.12, 3.5, 0xe28134);
@@ -604,7 +639,7 @@ for (let side of [-1, 1])
     }
   }
 const skyline = batch();
-sign(-12.9, 7.75, -8.24, "NEDUH", 0xf55311, 0.184);
+sign(-14, 6.12, -8.4, "NDALEM", 0x245842, 0.143);
 for (let side of [-1, 1]) {
   tree(14 * side, 7.9);
   for (let i = 0; i < 4; i++) {
@@ -812,7 +847,11 @@ function camera(dt) {
       eye.fov !== clamp((72 * 100) / zoom.value, 48, 86)
     )
       mirrorTick = -1;
-    if (stall.open) focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
+    if (cafeVisit) {
+      if (balcony) focus.set(-11.2, 5.08, -8.5);
+      else focus.set(-12.38, 5.02, -14);
+    } else if (stall.open)
+      focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
     else focus.set(player.x, 2.32, player.y);
     eye.aspect = W / H;
     eye.fov = clamp((72 * 100) / zoom.value, 48, 86);
@@ -981,6 +1020,7 @@ function draw() {
     x += focus.x + y * 0.11;
     z += focus.z;
     if (x > -8.9 && x < -5.9 && Math.abs(z - 13) < 1.95 && y < 2.53) y = -1;
+    if (x < -9.5 && x > -18.5 && z < -9.5 && z > -18.5 && y < 9) y = -1;
     let offset = 6 * i;
     rainArray[offset] = x;
     rainArray[offset + 1] = y;
