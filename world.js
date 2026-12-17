@@ -1012,6 +1012,7 @@ let mirrorTick = -1;
 function draw() {
   eventFrame();
   streetFrame();
+  sparkleFrame();
   skyline.visible = horizon.visible = fps;
   horizon.position.copy(cam.position);
   streamCity();
@@ -1057,9 +1058,12 @@ function draw() {
   ) {
     mirrorTick = Math.floor(t * 10);
     floor.visible = rain.visible = glow.visible = false;
+    const showWisps = wisps.visible;
+    wisps.visible = false;
     cityGroup.scale.y = -1;
     renderer.setRenderTarget(mirror);
     renderer.render(scene, cam);
+    wisps.visible = showWisps;
     cityGroup.scale.y = 1;
     renderer.setRenderTarget(null);
     floor.visible = rain.visible = glow.visible = true;
