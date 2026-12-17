@@ -381,7 +381,7 @@ let ac,
 function mix() {
   if (!ac) return;
   bus.gain.setTargetAtTime(
-    track > 1 ? 0 : vol.value * 0.002,
+    !jogjaPlayer.hidden || track > 1 ? 0 : vol.value * 0.002,
     ac.currentTime,
     0.03,
   );
@@ -399,7 +399,7 @@ function mix() {
   rainBus.gain.setTargetAtTime(rainvol.value * 0.002, ac.currentTime, 0.05);
 }
 function tune() {
-  if (!playing || document.hidden || track > 1) return;
+  if (!jogjaPlayer.hidden || !playing || document.hidden || track > 1) return;
   const chords = [
     [50, 57, 61, 66, 69],
     [47, 54, 57, 62, 66],
@@ -427,6 +427,10 @@ function tune() {
   seq++;
 }
 function toggleAudio() {
+  if (!jogjaPlayer.hidden) {
+    closeJogja();
+    if (playing) return;
+  }
   if (!ac) {
     ac = new AudioContext();
     bus = ac.createGain();

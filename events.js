@@ -172,43 +172,52 @@ let track = 0,
   analyser,
   level,
   fileGain;
-const jogjaTitle="Sesuatu di Jogja · Adhitia Sofyan";
-const jogjaUrl="https://www.youtube.com/watch?v=l2mI4vL95kU";
-function jogjaLink(){
- const link=document.createElement("a");
- link.href=jogjaUrl;
- link.target="_blank";
- link.rel="noopener noreferrer";
- link.textContent="Buka di YouTube";
- link.style.color="#95eef7";
- return link;
+const jogjaTitle = "Sesuatu di Jogja · Adhitia Sofyan";
+const jogjaUrl = "https://www.youtube.com/watch?v=l2mI4vL95kU";
+function jogjaLink() {
+  const link = document.createElement("a");
+  link.href = jogjaUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Buka di YouTube";
+  link.style.color = "#95eef7";
+  return link;
 }
-const jogjaPlayer=document.createElement("section");
-jogjaPlayer.id="jogjaPlayer";
-jogjaPlayer.hidden=true;
+const jogjaPlayer = document.createElement("section");
+jogjaPlayer.id = "jogjaPlayer";
+jogjaPlayer.hidden = true;
 document.body.append(jogjaPlayer);
-function closeJogja(){
- if(jogjaPlayer.hidden)return;
- jogjaPlayer.hidden=true;
- jogjaPlayer.replaceChildren();
+function closeJogja(resume = true) {
+  if (jogjaPlayer.hidden) return;
+  jogjaPlayer.hidden = true;
+  jogjaPlayer.replaceChildren();
+  mix();
+  currentLabel();
+  if (resume && playing && track > 1) playFile();
 }
-function openJogja(){
- queue.close();
- if(!jogjaPlayer.hidden)return;
- if(!navigator.onLine){say("Sesuatu di Jogja perlu koneksi internet.");return;}
- if(playing)toggleAudio();
- const frame=document.createElement("iframe");
- frame.title=jogjaTitle;
- frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
- frame.referrerPolicy="strict-origin-when-cross-origin";
- frame.src="https://www.youtube-nocookie.com/embed/l2mI4vL95kU?playsinline=1&autoplay=1";
- const close=document.createElement("button");
- close.textContent="Tutup";
- close.onclick=closeJogja;
- const controls=document.createElement("div");
- controls.append(jogjaLink(),close);
- jogjaPlayer.append(frame,controls);
- jogjaPlayer.hidden=false;
+function openJogja() {
+  queue.close();
+  if (!jogjaPlayer.hidden) return;
+  if (!navigator.onLine) {
+    say("Sesuatu di Jogja perlu koneksi internet.");
+    return;
+  }
+  deck.pause();
+  const frame = document.createElement("iframe");
+  frame.title = jogjaTitle;
+  frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.src =
+    "https://www.youtube-nocookie.com/embed/l2mI4vL95kU?playsinline=1&autoplay=1";
+  const close = document.createElement("button");
+  close.textContent = "Tutup";
+  close.onclick = () => closeJogja();
+  const controls = document.createElement("div");
+  controls.append(jogjaLink(), close);
+  jogjaPlayer.append(frame, controls);
+  jogjaPlayer.hidden = false;
+  mix();
+  currentLabel();
 }
 function renderList() {
   let rows = $("tracks");
@@ -224,25 +233,27 @@ function renderList() {
     };
     rows.append(b);
   });
-  const official=document.createElement("button");
-  official.id="playJogja";
-  official.textContent="♫ "+jogjaTitle+" · YouTube";
-  official.onclick=openJogja;
+  const official = document.createElement("button");
+  official.id = "playJogja";
+  official.textContent = "♫ " + jogjaTitle + " · YouTube";
+  official.onclick = openJogja;
   rows.append(official);
 }
 function currentLabel() {
-  song.textContent = list[track].name;
+  song.textContent = jogjaPlayer.hidden ? list[track].name : "Sesuatu di Jogja";
   music.title = (playing ? "Jeda · " : "Putar · ") + song.textContent;
   $("tagline").textContent =
     (playing ? "Diputar · " : "Jeda · ") + song.textContent;
-  seek.hidden = !list[track].url;
+  seek.hidden = !jogjaPlayer.hidden || !list[track].url;
   sound.textContent = playing ? "Jeda suara" : "Putar suara";
   music.classList.toggle("on", playing);
+  if (!jogjaPlayer.hidden)
+    music.title = sound.textContent = "Kembali ke musik game";
   music.setAttribute("aria-label", music.title);
   icon("play", playing ? "M5 3h5v18H5zm9 0h5v18h-5z" : "M6 3v18l15-9z");
 }
 function selectTrack(index) {
-  closeJogja();
+  closeJogja(false);
   deck.pause();
   track = (index + list.length) % list.length;
   seq = 0;
@@ -288,6 +299,7 @@ function failed() {
   $("tagline").textContent = "File tidak bisa diputar. Coba MP3 atau WAV.";
 }
 function playFile() {
+  if (!jogjaPlayer.hidden) return;
   deck.play().catch((e) => {
     if (e.name !== "AbortError" && playing) failed();
   });
@@ -312,4 +324,3 @@ function pulse() {
 }
 changeEvent(0);
 currentLabel();
-
