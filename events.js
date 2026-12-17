@@ -219,12 +219,17 @@ function openJogja() {
   mix();
   currentLabel();
 }
+window.addEventListener("offline", () => {
+  if (jogjaPlayer.hidden) return;
+  closeJogja();
+  say("Koneksi terputus. Kembali ke musik game.");
+});
 function renderList() {
   let rows = $("tracks");
   rows.replaceChildren();
   list.forEach((l, i) => {
     let b = document.createElement("button");
-    b.className = i === track ? "active" : "";
+    b.className = jogjaPlayer.hidden && i === track ? "active" : "";
     b.textContent =
       (i === track ? "♫  " : String(i + 1).padStart(2, "0") + "   ") + l.name;
     b.onclick = () => {
@@ -235,6 +240,7 @@ function renderList() {
   });
   const official = document.createElement("button");
   official.id = "playJogja";
+  official.classList.toggle("active", !jogjaPlayer.hidden);
   official.textContent = "♫ " + jogjaTitle + " · YouTube";
   official.onclick = openJogja;
   rows.append(official);
@@ -247,8 +253,10 @@ function currentLabel() {
   seek.hidden = !jogjaPlayer.hidden || !list[track].url;
   sound.textContent = playing ? "Jeda suara" : "Putar suara";
   music.classList.toggle("on", playing);
-  if (!jogjaPlayer.hidden)
+  if (!jogjaPlayer.hidden) {
     music.title = sound.textContent = "Kembali ke musik game";
+    $("tagline").textContent = "YouTube · " + jogjaTitle;
+  }
   music.setAttribute("aria-label", music.title);
   icon("play", playing ? "M5 3h5v18H5zm9 0h5v18h-5z" : "M6 3v18l15-9z");
 }
