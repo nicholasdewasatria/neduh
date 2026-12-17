@@ -65,7 +65,7 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EVENTS", () => read("events.js") + "\n" + read("round.js"));
   const code = require("esbuild").buildSync({
-    stdin: { contents: source, resolveDir: process.cwd() },
+    stdin: { contents: is3 ? source + "\n" + read("camera-menu.js") : source, resolveDir: process.cwd() },
     bundle: true,
     minify: true,
     write: false,
@@ -80,7 +80,7 @@ for (const name of ["2.5D", "3D"]) {
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-180.png">`,
       )
-      .replace("/*MENU_STYLE*/", () => read("menu.css"))
+      .replace("/*MENU_STYLE*/", () => read("menu.css") + (is3 ? read("landing.css") : ""))
       .replace("<!--MENU-->", () =>
         read("menu.html")
           .replace(

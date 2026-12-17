@@ -1,6 +1,6 @@
 # neduh.
 
-[Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
+[Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
 ## Jalan singkat ke tiga kawasan
 
@@ -27,15 +27,15 @@ Mobil dan motor melintas di simpang Tugu. Delapan pejalan kaki berpayung hadir d
 
 Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.go.id/detail/index/11762). Tinggi pejalan kaki sekitar 1,64 sampai 1,76 meter tanpa payung, dengan kamera pemain setinggi 1,59 meter. Acuan [lebar ruas dari Pemkot Yogyakarta](https://jdih.jogjakota.go.id/asset/naskah/2025kw3405471.pdf) di simpang Tugu adalah 10 m ke utara, 13 m ke selatan, 16 m ke barat dan 18 m ke timur. Trotoar sekitar 3 m, posisi fasad dan tinggi bangunan merupakan perkiraan untuk permainan.
 
-[Buka langsung di Tugu](https://nicholasdewasatria.github.io/neduh/3d.html#fps) atau pilih **Tugu Jogja · FPS** pada menu 3D. Untuk memulai musik jika browser membatasi autoplay, ketuk tombol musik.
+[Buka langsung di Tugu](https://nicholasdewasatria.github.io/neduh/3d.html#fps) atau pilih **Play** pada menu 3D. Untuk memulai musik jika browser membatasi autoplay, ketuk tombol musik.
 
 - Komputer — WASD untuk jalan, seret mouse untuk melihat sekitar, Shift untuk berlari, E untuk interaksi. Tekan 0 untuk melihat kembali ke arah Tugu.
 - HP — seret bagian kiri untuk berjalan dan bagian kanan untuk melihat sekitar. Kedua jari bisa dipakai bersamaan. Gunakan posisi lanskap untuk melihat sisi jalan lebih luas.
-- Tekan C atau tombol Iso/FPS untuk beralih kamera. Mode konser dan festival memakai kamera semula. Pilih Hemat daya di pengaturan untuk mengurangi beban grafis.
+- Tekan C atau ikon kamera lalu pilih mata (FPS) atau kubus (isometrik) untuk beralih kamera. Mode konser dan festival memakai kamera semula. Pilih Hemat daya di pengaturan untuk mengurangi beban grafis.
 
 ## Pasang Neduh dan main offline
 
-Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.
+Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tekan **Play**, ketuk nama lokasi di kiri atas, lalu tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.
 
 - Di Chrome atau Edge, pilih **Pasang Neduh** lalu ikuti dialog pemasangan jika tersedia.
 - Di iPhone atau iPad, buka dengan Safari dan pilih **Bagikan → Tambahkan ke Layar Utama**. Jika tersedia, aktifkan **Buka sebagai App Web**.
@@ -56,7 +56,7 @@ Kota ini interpretasi fiktif dengan jarak yang dipadatkan. Kafe dan angkringan m
 
 ### Jelajahi kota 3D
 
-Pilih **Jelajahi kota · 10 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
+Pilih **Play** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
 
 - Minimap di kiri atas membuka peta besar. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
 - Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 52 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.

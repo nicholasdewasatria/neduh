@@ -1,0 +1,237 @@
+#startMenu[open] {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 5dvh 0 12dvh;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(
+      #040821fa,
+      #060926bf 16%,
+      #0609260a 34%,
+      transparent 58%,
+      #060a27a6 78%,
+      #03061cef
+    ),
+    url(data:image/jpeg;base64,CITYDATA) 54.9% 50% / cover;
+  box-shadow: none;
+  overflow: hidden;
+}
+#startMenu > * {
+  display: none;
+}
+#startMenu h1 {
+  display: block;
+  position: relative;
+  font: clamp(60px, min(22vw, 14dvh), 145px)/1 pixel;
+  letter-spacing: -0.012em;
+  margin: 0;
+  text-shadow:
+    0 0.05em #352448,
+    0 0.08em #090c27,
+    0 5px 30px #05051d;
+}
+#startMenu h1 span {
+  color: #ffc054;
+}
+#startMenu h1:before,
+#startMenu h1:after {
+  content: "";
+  position: absolute;
+  width: 0.14em;
+  height: 0.18em;
+  background: #ffdb87;
+  top: 35%;
+  left: -12%;
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 30%,
+    75% 30%,
+    75% 40%,
+    100% 40%,
+    100% 60%,
+    75% 60%,
+    75% 70%,
+    60% 70%,
+    60% 100%,
+    40% 100%,
+    40% 70%,
+    25% 70%,
+    25% 60%,
+    0 60%,
+    0 40%,
+    25% 40%,
+    25% 30%,
+    40% 30%
+  );
+}
+#startMenu h1:after {
+  left: 105%;
+  top: 64%;
+  scale: 0.65;
+}
+#startMenu #startFPS {
+  position: relative;
+  display: flex;
+  margin: 0;
+  width: clamp(155px, 48vw, 208px);
+  height: clamp(48px, 7dvh, 62px);
+  font: 26px pixel;
+  color: #201936;
+  background: linear-gradient(#ffdc84, #ffbc50);
+  border: 2px solid #fff0b2;
+  border-radius: 14px;
+  box-shadow:
+    0 5px #ae5629,
+    0 8px #160f29,
+    0 10px 40px #ffad352e,
+    inset 0 -3px #efa141;
+  gap: 13px;
+}
+#startMenu #startFPS:hover {
+  filter: brightness(1.08);
+}
+#startFPS svg {
+  width: 17px;
+}
+#startMenu .drops {
+  display: block;
+  position: absolute;
+  inset: -120px -30px 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120'%3E%3Cpath stroke='%23b6ddff' stroke-opacity='.34' d='M10 22l-2 12M60 70l-3 18M119 30l-2 12M157 91l-1 7'/%3E%3C/svg%3E");
+  animation: fall 0.65s linear infinite;
+}
+@keyframes fall {
+  to {
+    transform: translateY(120px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startMenu .drops {
+    animation: none;
+  }
+}
+@media (max-height: 500px) {
+  #startMenu[open] {
+    padding: 2dvh 0 7dvh;
+  }
+  #startMenu h1 {
+    font-size: 14dvh;
+  }
+}
+#spin #perspective,
+#spin #leftCam,
+#spin #rightCam {
+  display: none !important;
+}
+#spin {
+  z-index: 4;
+}
+#spin button {
+  width: 44px;
+}
+#spin button[aria-pressed="true"],
+#spin button[aria-expanded="true"] {
+  background: #ffce71;
+  color: #15192f;
+  box-shadow: inset 0 -3px #e29541;
+  border-color: #ffedac;
+}
+#spin svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#lens {
+  position: absolute;
+  right: 0;
+  top: 53px;
+  padding: 6px;
+  background: #080d23f5;
+  border: 1px solid #526187;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px #02052366;
+  display: flex;
+  gap: 4px;
+}
+#lens[hidden],
+#spin [hidden] {
+  display: none !important;
+}
+#spin #lens button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#spin #lens button[aria-pressed="true"] {
+  background: #ffce71;
+}
+#spin #lens button:hover {
+  outline: 1px solid #ffce71;
+}
+#lens i {
+  width: 1px;
+  margin: 8px 2px;
+  background: #465073;
+}
+#spin #sprintKey {
+  width: 44px;
+}
+
+#startMenu #switcher {
+  display: none;
+}
+#startMenu #startFPS:focus-visible {
+  outline: 2px solid #fff6;
+  outline-offset: 6px;
+}
+@media (max-width: 480px) {
+  #lens {
+    max-width: calc(100vw - 30px);
+    width: max-content;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #lens:has(#cw:not([hidden])) {
+    width: 206px;
+  }
+  #lens i {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  #startMenu[open] {
+    background-position: 54.8% center;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  #startMenu[open] {
+    background-size:
+      cover,
+      100% 115%;
+  }
+}
+
+#venues #switcher {
+  display: inline-block;
+  color: #9fefff;
+  margin: 10px 0;
+}
+#venues #installApp {
+  margin-bottom: 8px;
+}
