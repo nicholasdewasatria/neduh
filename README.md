@@ -27,10 +27,6 @@ Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tu
 
 Untuk menguji PWA lokal, gunakan localhost setelah build. Membuka HTML sebagai file langsung hanya menjalankan game tanpa pemasangan. Publikasikan seluruh isi dist melalui HTTPS agar manifest, ikon, dan service worker tersedia.
 
-## Sesuatu di Jogja
-
-Di kedua edisi, buka **Lagu → Sesuatu di Jogja · Adhitia Sofyan** untuk membuka [rekaman resmi](https://www.youtube.com/watch?v=l2mI4vL95kU). Pemutar YouTube memerlukan internet dan baru dimuat saat dipilih. Ketuk Putar jika diperlukan. Kontrol volume lagu tersedia di pemutar. Pilih **Tutup** untuk kembali ke musik game. Rekaman YouTube tidak disimpan dalam cache offline.
-
 ## v0.6 · Bintang di tengah hujan
 
 Di kota 3D, buka Buku Kenangan → Minimarket. Sesampainya di sana pilih **Masuk minimarket**. Pilih roti cokelat, susu stroberi atau **Bintang kaca**. Bintang mengikuti pemain saat berjalan dan tersimpan di browser jika penyimpanan diizinkan. Lewat pengaturan, nonaktifkan **Bawa Bintang kaca** atau kecilkan **Lonceng ajaib**. Pilih **Ke teras → Nikmati hujan** untuk berteduh dan melihat Tugu.
