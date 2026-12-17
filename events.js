@@ -238,12 +238,7 @@ function renderList() {
     };
     rows.append(b);
   });
-  const official = document.createElement("button");
-  official.id = "playJogja";
-  official.classList.toggle("active", !jogjaPlayer.hidden);
-  official.textContent = "♫ " + jogjaTitle + " · YouTube";
-  official.onclick = openJogja;
-  rows.append(official);
+
 }
 function currentLabel() {
   song.textContent = jogjaPlayer.hidden ? list[track].name : "Sesuatu di Jogja";
