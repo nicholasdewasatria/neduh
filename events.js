@@ -183,6 +183,33 @@ function jogjaLink(){
  link.style.color="#95eef7";
  return link;
 }
+const jogjaPlayer=document.createElement("section");
+jogjaPlayer.id="jogjaPlayer";
+jogjaPlayer.hidden=true;
+document.body.append(jogjaPlayer);
+function closeJogja(){
+ if(jogjaPlayer.hidden)return;
+ jogjaPlayer.hidden=true;
+ jogjaPlayer.replaceChildren();
+}
+function openJogja(){
+ queue.close();
+ if(!jogjaPlayer.hidden)return;
+ if(!navigator.onLine){say("Sesuatu di Jogja perlu koneksi internet.");return;}
+ if(playing)toggleAudio();
+ const frame=document.createElement("iframe");
+ frame.title=jogjaTitle;
+ frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+ frame.referrerPolicy="strict-origin-when-cross-origin";
+ frame.src="https://www.youtube-nocookie.com/embed/l2mI4vL95kU?playsinline=1&autoplay=1";
+ const close=document.createElement("button");
+ close.textContent="Tutup";
+ close.onclick=closeJogja;
+ const controls=document.createElement("div");
+ controls.append(jogjaLink(),close);
+ jogjaPlayer.append(frame,controls);
+ jogjaPlayer.hidden=false;
+}
 function renderList() {
   let rows = $("tracks");
   rows.replaceChildren();
@@ -197,8 +224,10 @@ function renderList() {
     };
     rows.append(b);
   });
-  const official=jogjaLink();
-  official.textContent=jogjaTitle+" · YouTube ↗";
+  const official=document.createElement("button");
+  official.id="playJogja";
+  official.textContent="♫ "+jogjaTitle+" · YouTube";
+  official.onclick=openJogja;
   rows.append(official);
 }
 function currentLabel() {
@@ -213,6 +242,7 @@ function currentLabel() {
   icon("play", playing ? "M5 3h5v18H5zm9 0h5v18h-5z" : "M6 3v18l15-9z");
 }
 function selectTrack(index) {
+  closeJogja();
   deck.pause();
   track = (index + list.length) % list.length;
   seq = 0;
