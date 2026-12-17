@@ -60,8 +60,68 @@ const wisps = new T.Points(
 );
 scene.add(wisps);
 function sparkleFrame() {
+  if (
+    t >= nextChime &&
+    eventMode === 2 &&
+    !panel.open &&
+    !venues.open &&
+    !queue.open &&
+    Math.hypot(player.x, player.y) < 23 &&
+    !stall.open
+  )
+    chime();
+  const elapsed = t - lastChime;
+  const resonance =
+    Math.exp(-elapsed * 6) + Math.exp(-Math.abs(elapsed - 0.32) * 8);
   wisps.visible = eventMode === 2 && Math.hypot(player.x, player.y) < 42;
   sparks.setDrawRange(0, low ? 42 : 96);
   sparkleTime.value = t;
-  sparkleSize.value = clamp(view.height * (fps ? 0.044 : 0.031), 12, 42);
+  sparkleSize.value =
+    (1 + resonance * 0.52) * clamp(view.height * (fps ? 0.044 : 0.031), 12, 42);
+}
+
+let chimeBus,
+  lastChime = -100,
+  nextChime = 0,
+  phrase = 0;
+function chime(discovery = false) {
+  if (
+    !playing ||
+    !chimeBus ||
+    document.hidden ||
+    ac.state !== "running" ||
+    eventMode !== 2 ||
+    t - lastChime < 1.55 ||
+    !$("chimeVol").valueAsNumber
+  )
+    return;
+  lastChime = t;
+  nextChime = t + 23 + Math.random() * 14;
+  // A pair of soft strikes. The slightly inharmonic overtone dies first.
+  const notes = discovery
+    ? [987.77, 1479.98]
+    : [
+        [739.99, 1108.73],
+        [659.26, 987.77],
+        [830.61, 1244.51],
+      ][phrase++ % 3];
+  notes.forEach((hz, i) => {
+    const at = ac.currentTime + i * 0.32;
+    for (const partial of [1, 2.73]) {
+      const oscillator = ac.createOscillator(),
+        envelope = ac.createGain();
+      oscillator.frequency.value = hz * partial;
+      const tail = partial === 1 ? 2.05 : 0.49;
+      const peak =
+        (partial === 1 ? 0.09 : 0.015) *
+        (i ? 0.73 : 1) *
+        (discovery ? 1 : 0.68);
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(peak, at + 0.014);
+      envelope.gain.exponentialRampToValueAtTime(0.00001, at + tail);
+      oscillator.connect(envelope).connect(chimeBus);
+      oscillator.start(at);
+      oscillator.stop(at + tail + 0.01);
+    }
+  });
 }

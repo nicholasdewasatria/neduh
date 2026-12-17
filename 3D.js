@@ -153,6 +153,7 @@ function interact() {
   if (eventMode !== 2) return eventAction();
   if (near < 0) return;
   const fresh = !found.has(near);
+  if (fresh) chime(true);
   found.add(near);
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
@@ -384,6 +385,11 @@ function mix() {
     0.03,
   );
   fileGain.gain.setTargetAtTime(vol.value * 0.009, ac.currentTime, 0.02);
+  chimeBus.gain.setTargetAtTime(
+    $("chimeVol").valueAsNumber * 0.006,
+    ac.currentTime,
+    0.04,
+  );
   stepGain.gain.setTargetAtTime(
     $("stepsVol").value * 0.0018,
     ac.currentTime,
@@ -426,6 +432,8 @@ function toggleAudio() {
     rainBus = ac.createGain();
     linkAudio();
     rainBus.connect(ac.destination);
+    chimeBus = ac.createGain();
+    chimeBus.connect(ac.destination);
     makeAmbience();
     let noise = ac.createBuffer(1, ac.sampleRate * 5, ac.sampleRate),
       d = noise.getChannelData(0);
@@ -454,7 +462,11 @@ function toggleAudio() {
 }
 icon("play", "M6 3v18l15-9z");
 music.onclick = sound.onclick = toggleAudio;
-vol.oninput = rainvol.oninput = $("stepsVol").oninput = mix;
+vol.oninput =
+  rainvol.oninput =
+  $("stepsVol").oninput =
+  $("chimeVol").oninput =
+    mix;
 document.onvisibilitychange = () => {
   pauseWalk();
   if (playing) {
