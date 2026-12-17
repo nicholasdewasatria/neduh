@@ -491,6 +491,7 @@ function toggleAudio() {
     else tune();
   } else {
     deck.pause();
+    silencePA();
     ac.suspend();
   }
   currentLabel();

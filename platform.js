@@ -103,11 +103,11 @@ landmark(-31, 35, (g) => {
 const platformSpots = [
   [
     -23,
-    35,
+    37,
     "Peron 1",
     "Cek waktu kereta",
     "Di balik garis kuning, dua rel berkilau diterpa hujan.",
-    0.89,
+    0.71,
   ],
   [
     -21,
@@ -272,6 +272,7 @@ function platformFrame(dt) {
     Math.abs(player.y - 35) < (low ? 21 : 30) &&
     player.x < (low ? 0 : 8);
   if (!railGroup.visible) {
+    if(railActive)silencePA();
     railActive = false;
     return;
   }
@@ -279,8 +280,9 @@ function platformFrame(dt) {
     player.x < -10 && player.x > -46 && player.y > 24 && player.y < 46;
   if (inside && !railActive) {
     railTime = 0;
-    railPhase = -1;
+    railPhase = -1;paIndex=-1;
   }
+  if(!inside&&railActive){silencePA();railTime=0;paIndex=-1}
   railActive = inside;
   if (inside && !panel.open && !stall.open)
     railTime = (railTime + dt) % railCycle;
@@ -303,7 +305,129 @@ function platformFrame(dt) {
           : railTime < 34
             ? 3
             : 4;
-  if (railPhase !== phase) {
-    railPhase = phase;
+  if(railPhase!==phase){
+    railPhase=phase;
+    if(phase===3 && playing && paGain && inside)for(let i=0;i<4;i++)railTone(910,ac.currentTime+i*.38,.19,.11);
   }
+  passengerFrame();
+  const message=railTime<4?-1:railTime<15?0:railTime<27?1:2;
+  if(inside&&message!==paIndex){
+    paIndex=message;
+    if(message>=0)announce(message)
+  }
+}
+// Local voice clips are decoded only on a visit with sound enabled.
+const announcements=[
+ ["masuk","KA Neduh akan masuk di jalur 1. Berdirilah di belakang garis kuning."],
+ ["tiba","Selamat datang di Yogyakarta. Periksa kembali barang bawaanmu."],
+ ["berangkat","KA Neduh segera berangkat. Selamat menikmati perjalanan."]
+];
+let paGain,paVoice,paSerial=0,paIndex=-1;
+const paBuffers=[];
+function stationVolume(){
+ if(paGain)paGain.gain.setTargetAtTime($("paVol").valueAsNumber*.007,ac.currentTime,.03)
+}
+$("paVol").oninput=stationVolume;
+function silencePA(){
+ paSerial++;
+ if(paVoice){paVoice.stop();paVoice=null}
+}
+function railTone(hz,at,duration,volume){
+ const osc=ac.createOscillator(),env=ac.createGain();
+ osc.frequency.value=hz;osc.connect(env).connect(paGain);
+ env.gain.setValueAtTime(.001,at);env.gain.linearRampToValueAtTime(volume,at+.018);
+ env.gain.exponentialRampToValueAtTime(.0001,at+duration);
+ osc.start(at);osc.stop(at+duration)
+}
+async function announce(index){
+ silencePA();
+ if(!rest)say(announcements[index][1],4300);
+ if(!playing||!ac||!$("paVol").valueAsNumber)return;
+ if(!paGain){paGain=ac.createGain();paGain.connect(ac.destination);stationVolume()}
+ const serial=paSerial,at=ac.currentTime;
+ [523.25,659.26,783.99].forEach((hz,i)=>railTone(hz,at+.19*i,.88,.16));
+ try{
+ const audio=/*PA_CLIPS*/;
+ const clip=await(paBuffers[index]??=ac.decodeAudioData(Uint8Array.from(atob(audio[index]),c=>c.charCodeAt(0)).buffer));
+ if(serial!==paSerial||!playing||!railActive)return;
+ paVoice=ac.createBufferSource();paVoice.buffer=clip;
+ paVoice.connect(paGain);paVoice.start(Math.max(ac.currentTime,at+.78))
+ }catch{paBuffers[index]=null}
+}
+// Two-way flow: alight before boarding. All suitcases, bodies and legs
+// live in a single instance buffer, including the passengers on the far side.
+const riders=[];
+for(let i=0;i<8;i++){
+ const first=data.length,coat=[0x256787,0xba432a,0xe5a041,0x346454,0x743e84,0xff7844,0x378aa6,0xb66c35][i];
+ box(0,.57,0,.49,.64,.34,coat);
+ box(0,1.2,0,.45,.45,.47,0xeeb280);
+ box(0,1.51,0,.5,.19,.49,i%3?0x302132:0x594535);
+ box(0,1.31,-.215,.49,.27,.1,ink);
+ box(0,.72,-.226,.4,.47,.18,0x513643);
+ for(const side of [-1,1]){
+ box(.302*side,.68,0,.116,.48,.27,coat);
+ box(.302*side,.62,.01,.12,.14,.23,0xf2ad7b);
+ box(.116*side,1.34,.244,.06,.07,.026,ink)
+ }
+ const bag=i%2?0xb4474e:0x197b84;
+ box(.46,.075,-.26,.36,.54,.26,bag);box(.46,.59,-.22,.06,.25,.05,ink);
+ box(.407,.81,-.22,.22,.06,.06,ink);box(.46,.21,-.4,.27,.055,.03,cream);
+ for(const s of [-1,1])box(.46+s*.13,0,-.26,.064,.092,.083,ink);
+ const legs=data.length;
+ for(const s of [-1,1]){
+ box(s*.13,.05,0,.205,.55,.24,0x2e314a);
+ box(s*.13,0,.045,.224,.11,.32,ink)
+ }
+ riders.push({first,legs,end:data.length})
+}
+const riderParts=data,riderMesh=batch(railGroup),riderPose=new T.Matrix4(),riderBox=new T.Matrix4();
+riderMesh.frustumCulled=false;
+riderMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+let riderTick=-1;
+function passengerFrame(){
+ const tick=Math.floor(railTime*(low?12:22));
+ const count=low?4:8;
+ if(tick===riderTick&&riderMesh.count===riders[count-1].end)return;
+ riderTick=tick;
+ riderMesh.count=riders[count-1].end;
+ for(let i=0;i<count;i++){
+ const {first,legs,end}=riders[i];
+ const inbound=i%2===1, lane=(i>>1)%2, door=doorCenters[lane],late=i>=4;
+ const waitX=door+(late?-1.65:1.75),waitZ=late?34.5:33.17;
+ let x=waitX,z=waitZ,dir=Math.PI,walk=0,visible=railActive;
+ if(inbound){
+ const u=railTime-16.55-(late?1.8:0);
+ const dest=late?35.9:35.02;
+ visible=u>=0&&u<(dest-29.45)/1.92+(-9-door)/1.96;
+ z=Math.min(dest,29.45+u*1.92);
+ x=door+Math.max(0,u-(dest-29.45)/1.92)*1.96;
+ dir=z<dest?0:Math.PI/2;
+ walk=1;
+ }else{
+ const u=railTime-21.7-(late?2.32:0);
+ if(u<0){
+ const dx=waitX+11,dz=waitZ-35;
+ const progress=clamp((railTime-lane*.96-(late?2.33:0))*1.82/Math.abs(dx),0,1);
+ x=-11+dx*progress;z=35+dz*clamp((-x-18)/Math.max(1,-waitX-18),0,1);
+ if(railTime<lane*.96+(late?2.33:0))visible=false;
+ if(progress<1){dir=Math.atan2(dx,dz);walk=1}
+ }else{
+ x=waitX+(door-waitX)*clamp(u/1.21,0,1);
+ z=waitZ-1.61*Math.max(0,u-1.21);
+ visible=z>=29.54;dir=u<1.21?Math.sign(door-waitX)*Math.PI/2:Math.PI;walk=1;
+ }
+ }
+ const stride=walk*Math.sin(railTime*11+i);
+ riderPose.makeRotationY(dir).setPosition(x,.26+Math.max(0,31.3-z)*.46+.03*Math.abs(stride),z);
+ for(let j=first;j<end;j++){
+ const [a,b,c,w,h,d]=riderParts[j];
+ if(!visible)riderBox.makeScale(0,0,0);
+ else{
+ const step=j>=legs?stride*(a<0?.19:-.19):0;
+ riderBox.makeScale(w,h,d).setPosition(a,b+Math.max(0,step)*.29,c+step).premultiply(riderPose)
+ }
+ riderMesh.setMatrixAt(j,riderBox)
+ }
+ }
+ riderMesh.instanceMatrix.needsUpdate=true
 }

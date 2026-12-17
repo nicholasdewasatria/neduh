@@ -23,7 +23,16 @@ for (const name of ["2.5D", "3D"]) {
             )
             .replace(
               "// LANDMARKS",
-              () => read("landmarks.js") + "\n" + read("platform.js"),
+              () =>
+                read("landmarks.js") +
+                "\n" +
+                read("platform.js").replace("/*PA_CLIPS*/", () =>
+                  JSON.stringify(
+                    ["masuk", "tiba", "berangkat"].map((id) =>
+                      base("peron-" + id + ".mp3"),
+                    ),
+                  ),
+                ),
             )
             .replace("// NAVIGATION", () => read("nav.js"))
         : "",

@@ -251,7 +251,7 @@ const tours = [
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
-  ["Peron 1", -23, 35, 0.89, 0.06, "#ffdf95"],
+  ["Peron 1", -23, 37, 0.71, 0.06, "#ffdf95"],
 ];
 const tourLabels = [
   [28, -36],
