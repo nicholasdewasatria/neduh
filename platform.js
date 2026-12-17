@@ -111,11 +111,11 @@ const platformSpots = [
   ],
   [
     -21,
-    34,
+    36,
     "Mesin tiket",
     "Cetak tiket",
     "Tiket Peron 1 tersimpan di saku.",
-    0.25,
+    0.12,
   ],
   [
     -32,
@@ -127,7 +127,7 @@ const platformSpots = [
   ],
   [
     -36,
-    38,
+    37,
     "Mesin minuman",
     "Ambil minuman",
     "Teh hangat jatuh ke baki mesin.",
@@ -145,7 +145,7 @@ const platformSpots = [
 platformSpots.push(
   [
     -27,
-    38,
+    37,
     "Cap perjalanan",
     "Cap tiket",
     "Tiketmu kini bercap Yogyakarta.",
@@ -153,7 +153,7 @@ platformSpots.push(
   ],
   [
     -40,
-    38,
+    37,
     "Dompet tertinggal",
     "Periksa bangku",
     "Ada dompet di bangku. Bawa ke loket informasi.",
@@ -175,7 +175,7 @@ platformSpots.push(
     "Sebuah tangan melambai dari balik kaca.",
     0,
   ],
-  [-24, 40, "Kotak pos", "Kirim kartu pos", "Kartu pos terkirim.", Math.PI],
+  [-24, 39, "Kotak pos", "Kirim kartu pos", "Kartu pos terkirim.", Math.PI],
 );
 const railMemory = new Map();
 const seenRail = (n) => found.has(spots.indexOf(platformSpots[n]));
@@ -209,9 +209,9 @@ printBoard(
   stationModel,
   -27,
   1.93,
-  39.3,
+  39.11,
   Math.PI,
-  1.73,
+  1.37,
   0.4,
   "CAP TIKET",
   "#164431",
@@ -223,7 +223,7 @@ printBoard(
   1.94,
   40.9,
   Math.PI,
-  1.46,
+  1.21,
   0.4,
   "POS",
   "#ba3927",

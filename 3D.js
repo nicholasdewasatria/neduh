@@ -260,8 +260,19 @@ function menu(opt) {
           if (fps && (idx === 8 || i === 39 || i === 19))
             path.arrive = () => {
               if (railMemory.has(i)) {
-                aim = railMemory.get(i)[5];
-                pitch = 0.04;
+                const spot = railMemory.get(i);
+                aim += Math.atan2(
+                  Math.sin(spot[5] - aim),
+                  Math.cos(spot[5] - aim),
+                );
+                pitch =
+                  spot === platformSpots[7]
+                    ? 0.65
+                    : spot === platformSpots[6]
+                      ? -0.29
+                      : spot === platformSpots[3]
+                        ? -0.19
+                        : 0.04;
                 return;
               }
               aim = i === 19 ? (W < H ? 2.96 : Math.PI) : Math.PI / 2;
