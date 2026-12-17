@@ -27,6 +27,10 @@ Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tu
 
 Untuk menguji PWA lokal, gunakan localhost setelah build. Membuka HTML sebagai file langsung hanya menjalankan game tanpa pemasangan. Publikasikan seluruh isi dist melalui HTTPS agar manifest, ikon, dan service worker tersedia.
 
+## v0.6 · Bintang di tengah hujan
+
+Di kota 3D, buka Buku Kenangan → Minimarket. Sesampainya di sana pilih **Masuk minimarket**. Pilih roti cokelat, susu stroberi atau **Bintang kaca**. Bintang mengikuti pemain saat berjalan dan tersimpan di browser jika penyimpanan diizinkan. Lewat pengaturan, nonaktifkan **Bawa Bintang kaca** atau kecilkan **Lonceng ajaib**. Pilih **Ke teras → Nikmati hujan** untuk berteduh dan melihat Tugu.
+
 ## v0.5 · Simpang Tugu Jogja
 
 Dari Buku Kenangan pilih **Kafe Ndalem**, lalu **Masuk kafe**. Pesan kopi, pindah ke balkon, dan pilih **Nikmati hujan** untuk mengecilkan menu. **Keluar** mengembalikan kamera ke mode sebelumnya. Di sisi tenggara ada Taman Diorama dengan miniatur Golong Gilig dan Sumbu Filosofi. Gunakan jalan setapak untuk melihatnya dari dekat.

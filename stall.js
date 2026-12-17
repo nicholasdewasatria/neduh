@@ -94,6 +94,11 @@ const responses = [
 stall.querySelectorAll("[data-order]").forEach((button, i) => {
   button.onclick = () => {
     if (shopping) {
+      if (i === 2) {
+        $("starOption").hidden = false;
+        charmToggle.checked = true;
+        saveCharm();
+      }
       selection = i;
       shopView(false);
       chime(true);

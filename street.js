@@ -132,7 +132,7 @@ const walks = [
   [8.5, -7.1, 18, -7.1, 0x5b6cca, 0x908aff, 0x664578],
   [7.1, 6.96, 13, 6.96, 0x0189ad, 0x4ecde0, 0x2c476a],
   [-7.35, 16.5, -7.35, 25.3, 0xde3c59, 0xff9676, 0x427a71],
-  [7.2, -8.6, 7.2, -22, 0xff9531, 0xffca65, 0x396677],
+  [8.32, -10.2, 8.32, -22, 0xff9531, 0xffca65, 0x396677],
 ];
 const people = walks.map(([x, z, u, w, col, top, coat], i) => {
   const start = data.length;

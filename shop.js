@@ -6,7 +6,7 @@ const snacks = ["Roti cokelat", "Susu stroberi", "Bintang kaca"];
 const descriptions = [
   "Roti masih hangat dari oven.",
   "Susu dingin, hujan di luar makin deras.",
-  "Bintang kaca berpendar saat terkena hujan.",
+  "Bintang kaca kini menemanimu. Atur di Pengaturan.",
 ];
 box(13, 0.16, -13, 7.96, 0.12, 7.96, 0x6299a1);
 box(13, 3.85, -13, 7.96, 0.15, 7.96, 0x256375);
@@ -50,7 +50,7 @@ for (const a of [-1, 1]) {
       );
   }
 }
-sign(13, 3, -16.48, "NEDUH", 0xb02852, 0.092);
+sign(13, 3.43, -16.48, "NEDUH", 0xb02852, 0.092);
 box(13, 0.22, -12.85, 3.77, 1.04, 0.88, 0x21616c);
 box(13, 1.1, -12.85, 3.79, 0.08, 0.9, cyan);
 box(13, 1.26, -12.85, 3.85, 0.12, 1, 0xffcb8b);
@@ -99,10 +99,11 @@ for (let i = 0; i < 3; i++) {
 }
 function shopView(outside) {
   porch = outside;
+  stall.querySelectorAll("[data-order]").forEach((b) => (b.hidden = outside));
   stall.classList.remove("quiet");
   stall.classList.toggle("balcony", outside);
   $("quiet").textContent = "Nikmati hujan";
-  angle = aim = outside ? Math.atan2(8.1, -11.6) : 0;
+  angle = aim = outside ? Math.atan2(6.76, -12.35) : 0;
   pitch = outside ? 0 : -0.105;
   interior.visible = !outside;
   products.forEach((item, i) => (item.visible = !outside && selection === i));
