@@ -166,7 +166,21 @@ function interact() {
     relax();
     return;
   }
-  if (near === 38) chime(true);
+  if (near === 38 && playing && ac) {
+    [146.83, 220, 293.66, 369.99, 440, 369.99].forEach((hz, i) => {
+      const time = ac.currentTime + i * 0.205,
+        osc = ac.createOscillator(),
+        env = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = hz;
+      env.gain.setValueAtTime(0.001, time);
+      env.gain.linearRampToValueAtTime(0.24, time + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.001, time + 1.24);
+      osc.connect(env).connect(chimeBus);
+      osc.start(time);
+      osc.stop(time + 1.26);
+    });
+  }
   if (near === 3) return sitDown(fresh, false, true);
   if (near === 2 || near === 32) return sitDown(fresh, near === 32);
   if (near === 4) {
@@ -241,10 +255,10 @@ function menu(opt) {
         b.onclick = () => {
           panel.close();
           route(x, y);
-          if (fps && idx === 8)
+          if (fps && (idx === 8 || i === 39 || i === 19))
             path.arrive = () => {
-              aim = Math.PI / 2;
-              pitch = 0.15;
+              aim = i === 19 ? (W < H ? 2.96 : Math.PI) : Math.PI / 2;
+              pitch = i === 19 ? 0.074 : i === 39 ? 0.31 : 0.15;
             };
         };
         entries.append(b);

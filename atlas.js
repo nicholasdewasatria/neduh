@@ -86,8 +86,8 @@ spots.push(
     "Suara drum terdengar dari balik tenda.",
   ],
   [
-    0,
-    52,
+    9,
+    47,
     "Malioboro",
     "Buat kenangan",
     "Cahaya pertokoan memenuhi ujung jalan.",
@@ -224,12 +224,35 @@ spots.push(
     "Nadanya terselip di antara suara hujan.",
   ],
 );
+spots.push(
+  [
+    -5,
+    -36,
+    "Gerbang UII",
+    "Pandang bulevar",
+    "Dari balik pohon, kubah keemasan tampak samar.",
+  ],
+  [
+    -17,
+    -43,
+    "Selasar Jakal",
+    "Berteduh sebentar",
+    "Hujan mengetuk atap selasar.",
+  ],
+  [-35, -33, "Masjid Ulil Albab", "Amati kubah", "Tenang sekali malam ini."],
+);
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
+];
+const tourLabels = [
+  [28, -36],
+  [0, -10],
+  [-27, 31],
+  [18, 64],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -240,7 +263,8 @@ function goTour(i) {
     if (path.length) aim = Math.atan2(player.x - x, player.y - z);
     pitch = 0;
     const arrive = () => {
-      aim += Math.atan2(Math.sin(yaw - aim), Math.cos(yaw - aim));
+      const target = i === 3 && W < H ? 2.96 : yaw;
+      aim += Math.atan2(Math.sin(target - aim), Math.cos(target - aim));
       pitch = look;
       zoom.value = 100;
       mirrorTick = -1;
@@ -359,12 +383,7 @@ function paintMap(c, big) {
   }
   if (big)
     tours.forEach(([label, x, z, , , color], i) => {
-      const [cx, cz] = [
-        [15, -34],
-        [0, -10],
-        [-16, 30],
-        [12, 63],
-      ][i];
+      const [cx, cz] = tourLabels[i];
       c.fillStyle = color;
       c.beginPath();
       c.roundRect(cx - 22, cz - 5, 44, 10, 2);
@@ -436,17 +455,11 @@ function mapOpen() {
     const r = atlas.getBoundingClientRect();
     const mx = ((e.clientX - r.left) / r.width - 0.5) * 160;
     const mz = 26 + ((e.clientY - r.top) / r.height - 0.5) * 208;
-    const dest = [
-      [15, -34],
-      [0, -10],
-      [-16, 30],
-      [12, 63],
-    ].findIndex(([x, z]) => Math.abs(x - mx) <= 22 && Math.abs(z - mz) <= 5);
-    if (dest >= 0) return goTour(dest);
-    route(
-      ((e.clientX - r.left) / r.width - 0.5) * 160,
-      26 + ((e.clientY - r.top) / r.height - 0.5) * 208,
+    const dest = tourLabels.findIndex(
+      ([x, z]) => Math.abs(x - mx) <= 22 && Math.abs(z - mz) <= 5,
     );
+    if (dest >= 0) return goTour(dest);
+    route(mx, mz);
     panel.close();
   };
   $("openList").onclick = () => {

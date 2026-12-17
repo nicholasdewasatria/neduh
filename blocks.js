@@ -57,6 +57,7 @@ function localTile(x, z) {
       const u = x + a * 12,
         v = z + b * 12;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (v === -38 && (u === -14 || u === -38)) continue;
       if (u === 14 && (v === 38 || v === 66)) continue;
       if (u === -14 && v === 38) continue;
       neighborhood(u, v);
@@ -68,6 +69,7 @@ function localTile(x, z) {
       const u = x + a * 19,
         v = z + b * 19;
       if (Math.abs(u) < 20 && Math.abs(v) < 20) continue;
+      if (v === -45 && (u === -7 || u === -45)) continue;
       if (u === 7 && (v === 45 || v === 59)) continue;
       if (u === -7 && v === 45) continue;
       box(u, 0.2, v, 0.24, 3.9, 0.24, 0x185044);
@@ -195,7 +197,7 @@ streetBoard("JL. DIPONEGORO", -10, -8.38, 0.99);
 streetBoard("JL. JEND. SUDIRMAN", 11, 9.38, -2.29);
 batch();
 function streamCity() {
-  const range = low ? 75 : 92;
+  const range = low && fps ? 66 : low ? 75 : 92;
   const visibleRadius = fps
     ? range
     : Math.max(

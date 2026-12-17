@@ -925,10 +925,27 @@ rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
   if (fps) {
+    // Widen vertical framing smoothly near the landmark views on portrait screens.
+    const portrait = W < H && !stall.open;
+    const framing = portrait
+      ? Math.max(
+          0,
+          1 -
+            Math.min(
+              Math.hypot(player.x - 6, player.y + 36),
+              Math.hypot(player.x - 5, player.y - 35),
+              Math.hypot(player.x - 9, player.y - 47),
+            ) /
+              6,
+        )
+      : 0;
+    const portraitExtra =
+      clamp((2 * Math.atan((0.8 * H) / W) * 180) / Math.PI - 77, 0, 43) *
+      framing;
     const fov = clamp(
-      ((W < H && !stall.open ? 77 : 72) * 100) / zoom.value,
+      ((portrait ? 77 + portraitExtra : 72) * 100) / zoom.value,
       48,
-      86,
+      86 + portraitExtra,
     );
     if (eye.aspect !== W / H || eye.fov !== fov) mirrorTick = -1;
     if (shopping) {
@@ -1104,7 +1121,7 @@ function draw() {
   for (const { x, z, group } of landmarks)
     group.visible =
       eventMode === 2 &&
-      Math.hypot(x - player.x, z - player.y) < (low ? 53 : 76);
+      Math.hypot(x - player.x, z - player.y) < (low ? 47 : 68);
   love.visible = t - heart < 2.8;
   love.position.set(-9.3, 1.1 + (t - heart) * 0.35, 13);
   love.rotation.y = angle;

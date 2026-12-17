@@ -230,6 +230,7 @@ landmark(-10, 35, (g) => {
 
 function sheltered(x, z) {
   return (
+    (x < -10.5 && x > -23.5 && Math.abs(z + 43.52) < 1.2) ||
     (x > 11.1 && x < 13.64 && z >= 30 && z <= 68.5) ||
     (x < -6.6 && x > -19 && Math.abs(z - 35) < 4.2) ||
     (x > -11.4 && x < -8.4 && Math.abs(z - 16) < 1.95) ||
@@ -433,4 +434,194 @@ landmark(9, 52, (g) => {
   box(4.43, 1.4, 56.65, 0.3, 0.54, 0.13, dark);
   box(4.43, 0.55, 55.6, 0.23, 0.76, 0.15, dark);
   barrier(4.43, 55.55, 1.78, 4.16);
+});
+// Gently bowed portal, drawn as one textured mesh. Its back is visible from the avenue.
+landmark(-15, -36, (g) => {
+  const gate = new T.PlaneGeometry(22, 1.62, 32, 1);
+  const pos = gate.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const bend = (pos.getX(i) / 11) ** 2;
+    pos.setZ(i, 1.16 * bend);
+    pos.setY(i, pos.getY(i) + 0.82 * bend);
+  }
+  const face = document.createElement("canvas");
+  face.width = 1536;
+  face.height = 128;
+  const c = face.getContext("2d");
+  const gradient = c.createLinearGradient(0, 0, 0, 128);
+  gradient.addColorStop(0, "#d9d4d4");
+  gradient.addColorStop(0.52, "#fff1d6");
+  gradient.addColorStop(1, "#e5c7aa");
+  c.fillStyle = gradient;
+  c.fillRect(0, 0, 1536, 128);
+  c.fillStyle = "#192e85";
+  c.font = "bold 86px Arial";
+  c.textAlign = "center";
+  c.shadowColor = "#805f51";
+  c.shadowOffsetY = 4;
+  c.fillText("UNIVERSITAS ISLAM INDONESIA", 768, 94, 1140);
+  c.shadowOffsetY = 0;
+  for (const a of [123, 1413]) {
+    c.fillStyle = "#152c7e";
+    c.beginPath();
+    c.roundRect(a - 40, 10, 80, 108, 11);
+    c.fill();
+    c.strokeStyle = "#ffca33";
+    c.lineWidth = 5;
+    c.stroke();
+    for (let j = -1; j <= 1; j++) {
+      c.beginPath();
+      c.moveTo(a + 9 * j, 94);
+      c.lineTo(a + j * 9, 65);
+      c.lineTo(a + 24 * j, 46);
+      c.lineTo(a + j * 18, 34);
+      c.stroke();
+    }
+    c.fillStyle = "#ffd447";
+    c.fillRect(a - 10, 26, 20, 18);
+  }
+  const map = new T.CanvasTexture(face);
+  map.colorSpace = T.SRGBColorSpace;
+  const front = new T.Mesh(gate, new T.MeshBasicMaterial({ map }));
+  front.position.set(-7.1, 6.16, -36);
+  front.rotation.y = Math.PI / 2;
+  g.add(front);
+  const back = new T.Mesh(
+    gate,
+    new T.MeshBasicMaterial({ color: 0xcabbb9, side: T.BackSide }),
+  );
+  back.position.copy(front.position);
+  back.rotation.y = Math.PI / 2;
+  g.add(back);
+  for (let j = -11; j <= 11; j++) {
+    const b = (j / 11) ** 2;
+    box(-7.48 + 1.16 * b, 5.24 + 0.82 * b, -36 - j, 0.68, 0.14, 1.01, 0xc6aa91);
+    box(-7.48 + 1.16 * b, 6.9 + 0.82 * b, -36 - j, 0.68, 0.12, 1.01, 0xd7d4dd);
+  }
+  for (const a of [-1, 1]) {
+    const z = -36 + a * 9.32;
+    box(-6.6, 0.19, z, 1.31, 5.95, 1.32, cream);
+    barrier(-6.6, z, 1.75, 1.75);
+    for (let j = 0; j < 15; j++) {
+      const d = Math.sin(3.6 * j);
+      box(
+        -6.35 + 0.45 * Math.cos(2 * j),
+        0.21 + j * 0.355,
+        z + d * 0.52,
+        1,
+        1.05,
+        1.18,
+        [0x184930, 0x367437, 0x638b26][j % 3],
+      );
+      box(
+        -5.72,
+        0.82 + j * 0.341,
+        z + d * 0.67,
+        0.2,
+        0.22,
+        0.21,
+        j % 2 ? 0xf5618a : 0xeb9b4b,
+      );
+    }
+    for (let j = 0; j < 6; j++) {
+      const x = -12.7 - j * 4.46;
+      box(x, 0.2, z, 0.57, 5, 0.59, 0x47322b);
+      barrier(x, z, 0.6, 0.6);
+      for (let k = 0; k < 7; k++)
+        box(
+          x + Math.sin(k * 3.7) * 1.93,
+          3.87 + Math.cos(k * 3.5) + k * 0.48,
+          z + Math.cos(k * 2.7) * 1.66,
+          3.6,
+          2.78,
+          3.5,
+          [0x193a32, 0x1b4e39, 0x385837, 0x346441][(k + j) % 4],
+        );
+      const pz = -36 + 6 * a;
+      box(x, 0.2, pz, 0.14, 3.31, 0.14, 0x21343d);
+      box(x, 3.35, pz, 0.46, 0.57, 0.46, lamp);
+      box(x, 3.91, pz, 0.68, 0.13, 0.68, ink);
+      shine(x, 3.6, pz, "#ffb040", 2);
+      barrier(x, pz, 0.17, 0.17);
+    }
+  }
+  box(-21, 0.19, -36, 29.9, 0.05, 14, 0x625c67);
+  box(-8, 0.24, -36, 1.46, 0.026, 14, 0xab5e45);
+  for (let j = -2; j <= 2; j++)
+    box(-8, 0.269, -36 + j * 0.32, 0.21, 0.02, 0.22, cream);
+  for (let j = 0; j < 26; j++)
+    box(-9 - j, 0.243, -36, 0.024, 0.01, 13, 0x48404a);
+  box(-22.5, 0.24, -36, 26, 0.24, 2.5, 0xb5af95);
+  barrier(-22.5, -36, 26, 2.5);
+  for (let j = 0; j < 26; j++) {
+    box(-10 - j, 0.48, -36, 0.99, 0.28, 2.27, 0x46702e);
+    for (const a of [-1, 1])
+      box(
+        -10 - j,
+        0.69,
+        -36 + a * 0.76,
+        0.94,
+        0.24 + 0.17 * Math.cos(j * 3),
+        0.67,
+        j % 6 < 3 ? 0x81a62b : 0x913c56,
+      );
+  }
+  for (const x of [-13, -23, -33]) {
+    box(x, 0.54, -35.02, 0.43, 3.23, 0.43, 0x8a5931);
+    for (let j = 0; j < 8; j++) {
+      const t = (j * Math.PI) / 4;
+      for (let k = 0; k < 5; k++)
+        box(
+          x + 0.43 * k * Math.cos(t),
+          3.51 + 0.42 * Math.sin(k * 0.84),
+          -35.02 + 0.43 * k * Math.sin(t),
+          0.69,
+          0.28,
+          0.69,
+          k % 2 ? 0x61752b : 0x394e22,
+        );
+    }
+  }
+  // Across the street, warm windows face the campus.
+  printBoard(
+    g,
+    7.59,
+    3.23,
+    -36,
+    -Math.PI / 2,
+    5.75,
+    0.87,
+    "WARMINDO",
+    "#992734",
+    "#ffe39d",
+  );
+  for (let j = 0; j < 5; j++) {
+    const z = -40 + j * 1.93;
+    box(7.8, 0.26, z, 0.21, 2.35, 1.83, 0xffb45a);
+    box(7.66, 0.57, z, 0.12, 0.64, 1.81, 0x723935);
+    box(7.08, 2.68, z, 1.68, 0.19, 1.91, j % 2 ? 0xef472d : cream);
+  }
+  // Gold dome and illuminated colonnade at the end of the campus walk.
+  box(-41, 0.19, -36, 8, 6.18, 13, 0xe8c898);
+  barrier(-41, -36, 8, 13);
+  box(-36.95, 0.28, -36, 0.14, 5.1, 12.5, 0xffc46b);
+  for (let j = -4; j <= 4; j++) {
+    box(-36.8, 0.31, -36 + j * 1.44, 0.3, 5.34, 0.3, cream);
+    box(-36.87, 0.29, -36 + j * 1.44 + 0.67, 0.2, 3.1, 0.79, 0x563942);
+  }
+  box(-41, 6.3, -36, 9, 0.35, 13.7, cream);
+  for (let j = 0; j < 12; j++) {
+    const w = 7.75 * Math.sqrt(1 - (j / 12) ** 2);
+    box(-41, 6.65 + j * 0.293, -36, w, 0.3, w, j < 5 ? 0xe69819 : 0xffc549);
+  }
+  box(-41, 10.1, -36, 0.12, 0.98, 0.12, lamp);
+  shine(-38, 9.2, -36, "#ffb435", 3);
+  box(-17, 3.05, -43.52, 13, 0.24, 2.42, 0x253245);
+  for (const x of [-11, -15, -19, -23]) {
+    box(x, 0.2, -44, 0.17, 2.9, 0.17, ink);
+    box(x, 2.85, -43.5, 1, 0.2, 0.3, lamp);
+    barrier(x, -44, 0.2, 0.2);
+  }
+  guest(-10.7, -30.96, -1.6, 0x3162a1, 0x22acbb);
+  guest(-11.4, -31.9, -1.4, 0xc24934, 0xff5784);
 });
