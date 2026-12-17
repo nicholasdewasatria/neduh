@@ -42,18 +42,20 @@ for (const x of avenues)
         roadMark(x + crossing * a, z + i, 1.65, 0.54);
       }
     for (let j = 11; j <= 41; j += 3) {
-      if(x!==0 || Math.abs(z+j)>15) roadMark(x, z + j, 0.11, 1.45);
-      if(z!==0 || Math.abs(x+j)>15) roadMark(x + j, z, 1.45, 0.11);
+      if (x !== 0 || Math.abs(z + j) > 15) roadMark(x, z + j, 0.11, 1.45);
+      if (z !== 0 || Math.abs(x + j) > 15) roadMark(x + j, z, 1.45, 0.11);
     }
   }
 batch();
 
 function streamCity() {
   const range = low ? 75 : 92;
-  const visibleRadius = fps ? range : Math.max(
-    range,
-    Math.min(145, Math.hypot(cam.right, cam.top / Math.sin(tilt)) + 48),
-  );
+  const visibleRadius = fps
+    ? range
+    : Math.max(
+        range,
+        Math.min(145, Math.hypot(cam.right, cam.top / Math.sin(tilt)) + 48),
+      );
 
   const district = eventMode === 2 ? region(player.x, player.y) : -1;
   if (district !== -1 && place.lastChild.textContent !== districts[district]) {

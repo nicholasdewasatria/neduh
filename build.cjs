@@ -14,7 +14,8 @@ for (const name of ["2.5D", "3D"]) {
   const source = read(name + ".js")
     .replace("// WORLD", () =>
       is3
-        ? read("world.js").replace("/*ROAD*/", () => read("rain-road.glsl"))
+        ? read("world.js")
+            .replace("/*ROAD*/", () => read("rain-road.glsl"))
             .replace("// BLOCKS", () =>
               read("blocks.js").replace("// DISTRICTS", () =>
                 read("districts.js"),
@@ -25,7 +26,11 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EXTRAS", () =>
       is3
-        ? read("umbrella.js") + "\n" + read("stage.js") + "\n" + read("atlas.js")
+        ? read("umbrella.js") +
+          "\n" +
+          read("stage.js") +
+          "\n" +
+          read("atlas.js")
         : 'const plates=["data:image/jpeg;base64,' +
           base("concert.jpg") +
           '","data:image/jpeg;base64,' +
@@ -92,8 +97,8 @@ fs.writeFileSync(
 const manifest = JSON.parse(read("dist/manifest.webmanifest"));
 const resources = [
   manifest.start_url,
-  ...manifest.icons.map(icon => icon.src),
-  ...manifest.shortcuts.map(item => item.url),
+  ...manifest.icons.map((icon) => icon.src),
+  ...manifest.shortcuts.map((item) => item.url),
 ];
 for (const url of resources) {
   if (!url.startsWith("./") || !files.includes(url.slice(2))) {

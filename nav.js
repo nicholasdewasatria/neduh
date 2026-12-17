@@ -29,6 +29,7 @@ function free(x, z) {
   if (lights.some(([a, b, c]) => b === 3.45 && Math.hypot(x - a, z - c) < 0.76))
     return false;
   if (
+    Math.hypot(Math.abs(x) - 14, z - 7.9) < 0.68 ||
     Math.hypot(Math.abs(x) - 8, Math.abs(z) - 18.6) < 0.8 ||
     Math.hypot(Math.abs(x) - 20, Math.abs(z) - 8) < 0.8
   )

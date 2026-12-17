@@ -13,30 +13,34 @@ if (!gl) {
 const renderer = new T.WebGLRenderer({ canvas: view, context: gl }),
   scene = new T.Scene(),
   ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 240);
-const eye = new T.PerspectiveCamera(64,1,.055,145);
-let cam = ortho, fps = false, pitch=.17, lookDrag=null;
+const eye = new T.PerspectiveCamera(64, 1, 0.055, 145);
+let cam = ortho,
+  fps = false,
+  pitch = 0.17,
+  lookDrag = null;
 const switchView = document.createElement("button");
 switchView.id = "perspective";
 switchView.title = "Ganti kamera (C)";
 switchView.textContent = "FPS";
 $("spin").prepend(switchView);
-function perspective(enabled, spawn=false) {
+function perspective(enabled, spawn = false) {
   pauseWalk();
   fps = enabled;
   cam = fps ? eye : ortho;
-  game.classList.toggle("fps",fps);
+  game.classList.toggle("fps", fps);
   switchView.textContent = fps ? "Iso" : "FPS";
   if (spawn) {
-    player.x=0;
-    player.y=17;
-    aim=0;
-  } else if (fps) aim=Math.atan2(player.x,player.y);
-  else aim=.69;
-  angle=aim;
-  pitch=.085;
-  mirrorTick=-1;
+    player.x = 0;
+    player.y = 17;
+    aim = 0;
+  } else if (fps && Math.hypot(player.x, player.y) < 24)
+    aim = Math.atan2(player.x, player.y);
+  else aim = 0.69;
+  angle = aim;
+  pitch = 0.085;
+  mirrorTick = -1;
 }
-switchView.onclick=()=>perspective(!fps);
+switchView.onclick = () => perspective(!fps);
 scene.background = new T.Color(0x10152e);
 const cityGroup = new T.Group();
 scene.add(cityGroup);
@@ -148,6 +152,19 @@ for (let i = 0; i < 22; i++)
 for (let i = 0; i < 5; i++) {
   square(7.61 + 0.14 * i, 1.52 - 0.23 * i, 0.14, i % 2 ? white : gold);
   square(8.31 + i * 0.22, 0.6 - 0.11 * i, 0.22, gold);
+}
+for (const a of [-1, 1]) {
+  for (const b of [-1, 1]) {
+    box(0.92 * a, 3.15, 0.92 * b, 0.22, 0.56, 0.22, gold);
+    box(0.53 * a, 7.36, 0.53 * b, 0.15, 0.35, 0.15, 0xd98824);
+  }
+  for (let i = 0; i < 21; i++) {
+    const w = 0.82 - 0.026 * i;
+    box(0, 3.65 + i * 0.18, w * a, 0.053, 0.19, 0.045, 0xdc922c);
+    box(w * a, 3.65 + i * 0.18, 0, 0.045, 0.19, 0.053, 0xdc922c);
+  }
+  box(0, 5.4, 0.59 * a, 0.19, 0.27, 0.16, 0xe98e19);
+  box(0.59 * a, 5.4, 0, 0.16, 0.27, 0.19, 0xe98e19);
 }
 square(9.41, 0.07, 0.55, lamp);
 shine(0, 9, 0, "#ffad33", 2.6);
@@ -480,26 +497,30 @@ for (let i = 0; i < 4; i++) {
 }
 batch();
 // Backlit towers just beyond the rail line.
-for(let side of [-1,1])for(let j=0;j<5;j++){
-  const x=side*(10+8*j),z=-40+(j%2)*6,h=14+(j*7+(side+1)*3)%13;
-  box(x,0,z,6.4,h,6,0x191f47);
-  box(x,h,z,4,.68,4,blue);
-  box(x,h+.68,z,.12,1.45,.12,ink);
-  box(x,h+2.13,z,.29,.32,.29,pink);
-  for(let level=9;level<h;level+=2){
-    box(x,level,z+3,5.9,.57,.12,0x303960);
-    for(let k=-2;k<=2;k++)if((level+k*7+j)%4===1)
-      box(x+k,level,z+3.08,.74,.49,.08,k===0?cyan:gold);
+for (let side of [-1, 1])
+  for (let j = 0; j < 5; j++) {
+    const x = side * [11, 17, 35, 41, 65][j],
+      z = -40 + (j % 2) * 3,
+      h = 14 + ((j * 7 + (side + 1) * 3) % 13);
+    box(x, 0, z, 5.8, h, 6, 0x191f47);
+    box(x, h, z, 4, 0.68, 4, blue);
+    box(x, h + 0.68, z, 0.12, 1.45, 0.12, ink);
+    box(x, h + 2.13, z, 0.29, 0.32, 0.29, pink);
+    for (let level = 9; level < h; level += 2) {
+      box(x, level, z + 3, 5.9, 0.57, 0.12, 0x303960);
+      for (let k = -2; k <= 2; k++)
+        if ((level + k * 7 + j) % 4 === 1)
+          box(x + k, level, z + 3.08, 0.74, 0.49, 0.08, k === 0 ? cyan : gold);
+    }
   }
-}
-const skyline=batch();
-sign(-12.9,5.25,-8.24,"NEDUH",0xf55311,.184);
-for(let side of [-1,1]){
-  tree(13*side,7.7);
-  for(let i=0;i<4;i++){
-    box(side*6.55,4.19+.11*i,6.55,.76-i*.18,.11,.23,gold);
+const skyline = batch();
+sign(-12.9, 7.75, -8.24, "NEDUH", 0xf55311, 0.184);
+for (let side of [-1, 1]) {
+  tree(14 * side, 7.9);
+  for (let i = 0; i < 4; i++) {
+    box(side * 6.55, 4.19 + 0.11 * i, 6.55, 0.76 - i * 0.18, 0.11, 0.23, gold);
   }
-  shine(side*6.55,3.3,6.98,"#ff8f23",2.5);
+  shine(side * 6.55, 3.3, 6.98, "#ff8f23", 2.5);
 }
 batch();
 // BLOCKS
@@ -576,7 +597,7 @@ function walker(col, top) {
     return l;
   });
   return (x, z, dir, p) => {
-    group.visible=!(fps && col===0xffac01);
+    group.visible = !(fps && col === 0xffac01);
     group.position.set(
       x,
       Math.abs(z - 78) < 6.1
@@ -603,7 +624,7 @@ const mirror = new T.WebGLRenderTarget(512, 256);
 const floorMat = new T.ShaderMaterial({
   uniforms: {
     tex: { value: mirror.texture },
-    street:{value:false},
+    street: { value: false },
     tick: { value: 0 },
     sz: { value: new T.Vector2() },
   },
@@ -677,8 +698,11 @@ function resize() {
     Math.sqrt((low ? 360000 : touch ? 720000 : 1460000) / (W * H)),
   );
   renderer.setSize(Math.floor(W * ratio), Math.floor(H * ratio), false);
-  const fraction=low?.32:touch?.44:.54;
-  mirror.setSize(Math.floor(view.width*fraction),Math.floor(view.height*fraction));
+  const fraction = low ? 0.32 : touch ? 0.44 : 0.54;
+  mirror.setSize(
+    Math.floor(view.width * fraction),
+    Math.floor(view.height * fraction),
+  );
   floorMat.uniforms.sz.value.set(view.width, view.height);
 }
 addEventListener("resize", resize);
@@ -691,17 +715,22 @@ leftCam.onclick = () => turn(-1);
 rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
-  if(fps){
-    focus.set(player.x,2.32,player.y);
-    eye.aspect=W/H;
-    eye.fov=clamp(72*100/zoom.value,48,86);
+  if (fps) {
+    if (
+      eye.aspect !== W / H ||
+      eye.fov !== clamp((72 * 100) / zoom.value, 48, 86)
+    )
+      mirrorTick = -1;
+    focus.set(player.x, 2.32, player.y);
+    eye.aspect = W / H;
+    eye.fov = clamp((72 * 100) / zoom.value, 48, 86);
     eye.position.copy(focus);
-    eye.rotation.set(pitch,angle,0,"YXZ");
+    eye.rotation.set(pitch, angle, 0, "YXZ");
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
-    cutaway.value.z=0;
-    glow.position.set(Math.sin(angle)*.42,0,Math.cos(angle)*.42);
-    glow.material.size=view.height*.095;
+    cutaway.value.z = 0;
+    glow.position.set(Math.sin(angle) * 0.42, 0, Math.cos(angle) * 0.42);
+    glow.material.size = view.height * 0.095;
     return;
   }
   const plazaView = clamp((28 - Math.hypot(player.x, player.y)) / 21, 0, 1);
@@ -764,7 +793,9 @@ function move(dt) {
   let dx = u * Math.cos(angle) + z * Math.sin(angle),
     dy = z * Math.cos(angle) - u * Math.sin(angle);
   if (u || z) path = [];
-  let len = (keys.shift || (running && eventMode === 2) ? 10.5 : fps ? 4.1 : 5.9) * dt,
+  let len =
+      (keys.shift || (running && eventMode === 2) ? 10.5 : fps ? 4.1 : 5.9) *
+      dt,
     auto = path.length;
   if (auto) {
     let [x, y] = path.at(-1);
@@ -816,10 +847,23 @@ function spotHit(mx, my) {
   }
   return -1;
 }
+const horizon = new T.Mesh(
+  new T.SphereGeometry(118, 24, 12),
+  new T.ShaderMaterial({
+    side: T.BackSide,
+    depthWrite: false,
+    vertexShader:
+      "varying float up;void main(){up=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:
+      "varying float up;void main(){gl_FragColor=vec4(mix(vec3(.135,.19,.43),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up))),1.);}",
+  }),
+);
+scene.add(horizon);
 let mirrorTick = -1;
 function draw() {
   eventFrame();
-  skyline.visible=fps;
+  skyline.visible = horizon.visible = fps;
+  horizon.position.copy(cam.position);
   streamCity();
   love.visible = t - heart < 2.8;
   love.position.set(-6.8, 2 + (t - heart) * 0.35, 10);
@@ -860,7 +904,7 @@ function draw() {
   }
   rainGeo.attributes.position.needsUpdate = true;
   if (
-    !low ||
+    (!low && !(fps && touch)) ||
     mirrorTick !== Math.floor(t * 10) ||
     path.length ||
     player.phase ||
@@ -875,8 +919,8 @@ function draw() {
     renderer.setRenderTarget(null);
     floor.visible = rain.visible = glow.visible = true;
   }
-  floorMat.uniforms.street.value=fps;
+  floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if(fps)drawUmbrella();
+  if (fps) drawUmbrella();
 }

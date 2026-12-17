@@ -187,8 +187,8 @@ use.onclick = interact;
 
 // WORLD
 function pauseWalk() {
-  $("knob").style.transform="";
-  lookDrag=null;
+  $("knob").style.transform = "";
+  lookDrag = null;
   pointer = null;
   stick = [0, 0];
   keys = {};
@@ -272,9 +272,9 @@ view.onpointerdown = (e) => {
     relax();
     return;
   }
-  if(fps && (e.pointerType==="mouse" || e.offsetX>W*.42)){
+  if (fps && (e.pointerType === "mouse" || e.offsetX > W * 0.42)) {
     view.setPointerCapture(e.pointerId);
-    lookDrag={id:e.pointerId,x:e.offsetX,y:e.offsetY};
+    lookDrag = { id: e.pointerId, x: e.offsetX, y: e.offsetY };
     return;
   }
   if (pointer) return;
@@ -284,12 +284,13 @@ view.onpointerdown = (e) => {
   info.hidden = true;
 };
 view.onpointermove = (e) => {
-  if(lookDrag?.id===e.pointerId){
-    const speed=3.2/Math.max(420,Math.min(W,H));
-    aim-=(e.offsetX-lookDrag.x)*speed;
-    pitch=clamp(pitch-(e.offsetY-lookDrag.y)*speed*.68,-1.3,1.25);
-    lookDrag.x=e.offsetX; lookDrag.y=e.offsetY;
-    mirrorTick=-1;
+  if (lookDrag?.id === e.pointerId) {
+    const speed = 3.2 / Math.max(420, Math.min(W, H));
+    aim -= (e.offsetX - lookDrag.x) * speed;
+    pitch = clamp(pitch - (e.offsetY - lookDrag.y) * speed * 0.68, -1.3, 1.25);
+    lookDrag.x = e.offsetX;
+    lookDrag.y = e.offsetY;
+    mirrorTick = -1;
     return;
   }
   if (pointer?.id !== e.pointerId) return;
@@ -298,12 +299,17 @@ view.onpointermove = (e) => {
     n = Math.hypot(x, y);
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
-  if(fps)$("knob").style.transform="translate("+stick[0]*28+"px,"+stick[1]*28+"px)";
+  if (fps)
+    $("knob").style.transform =
+      "translate(" + stick[0] * 28 + "px," + stick[1] * 28 + "px)";
 };
 view.onpointerup = (e) => {
-  if(lookDrag?.id===e.pointerId){lookDrag=null;return;}
+  if (lookDrag?.id === e.pointerId) {
+    lookDrag = null;
+    return;
+  }
   if (pointer?.id !== e.pointerId) return;
-  $("knob").style.transform="";
+  $("knob").style.transform = "";
   if (!fps && !pointer.drag) {
     let [x, y] = groundPoint(pointer.x, pointer.y);
     if (eventMode !== 2) {
@@ -339,13 +345,20 @@ onkeydown = (e) => {
   keys[k] = true;
   if (e.repeat) return;
   if (k === "f") full.click();
+  if (k === "0" && fps) {
+    aim = Math.atan2(player.x, player.y);
+    pitch = 0.085;
+    zoom.value = 100;
+    mirrorTick = -1;
+    return;
+  }
   if (k === "0") {
     aim = eventMode === 2 ? 0.69 : 0.13;
     zoom.value = 100;
   }
   if (k === "i" || (rest && k === "escape")) relax();
   if (rest) return;
-  if (k === "c" && eventMode===2) switchView.click();
+  if (k === "c" && eventMode === 2) switchView.click();
   if (k === "q") turn(-1);
   if (k === "r") turn(1);
   if (k === "e") interact();
@@ -448,7 +461,8 @@ document.onvisibilitychange = () => {
 };
 function frame(now) {
   requestAnimationFrame(frame);
-  const cap = panel.open ? 10 : rest ? 15 : low ? 20 : touch ? 30 : 60;
+  const cap =
+    panel.open || startMenu.open ? 10 : rest ? 15 : low ? 20 : touch ? 30 : 60;
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;

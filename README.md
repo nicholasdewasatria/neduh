@@ -2,6 +2,14 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Prototipe FPS Tugu Jogja
+
+[Buka langsung di Tugu](https://nicholasdewasatria.github.io/neduh/3d.html#fps) atau pilih **Tugu Jogja · FPS** pada menu 3D. Untuk memulai musik jika browser membatasi autoplay, ketuk tombol musik.
+
+- Komputer — WASD untuk jalan, seret mouse untuk melihat sekitar, Shift untuk berlari, E untuk interaksi. Tekan 0 untuk melihat kembali ke arah Tugu.
+- HP — seret bagian kiri untuk berjalan dan bagian kanan untuk melihat sekitar. Kedua jari bisa dipakai bersamaan. Gunakan posisi lanskap untuk melihat sisi jalan lebih luas.
+- Tekan C atau tombol Iso/FPS untuk beralih kamera. Mode konser dan festival memakai kamera semula. Pilih Hemat daya di pengaturan untuk mengurangi beban grafis.
+
 ## Pasang Neduh dan main offline
 
 Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.

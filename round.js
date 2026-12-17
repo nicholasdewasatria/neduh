@@ -105,16 +105,24 @@ $("venueList")
       }),
   );
 if (is3) {
-  const enter=document.createElement("button");
-  enter.id="startFPS";
-  enter.textContent="Tugu Jogja · FPS";
+  const enter = document.createElement("button");
+  enter.id = "startFPS";
+  enter.textContent = "Tugu Jogja · FPS";
   $("startTown").before(enter);
-  enter.onclick=()=>{
+  enter.onclick = () => {
     $("startTown").click();
-    perspective(true,true);
+    perspective(true, true);
   };
 }
 home();
+if (is3 && location.hash === "#fps") {
+  startMenu.close();
+  changeEvent(2);
+  perspective(true, true);
+  window.addEventListener("pointerdown", (event) => {
+    if (!playing && !music.contains(event.target)) toggleAudio();
+  }, { once: true });
+}
 
 if (new URLSearchParams(location.search).get("mode") === "lite")
   $("switcher").replaceWith("WebGL 2 tidak aktif. Mode 2.5D dipilih.");
