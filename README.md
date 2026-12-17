@@ -8,6 +8,15 @@
 
 Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, belok kiri di gerbang UII menuju bulevar dan selasar. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
 
+## Peron 1 di Stasiun Tugu
+
+Gunakan **Peta → Peron 1** atau masuk lewat lobi Stasiun Tugu. Kereta fiktif KA Neduh masuk, berhenti, membuka pintu dan berangkat lagi dalam siklus 48 detik. Lihat papan di atas jalur untuk waktu selanjutnya. Penumpang membawa koper dan turun sebelum antrean naik. Pemain tetap di peron.
+
+- Cetak tiket di dekat lobi, lalu cap tiket di mesin hijau di belakang bangku.
+- Periksa bangku paling ujung dan antarkan dompet ke loket informasi.
+- Ambil teh, duduk, kirim kartu pos, dengarkan pengumuman atau sapa penumpang saat pintu terbuka.
+- Atur **Pengumuman stasiun** di Pengaturan. Klip bahasa Indonesia disintesis dengan eSpeak NG dan dikemas bersama game. Suara roda mengikuti volume hujan. Hemat daya membatasi penumpang bergerak dari delapan menjadi empat.
+
 ## Malam di angkringan
 
 Di versi 3D, buka buku kenangan lalu pilih **Angkringan** untuk berjalan otomatis. Saat tiba, pilih **Duduk di angkringan** atau tekan E. Pesan wedang jahe, kopi tubruk atau nasi kucing, lalu pilih **Lihat Tugu**. Tekan **Berdiri** atau Esc untuk kembali ke kamera sebelumnya.
@@ -47,10 +56,10 @@ Kota ini interpretasi fiktif dengan jarak yang dipadatkan. Kafe dan angkringan m
 
 ### Jelajahi kota 3D
 
-Pilih **Jelajahi kota · 8 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
+Pilih **Jelajahi kota · 10 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
 
 - Minimap di kiri atas membuka peta besar. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
-- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 42 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
+- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 52 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
 - Dari Tugu menuju selatan, lewati Malioboro, lewati Taman Selatan dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
 - Area konser dan festival tetap berupa adegan terpisah. Kembali ke kota melalui agenda Tugu Jogja. Pagar bercahaya menandai batas peta. Bangunan di luar pagar merupakan latar.
 

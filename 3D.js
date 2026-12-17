@@ -145,20 +145,21 @@ function nearby() {
     use.style.bottom = "";
   }
   if (near >= 0) {
-    let msg = (touch ? "" : "E  ·  ") + spots[near][3];
+    let msg = (touch ? "" : "E  ·  ") + railLabel(near);
     if (use.textContent !== msg) use.textContent = msg;
   }
 }
 function interact() {
   if (eventMode !== 2) return eventAction();
   if (near < 0) return;
+  if (!railReady(near)) return;
   const fresh = !found.has(near);
   if (fresh) chime(true);
   found.add(near);
   try {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
-  if (railAction(near)) return;
+  if (railAction(near, fresh)) return;
   if (near === 35) {
     if (fps) {
       aim = 2.82;

@@ -26,7 +26,7 @@ for (const name of ["2.5D", "3D"]) {
               () =>
                 read("landmarks.js") +
                 "\n" +
-                read("platform.js").replace("/*PA_CLIPS*/", () =>
+                read("platform.js").replace("PA_CLIPS", () =>
                   JSON.stringify(
                     ["masuk", "tiba", "berangkat"].map((id) =>
                       base("peron-" + id + ".mp3"),

@@ -67,12 +67,17 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 #stall:not(.balcony) #quiet,#stall.quiet #orderText,#stall.quiet button:not(#quiet){display:none}
 #stall.quiet{width:auto;padding:0;background:none;border:none;box-shadow:none;margin:12px 12px auto auto}
 #stall.quiet .row{justify-content:flex-end}#stall.quiet #quiet{opacity:.78;min-height:36px}
+#railTicket{pointer-events:none;position:absolute;top:23%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#ffe6b6;color:#30203a;box-shadow:0 4px #140e21aa;border-radius:5px;white-space:nowrap;line-height:1.6}
+#railTicket small{display:block;border-top:2px dashed #987d61;letter-spacing:1px}
+#railTicket b{display:inline-block;border:2px solid #13725e;transform:rotate(-6deg);padding:0 6px;color:#13725e;margin-left:9px;font-size:13px}
+#railTicket b:empty,.idle #railTicket{display:none}
+@media(max-width:540px){#railTicket{top:18%;font-size:14px;padding:6px 12px}}
 </style>
 <main id="game">
 <canvas id="view"></canvas><div id="pad"><i id="knob"></i></div>
 <header><button id="place" title="Buku kenangan"><span class=gold id=pin></span>Tugu Jogja</button><div class=row><div class=chip><span id=weather></span><span id=clock>22:30</span></div><button id=book aria-label="Buku kenangan" title="Buku kenangan"></button></div></header>
 <div id=spin class=row><button id=sprintKey hidden aria-label="Berlari">Lari</button><button id=leftCam aria-label="Putar kiri">↶</button><button id=rightCam aria-label="Putar kanan">↷</button></div><footer><div class=row id=transport><button id=music title="Musik dan suara hujan" aria-label="Putar musik dan suara hujan"><span id=play></span><span id=song>Hujan di Ujung Gang</span></button><button id=skip aria-label="Berikutnya">▶▶</button><button id=playlist>♫ Lagu</button></div><div class=row><button id=idle title="Duduk sejenak (I)" aria-label="Mode santai"></button><button id=full title="Layar penuh (F)" aria-label="Layar penuh"></button><button id=settings aria-label="Pengaturan" title="Pengaturan"></button></div></footer>
-<div id=info></div><button id=use hidden></button><div id=note hidden role=status></div>
+<div id="railTicket" hidden>KA NEDUH &nbsp; • &nbsp; PERON 1 <b></b><small>YOGYAKARTA &nbsp; | &nbsp; YK 001</small></div><div id=info></div><button id=use hidden></button><div id=note hidden role=status></div>
 <dialog id=panel><div class=row><h2 id=titleText></h2><button id=close aria-label=Tutup>✕</button></div><div id=entries></div>
 <div id=options hidden><p>Seret untuk berjalan atau ketuk tujuan. Ketuk objek saat dekat untuk berinteraksi. Di komputer gunakan WASD atau panah, Tab untuk peta, Shift untuk berlari, Q / R untuk memutar kamera, E untuk interaksi, I untuk santai, F untuk layar penuh.</p>
 <label>Zoom kamera<input id=zoom type=range min=55 max=170 value=100></label>
