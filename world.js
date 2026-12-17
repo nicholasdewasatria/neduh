@@ -862,6 +862,7 @@ scene.add(horizon);
 let mirrorTick = -1;
 function draw() {
   eventFrame();
+  streetFrame();
   skyline.visible = horizon.visible = fps;
   horizon.position.copy(cam.position);
   streamCity();
