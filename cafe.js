@@ -80,7 +80,7 @@ function cafeSeat(outside) {
   stall.classList.remove("quiet");
   $("quiet").textContent = "Nikmati hujan";
   angle = aim = outside ? Math.atan2(-11.2, -8.5) : Math.PI / 2;
-  pitch = outside ? -0.1 : -0.22;
+  pitch = outside ? 0.087 : -0.22;
   cafeInterior.visible = !outside;
   coffeeCup.visible = ordered;
   if (outside) coffeeCup.position.set(-10.62, 4.24, -7.86);

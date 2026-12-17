@@ -35,9 +35,13 @@ function perspective(enabled, spawn = false) {
     aim = 0;
   } else if (fps && Math.hypot(player.x, player.y) < 24)
     aim = Math.atan2(player.x, player.y);
-  else aim = 0.69;
+  else
+    aim =
+      !fps && W < H && Math.hypot(player.x, player.y) < 23
+        ? Math.atan2(player.x, player.y)
+        : 0.69;
   angle = aim;
-  pitch = initialPitch;
+  pitch = fps ? tuguPitch() : 0;
   mirrorTick = -1;
 }
 switchView.onclick = () => perspective(!fps);
@@ -109,8 +113,15 @@ function roadMark(x, z, w, d) {
 // Pal Putih: stepped base, recessed panels, fluted taper and gold finial
 batch();
 // Approximate metre units in the plaza. Keep the landscape and fence at street level.
-const palHeight=15,eyeHeight=1.59;
-const initialPitch=.197;
+const palHeight = 15,
+  eyeHeight = 1.59;
+function tuguPitch() {
+  const r = Math.max(4.9, Math.hypot(player.x, player.y));
+  return r > 24
+    ? 0
+    : 0.5 * (Math.atan2(palHeight - eyeHeight, r) - Math.atan2(eyeHeight, r)) -
+        0.09;
+}
 const square = (y, w, h, c) => box(0, y, 0, w, h, w, c);
 // Voxel strips form the concentric paving and grass without new draw calls.
 const islandRadius = 4.55;
@@ -125,7 +136,7 @@ islandLayer(islandRadius, 0, 0.19, 0x90828a);
 islandLayer(4.42, 0.19, 0.06, 0x756d7b);
 islandLayer(3.17, 0.25, 0.08, 0xc7ab8a);
 islandLayer(3.05, 0.33, 0.06, 0x36522d);
-const monumentStart=data.length;
+const monumentStart = data.length;
 for (let i = 0; i < 4; i++)
   square(0.39 + i * 0.17, 3.6 - i * 0.4, 0.17, i === 1 ? 0xffc085 : cream);
 square(1.07, 1.91, 2.18, 0xffbf79);
@@ -177,14 +188,14 @@ for (const side of [-1, 1])
     box(1.025 * side, 2.41 - j * 0.13, 0, 0.018, 0.032, len, gold);
   }
 square(9.41, 0.07, 0.55, lamp);
-const rise=(palHeight-.39)/(9.96-.39);
-shine(0,14.25,0,"#ffad33",2.6);
-shine(0,3.18,0,"#ffac51",5);
-for(let i=monumentStart;i<data.length;i++){
- const part=data[i];
- part[1]=.39+(part[1]-.39)*rise;
- part[4]*=rise;
- for(const axis of [0,2,3,5])part[axis]*=1.15;
+const rise = (palHeight - 0.39) / (9.96 - 0.39);
+shine(0, 14.25, 0, "#ffad33", 2.6);
+shine(0, 3.18, 0, "#ffac51", 5);
+for (let i = monumentStart; i < data.length; i++) {
+  const part = data[i];
+  part[1] = 0.39 + (part[1] - 0.39) * rise;
+  part[4] *= rise;
+  for (const axis of [0, 2, 3, 5]) part[axis] *= 1.15;
 }
 // Tangent rails share the monument's instanced geometry.
 for (let i = 0; i < 64; i++) {
@@ -740,7 +751,7 @@ function walkerBody(col, top, coat) {
     );
 }
 // The unscaled figure stands 2.24 units tall without the umbrella.
-const humanScale=1.70/2.24;
+const humanScale = 1.7 / 2.24;
 function walker(col, top) {
   const group = new T.Group();
   group.scale.setScalar(humanScale);
@@ -872,11 +883,12 @@ rightCam.onclick = () => turn(1);
 function camera(dt) {
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
   if (fps) {
-    if (
-      eye.aspect !== W / H ||
-      eye.fov !== clamp((72 * 100) / zoom.value, 48, 86)
-    )
-      mirrorTick = -1;
+    const fov = clamp(
+      ((W < H && !stall.open ? 77 : 72) * 100) / zoom.value,
+      48,
+      86,
+    );
+    if (eye.aspect !== W / H || eye.fov !== fov) mirrorTick = -1;
     if (shopping) {
       if (porch) focus.set(6.76, 2.12, -12.35);
       else focus.set(13, 2.05, -10.36);
@@ -887,7 +899,7 @@ function camera(dt) {
       focus.set(aim === Math.PI / 2 ? -5.65 : -5.86, 1.94, 13);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
-    eye.fov = clamp((72 * 100) / zoom.value, 48, 86);
+    eye.fov = fov;
     eye.position.copy(focus);
     eye.rotation.set(pitch, angle, 0, "YXZ");
     eye.updateProjectionMatrix();
@@ -917,7 +929,7 @@ function camera(dt) {
       : 7.6;
   const target = v(
     player.x - Math.sin(angle) * d,
-    eventMode === 2 ? 2.35 : 3.1,
+    eventMode === 2 ? 2.35 + 1.2 * plazaView : 3.1,
     player.y - Math.cos(angle) * d,
   );
   focus.lerp(target, focus.distanceTo(target) > 4 ? 1 : 1 - Math.exp(-dt * 12));

@@ -39,10 +39,10 @@ function streetVehicle(direction, start, paint, bike = false) {
       }
     }
   }
-  const mesh=batch();
- if(bike)mesh.scale.set(1,.785,.92);
- else mesh.scale.set(1,.88,1);
- return { mesh, direction, s: start, speed: 0 };
+  const mesh = batch();
+  if (bike) mesh.scale.set(1, 0.785, 0.92);
+  else mesh.scale.set(1, 0.88, 1);
+  return { mesh, direction, s: start, speed: 0 };
 }
 const traffic = [
   streetVehicle(1, -18, 0x32afbe),
@@ -154,7 +154,7 @@ const people = walks.map(([x, z, u, w, col, top, coat], i) => {
     dx: u - x,
     dz: w - z,
     length: Math.hypot(w - z, u - x),
-    scale: humanScale + ((i % 3)-1)*.028,
+    scale: humanScale + ((i % 3) - 1) * 0.028,
   };
 });
 const walkers = batch(),

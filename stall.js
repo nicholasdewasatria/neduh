@@ -65,7 +65,7 @@ $("lookOut").onclick = () => {
   if (cafeVisit) return cafeSeat(!balcony);
   if (aim === Math.PI / 2) {
     aim = Math.atan2(-5.86, 13);
-    pitch = 0.095;
+    pitch = 0.25;
     $("lookOut").textContent = "Lihat gerobak";
     mirrorTick = -1;
   } else lookAtStall();

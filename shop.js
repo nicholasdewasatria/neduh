@@ -104,7 +104,7 @@ function shopView(outside) {
   stall.classList.toggle("balcony", outside);
   $("quiet").textContent = "Nikmati hujan";
   angle = aim = outside ? Math.atan2(6.76, -12.35) : 0;
-  pitch = outside ? 0 : -0.105;
+  pitch = outside ? 0.24 : -0.105;
   interior.visible = !outside;
   products.forEach((item, i) => (item.visible = !outside && selection === i));
   $("lookOut").textContent = outside ? "Dalam toko" : "Ke teras";

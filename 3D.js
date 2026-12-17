@@ -351,7 +351,7 @@ onkeydown = (e) => {
   if (k === "f") full.click();
   if (k === "0" && fps) {
     aim = Math.atan2(player.x, player.y);
-    pitch = initialPitch;
+    pitch = tuguPitch();
     zoom.value = 100;
     mirrorTick = -1;
     return;
