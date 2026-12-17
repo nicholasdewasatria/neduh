@@ -21,8 +21,19 @@ function free(x, z) {
   const a = offset(x),
     b = offset(z);
   if (Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59) return false;
+  if (x > 7.5 && x < 20.5 && z > 7.5 && z < 20.5) {
+    if (Math.hypot(x - 14, z - 14) < 1.85) return false;
+    if (Math.hypot(x - 14, z - 7.9) < 0.8 || Math.hypot(x - 8, z - 18.6) < 0.8)
+      return false;
+    return Math.abs(x - 14) < 1.65 || Math.abs(z - 14) < 1.65;
+  }
   if (a > 7.5 && a < 20.5 && b > 7.5 && b < 20.5) return false;
-  if (Math.abs(z + 24) < 1.05 && Math.abs(((x + 88) % 8) - 4) < 1.05)
+  if (
+    Math.abs(z + 52) < 1.05 &&
+    x >= -37 &&
+    Math.abs(x - 52) > 6 &&
+    Math.abs(((x + 88) % 8) - 4) < 1.05
+  )
     return false;
   if (Math.abs(x) > 22 || Math.abs(z) > 22) return true;
   if (Math.hypot(x, z) < islandRadius + 0.35) return false;

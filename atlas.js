@@ -37,7 +37,7 @@ spots.push(
   ],
   [
     52,
-    -21,
+    -56,
     "Jalur timur",
     "Tunggu KRL",
     "Kereta meluncur melewati atap pertokoan.",
@@ -116,21 +116,21 @@ spots.push(
   [
     -52,
     78,
-    "Jembatan barat",
-    "Lihat sungai",
-    "Tiga helai daun mengapung mengikuti arus.",
+    "Taman barat",
+    "Amati taman",
+    "Tiga kupu-kupu berlindung di bawah daun.",
   ],
   [
     0,
     78,
-    "Kali Code",
+    "Taman Selatan",
     "Bersandar",
     "Pantulan lampu terpecah oleh rintik hujan.",
   ],
   [
     52,
     78,
-    "Jembatan timur",
+    "Taman timur",
     "Lihat ke utara",
     "Neon pertokoan terlihat sampai ke sini.",
   ],
@@ -161,6 +161,20 @@ spots.push(
     "Sudirman",
     "Amati gedung",
     "Di lantai atas, masih ada yang lembur.",
+  ],
+  [
+    14,
+    11,
+    "Taman Diorama",
+    "Amati Golong Gilig",
+    "Bola di atas tiang mengingatkanmu pada bentuk Tugu sebelum gempa 1867.",
+  ],
+  [
+    11,
+    14,
+    "Sumbu Filosofi",
+    "Ikuti jalur batu",
+    "Dari Tugu ke Keraton hingga Panggung Krapyak.",
   ],
 );
 const sprintKey = $("sprintKey");
@@ -201,7 +215,7 @@ function paintMap(c, big) {
   c.fillStyle = "#394361";
   for (let a = -52; a <= 52; a += 26) c.fillRect(a - 1, -71, 2, 194);
   for (let b = -52; b <= 104; b += 26) c.fillRect(-71, b - 1, 142, 2);
-  c.fillStyle = "#0f7792";
+  c.fillStyle = "#245443";
   c.fillRect(-71, 72, 142, 12);
   c.fillStyle = "#526181";
   for (let a of avenues) c.fillRect(a - 4, -71, 8, 194);

@@ -10,7 +10,8 @@ function sitDown(fresh) {
   game.classList.add("seated");
   note.hidden = info.hidden = true;
   $("orderText").textContent =
-    (fresh ? "★ " + found.size + "/30 · " : "") + "Mau pesan apa malam ini?";
+    (fresh ? "★ " + found.size + "/" + spots.length + " · " : "") +
+    "Mau pesan apa malam ini?";
   $("lookOut").textContent = "Lihat Tugu";
   stall.showModal();
 }

@@ -118,7 +118,7 @@ const points = [
   [-6, 13],
   [7, -10],
   [-8, 6],
-  [1, -21],
+  [1, -49],
 ];
 spots.forEach((a, i) => a.splice(0, 2, ...points[i]));
 let found = new Set();
@@ -174,7 +174,7 @@ function interact() {
     changeEvent(near === 17 ? 1 : 0);
     return;
   }
-  if (near === 5) trainAt = t - 10;
+  if (near === 5) trainAt = t - 8;
   say(
     (fresh ? "★ " + found.size + "/" + spots.length + "   " : "") +
       spots[near][4] +

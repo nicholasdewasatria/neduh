@@ -507,12 +507,15 @@ for (let i = 0; i < 2; i++) {
 }
 for (let i = 0; i < 3; i++)
   box(-10 - i * 0.9, 0.2, 7.8, 0.87, 0.91, 0.94, 0x268da8);
-box(0, 5, -24, 196, 0.82, 3.1, slate);
-for (let j = -88; j <= 88; j += 8) box(j + 4, 0, -24, 1.12, 5, 1.12, blue);
-for (let a of [-1, 1]) {
-  box(0, 6.2, -24 + a * 1.48, 196, 0.1, 0.11, blue);
-  for (let j = -96; j <= 96; j += 2)
-    box(j, 5.8, -24 + a * 1.48, 0.1, 0.43, 0.1, blue);
+// End of the viaduct at the north station, beyond the Tugu skyline.
+const railZ = -52;
+box(30, 5, railZ, 136, 0.82, 3.1, slate);
+for (let j = -36; j <= 92; j += 8)
+  if (Math.abs(j - 52) > 6) box(j, 0, railZ, 1.12, 5, 1.12, blue);
+for (const a of [-1, 1]) {
+  box(30, 6.2, railZ + a * 1.48, 136, 0.1, 0.11, blue);
+  for (let j = -38; j <= 96; j += 2)
+    box(j, 5.8, railZ + a * 1.48, 0.1, 0.43, 0.1, blue);
 }
 // Storefront frames and bollards
 for (let x of [9.3, 10.8, 12.35, 13.9, 15.45, 16.8]) {
@@ -544,32 +547,50 @@ for (let a of [-1, 1])
       box(a * (10 + j * 2), 0.77, b * 6.24, 0.14, 0.13, 0.14, cream);
     }
 
-for (let i = 0; i < 4; i++) {
-  let x = 10 + i * 1.23,
-    z = 10;
-  box(x, 0.22, z, 1.08, 0.37, 1.2, 0x354966);
-  for (let j = 0; j < 6; j++)
-    box(
-      x + rand() - 0.5,
-      0.58,
-      z + rand() - 0.5,
-      0.51,
-      0.45 + rand() * 0.64,
-      0.56,
-      0x245345,
-    );
+// Southeast pocket garden and the miniature Golong Gilig.
+box(14, 0.19, 14, 11.8, 0.055, 11.8, 0x285344);
+for (let i = 0; i < 12; i++) {
+  box(14, 0.25, 8.5 + i, 3.4, 0.025, 0.98, 0x89786d);
+  box(8.5 + i, 0.25, 14, 0.98, 0.03, 3.4, 0x87736d);
 }
-for (let i = 0; i < 4; i++) {
-  let z = 11 + i * 1.36;
-  box(8.8, 0.2, z, 1.35, 0.31, 1.1, 0x3a2942);
-  box(8.8, 0.51, z, 1.1, 0.64, 1, 0x236450);
+for (const x of [10, 18])
+  for (const z of [10, 18]) {
+    box(x, 0.25, z, 3.2, 0.3, 3.2, 0x475260);
+    box(x, 0.55, z, 3, 0.24, 3, 0x316047);
+    if (x === 18 || z === 18) tree(x, z);
+    for (let i = 0; i < 5; i++)
+      box(
+        x - 1 + i * 0.52,
+        0.79,
+        z - 1,
+        0.21,
+        0.21,
+        0.21,
+        i % 2 ? cream : 0xe47174,
+      );
+    box(x + 1, 0.79, z + 1, 0.28, 0.65, 0.28, ink);
+    box(x + 1, 1.44, z + 1, 0.32, 0.4, 0.32, lamp);
+    shine(x + 1, 1.57, z + 1, "#ffbd55", 1.6);
+  }
+for (let i = 0; i < 3; i++)
+  box(14, 0.28 + i * 0.18, 14, 2.7 - i * 0.44, 0.18, 2.7 - i * 0.44, cream);
+for (let i = 0; i < 9; i++)
+  box(14, 0.82 + 0.32 * i, 14, 0.86 - i * 0.046, 0.32, 0.86 - i * 0.046, white);
+for (let i = -3; i <= 3; i++) {
+  const width = Math.sqrt(14 - i * i) * 0.27;
+  box(14, 4.15 + i * 0.13, 14, width, 0.13, width, 0xffdb83);
+}
+box(14, 0.44, 12.72, 1, 0.44, 0.1, 0x764724);
+for (const z of [11, 17]) {
+  box(17.6, 0.22, z, 2.3, 0.52, 0.64, 0x98614a);
+  box(17.6, 0.74, z + 0.26, 2.3, 0.55, 0.11, 0xb16f4d);
 }
 batch();
 // Backlit towers just beyond the rail line.
 for (let side of [-1, 1])
   for (let j = 0; j < 5; j++) {
     const x = side * [11, 17, 35, 41, 65][j],
-      z = -40 + (j % 2) * 3,
+      z = 91 + (j % 2) * 3,
       h = 14 + ((j * 7 + (side + 1) * 3) % 13);
     box(x, 0, z, 5.8, h, 6, 0x191f47);
     box(x, h, z, 4, 0.68, 4, blue);
@@ -902,7 +923,7 @@ function spotHit(mx, my) {
     [-7.6, 13, 2.6],
     [13, -8.6, 4.7],
     [-10, 7.8, 1.2],
-    [0, -24, 8],
+    [0, railZ, 8],
   ];
   for (let i = 0; i < targets.length; i++) {
     let [x, z, h] = targets[i],
@@ -947,7 +968,11 @@ function draw() {
   }
   hero(player.x, player.y, heading, player.phase);
   pedestrianFrame();
-  train.position.set(-116 + ((t - trainAt) % 31) * 7.5, 0, -24);
+  train.position.set(
+    -35 + (1 - Math.cos(((t - trainAt) * Math.PI) / 22)) * 53,
+    0,
+    railZ,
+  );
   let count = low ? 300 : 900;
   rainGeo.setDrawRange(0, 2 * count);
   for (let i = 0; i < count; i++) {

@@ -5,7 +5,7 @@ const districts = [
   "Gang Sela",
   "Malioboro",
   "Little Tokyo",
-  "Kali Code",
+  "Taman Selatan",
   "Monas",
 ];
 function region(x, z) {
@@ -99,10 +99,10 @@ function neighborhood(u, v) {
     sign(u, 2.99, v + 6.09, k === 3 ? "KOS" : "SATE", 0x975126, 0.14);
 }
 function districtDetails() {
-  // Six-sided street blocks surround a continuous canal with three crossings.
+  // Landscaped median and three pedestrian crossings.
   for (let x = -81; x <= 81; x += 2) {
     if (offset(x) < 6) continue;
-    box(x, 0.19, 78, 2, 0.06, 11.8, 0x124360);
+    box(x, 0.19, 78, 2, 0.06, 11.8, 0x204533);
     for (let j = 0; j < 6; j++)
       box(
         x + rand() * 1.6 - 0.8,
@@ -111,7 +111,7 @@ function districtDetails() {
         rand() * 1.4,
         0.035,
         0.12,
-        j % 3 ? 0x2c7190 : 0x589bac,
+        j % 3 ? 0x438a50 : 0xd48356,
       );
     for (let z of [72.4, 83.6]) {
       box(x, 0.22, z, 2, 0.34, 0.39, slate);
