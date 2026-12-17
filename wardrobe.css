@@ -1,0 +1,253 @@
+#wardrobe[open] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(790px, 96vw);
+  height: min(530px, 96dvh);
+  max-height: 96dvh;
+  padding: 16px;
+  gap: 12px 20px;
+  background: #090f26;
+  border: 1px solid #424e72;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#wardrobe::backdrop {
+  background: radial-gradient(ellipse at center, #172345, #06091b 75%);
+}
+#wardrobe button {
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 10px;
+  font: 15px pixel;
+  border: 1px solid #354466;
+  box-shadow: none;
+  background: #172442;
+}
+#wardrobe button:focus-visible,
+#wardrobe button:hover {
+  border-color: #ffd175;
+}
+#wardrobe .lookHead,
+#rotateBar,
+#lookTabs,
+#lookActions,
+.pickStyle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lookHead {
+  grid-column: 1/-1;
+}
+#wardrobe #lookClose {
+  width: 42px;
+  background: none;
+  border: none;
+}
+#wardrobe h2 {
+  font: 25px pixel;
+  color: #ffda86;
+}
+#studio {
+  display: grid;
+  grid-row: 2/4;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #131e3b;
+  border-radius: 14px;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+#modelView {
+  position: static;
+  display: block;
+  aspect-ratio: 1;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin: auto;
+  touch-action: none;
+  cursor: grab;
+  min-height: 0;
+}
+#modelView:active {
+  cursor: grabbing;
+}
+#rotateBar {
+  padding: 0 10px 10px;
+  font: 14px pixel;
+  color: #afc1e8;
+}
+#wardrobe #rotateBar button {
+  font: 24px system-ui;
+  width: 46px;
+}
+#lookControls {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+#lookTabs button {
+  flex: 1;
+  padding: 0 2px;
+  background: transparent;
+  color: #bac8e3;
+  border: 0;
+  font-size: 14px;
+}
+#lookTabs button[aria-pressed="true"] {
+  color: #ffda86;
+  background: #342c30;
+  border: 1px solid #956540;
+}
+#lookFields {
+  display: grid;
+  align-content: start;
+  overflow: auto;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 4px 5px;
+}
+#lookFields label {
+  font: 14px pixel;
+  color: #d5dcf1;
+}
+#lookFields select {
+  min-width: 0;
+  width: 60%;
+  height: 42px;
+  font: 15px system-ui;
+  border: 1px solid #425176;
+  background: #15213a;
+  color: #fff4d9;
+  padding: 0 8px;
+  border-radius: 9px;
+  color-scheme: dark;
+}
+.lookColors {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  margin-top: 3px;
+}
+#wardrobe .lookColors button {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 39px;
+}
+.lookColors button:before {
+  content: "";
+  border-radius: 7px;
+  background: var(--tone);
+  width: min(6.5vw, 28px);
+  aspect-ratio: 1;
+  border: 1px solid #ffffff40;
+}
+.lookColors button[aria-pressed="true"]:before {
+  box-shadow:
+    0 0 0 2px #0a1228,
+    0 0 0 4px #ffcf67;
+}
+#lookActions button {
+  flex: 1;
+}
+#lookActions #saveLook {
+  flex: 1.6;
+  background: #ffcf70;
+  color: #17182e;
+  border-color: #ffe1aa;
+  box-shadow: inset 0 -3px #d58b45;
+}
+@media (max-width: 670px) and (orientation: portrait) {
+  #wardrobe[open] {
+    width: min(440px, 96vw);
+    height: min(820px, 96dvh);
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      42px minmax(135px, 1fr) minmax(0, min(322px, 42dvh))
+      44px;
+    gap: 8px;
+  }
+  #studio {
+    grid-row: 2;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  #rotateBar {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    pointer-events: none;
+  }
+  #rotateBar button {
+    pointer-events: auto;
+  }
+  #rotateBar span {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #wardrobe[open] {
+    padding: 7px 12px;
+    gap: 5px 12px;
+    grid-template-columns: 37% minmax(0, 1fr);
+  }
+  #lookControls {
+    gap: 3px;
+  }
+  #rotateBar {
+    padding: 0 4px 4px;
+  }
+  #wardrobe #rotateBar button {
+    width: 36px;
+    font-size: 19px;
+  }
+  #rotateBar span {
+    font-size: 11px;
+  }
+  #wardrobe button {
+    min-height: 36px;
+  }
+  .lookColors button:before {
+    width: 22px;
+  }
+}
+
+@media (max-height: 510px) and (orientation: landscape) and (min-width: 595px) {
+  #lookFields {
+    gap: 6px;
+  }
+  #lookFields select {
+    height: 36px;
+  }
+  #lookFields > div:not(.pickStyle) {
+    display: grid;
+    grid-template-columns: 30% minmax(0, 1fr);
+    align-items: center;
+  }
+  #lookFields label {
+    font-size: 12px;
+  }
+  .lookColors {
+    margin: 0;
+  }
+  .lookColors button:before {
+    width: clamp(16px, 3vw, 23px);
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  #rotateBar span {
+    display: none;
+  }
+}

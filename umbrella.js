@@ -58,7 +58,31 @@ box(0.035, -0.74, 0.01, 0.19, 0.295, 0.18, 0xe28b55);
 for (let i = 0; i < 4; i++)
   box(-0.023, -0.71 + 0.066 * i, 0.117, 0.153, 0.062, 0.092, 0xf6aa65);
 box(0.06, -0.622, 0.18, 0.09, 0.18, 0.084, 0xffb66c);
-batch(grip);
+const handModel = batch(grip);
+function updateGear() {
+  const { skin, rain, upper, top } = savedLook;
+  for (let i = 0; i < 8; i++)
+    canopy.children[i * 2].material.color.set(
+      rain
+        ? tone(dyes.rain[rain], [0.55, 0.95, 0.78, 0.65][i % 4])
+        : [0xd07606, 0xffad08, 0xf89500, 0xe48100][i % 4],
+    );
+  const fabric =
+    top === 2
+      ? white
+      : top === 1 || top === 6
+        ? dyes.skin[skin]
+        : dyes.upper[upper];
+  for (let i = 2; i < handModel.count; i++)
+    handModel.setColorAt(
+      i,
+      new T.Color(i < 4 ? fabric : dyes.skin[skin]).multiplyScalar(
+        i === 2 || i === 4 ? 0.68 : 1,
+      ),
+    );
+  handModel.instanceColor.needsUpdate = true;
+}
+updateGear();
 function drawUmbrella() {
   const stride = Math.sin(player.phase);
   const size = Math.min(1, (W / H) * 1.32);

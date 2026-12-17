@@ -408,6 +408,7 @@ view.onpointercancel = pauseWalk;
 onblur = pauseWalk;
 onkeydown = (e) => {
   if (
+    wardrobe.open ||
     drawer.open ||
     stall.open ||
     startMenu.open ||
@@ -545,8 +546,9 @@ document.onvisibilitychange = () => {
 };
 function frame(now) {
   requestAnimationFrame(frame);
-  const cap =
-    drawer.open || panel.open || startMenu.open
+  const cap = wardrobe.open
+    ? 30
+    : drawer.open || panel.open || startMenu.open
       ? 10
       : rest
         ? 15
@@ -558,6 +560,10 @@ function frame(now) {
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;
+  if (wardrobe.open) {
+    renderLook();
+    return;
+  }
   const prevX = player.x,
     prevY = player.y;
   if (!panel.open) {

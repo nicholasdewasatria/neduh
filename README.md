@@ -35,6 +35,12 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 
 - Buka **Menu > Payung** untuk membuka atau menutup payung di ketiga sudut pandang. Pilihan tersimpan di perangkat. Saat berteduh di area beratap, payung disimpan sementara dan suara tetesan pada payung berhenti.
 
+## Karakter 3D
+
+Buka **Menu > Karakter** saat menjelajah. Geser karakter atau gunakan tombol putar untuk melihat semua sisi. Pilih rambut dan warna kulit di **Kepala**, pakaian di **Outfit**, sepatu dan aksesori di **Detail**, serta warna kanopi di **Payung**. Preview payung tetap bisa dilihat ketika payung sedang dinonaktifkan.
+
+**Acak** mengubah seluruh kombinasi. **Reset** mengembalikan tampilan awal. Tekan **Simpan** untuk memakai dan menyimpan satu tampilan di browser perangkat ini. Tutup dengan X atau Esc untuk membatalkan. Editor tidak tersedia saat tantangan festival berlangsung.
+
 ## Pasang Neduh dan main offline
 
 Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tekan **Play**, buka **Menu > Event**, lalu tunggu tulisan **Siap offline** di menu. Unduhan pertama menyimpan kedua edisi, termasuk musik bawaan, di browser ini.

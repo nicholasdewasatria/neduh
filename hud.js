@@ -31,6 +31,12 @@ const mapKey = action(
   mapOpen,
   "M1 5l7-3 8 3 7-3v17l-7 3-8-3-7 3z M4 7v11l3-1V6zm6-1v11l5 2V8zm8 2v10l2-1V7z",
 );
+action(
+  "lookKey",
+  "Karakter",
+  openLook,
+  "M8 2H16V4H18V10H16V12H8V10H6V4H8ZM4 14H20V16H22V22H2V16H4Z",
+);
 action("book", "Buku kenangan", agenda);
 const umbrellaKey = action(
   "umbrellaKey",
@@ -90,6 +96,7 @@ action(
 drawerButton.onclick = () => {
   pauseWalk();
   mapKey.hidden = eventMode !== 2;
+  $("lookKey").hidden = sprint;
   drawer.showModal();
   drawer.scrollTop = 0;
 };

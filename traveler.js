@@ -10,7 +10,7 @@ function carryingUmbrella() {
     (eventMode !== 2 || !sheltered(player.x, player.y))
   );
 }
-function createTraveler() {
+function createTraveler(look, studio = null) {
   const root = new T.Object3D(),
     parts = [];
   function joint(parent, x, y, z) {
@@ -25,54 +25,241 @@ function createTraveler() {
   }
   const body = joint(root, 0, 0.69, 0),
     head = joint(body, 0, 0.56, 0);
-  const cloth = 0xffe2ad,
-    trim = 0xd5a172,
-    skin = 0xf2aa78,
-    hair = 0x251d2c,
-    pants = 0x29304a;
-  piece(body, 0, 0, 0, 0.46, 0.57, 0.32, cloth);
-  piece(body, 0, -0.03, 0, 0.47, 0.08, 0.33, trim);
-  piece(body, 0, 0.39, -0.12, 0.51, 0.18, 0.24, trim);
-  piece(body, 0, 0.455, -0.14, 0.53, 0.14, 0.24, 0xffeaca);
-  piece(body, 0, 0.36, -0.165, 0.35, 0.08, 0.14, 0xf4c998);
-  piece(body, 0, 0.09, 0.16, 0.3, 0.13, 0.035, trim);
-  for (let i = 0; i < 8; i++)
-    piece(
-      body,
-      0.19 - i * 0.047,
-      0.49 - i * 0.057,
-      -0.175,
-      0.074,
-      0.08,
-      0.04,
-      0x503247,
-    );
-  piece(body, -0.105, 0.03, -0.223, 0.32, 0.21, 0.15, 0x773f31);
-  piece(body, -0.105, 0.125, -0.242, 0.34, 0.105, 0.145, 0xb76036);
-  piece(body, -0.105, 0.102, -0.32, 0.05, 0.076, 0.02, gold);
+  const { top, bottom, shoe, extra, hair: style } = look;
+  const cloth = dyes.upper[look.upper],
+    trim = tone(cloth, 0.52),
+    skin = dyes.skin[look.skin],
+    hair = dyes.hairColor[look.hairColor],
+    pants = dyes.lower[look.lower];
+  const accent = look.upper === 0 || look.upper === 2 ? 0x503347 : 0xffecc5;
+  const short = top === 1 || top === 6;
+  piece(
+    body,
+    0,
+    top === 4 ? -0.18 : 0,
+    0,
+    top === 1 ? 0.54 : 0.46,
+    top === 4 ? 0.75 : 0.57,
+    0.32,
+    cloth,
+  );
+  piece(
+    body,
+    0,
+    top === 4 ? -0.2 : -0.03,
+    0,
+    top === 1 ? 0.55 : 0.47,
+    0.065,
+    0.33,
+    trim,
+  );
+  if (top === 0 || top === 4) {
+    piece(body, 0, 0.39, -0.12, 0.51, 0.18, 0.24, trim);
+    piece(body, 0, 0.455, -0.14, 0.53, 0.14, 0.24, tone(cloth, 1.15));
+    piece(body, 0, 0.36, -0.165, 0.35, 0.08, 0.14, cloth);
+    piece(body, 0, 0.09, 0.16, 0.3, 0.13, 0.035, trim);
+    for (const s of [-1, 1])
+      piece(body, 0.08 * s, 0.31, 0.17, 0.017, 0.19, 0.02, white);
+  } else piece(body, 0, 0.51, 0, 0.32, 0.077, 0.35, trim);
+  if (top === 1) piece(body, -0.13, 0.3, 0.17, 0.11, 0.105, 0.024, accent);
+  if (top === 2 || top === 4 || top === 3) {
+    piece(body, 0, 0.01, 0.167, 0.022, 0.53, 0.024, accent);
+    for (let i = 0; i < 4; i++)
+      piece(body, 0, 0.08 + i * 0.115, 0.186, 0.032, 0.032, 0.02, gold);
+    if (top === 2) piece(body, -0.131, 0.29, 0.17, 0.09, 0.135, 0.02, white);
+  }
+  if (top === 3)
+    for (const s of [-1, 1]) {
+      piece(body, s * 0.123, 0.02, 0, 0.039, 0.52, 0.335, trim);
+      piece(body, 0, 0.24 + s * 0.12, 0, 0.464, 0.045, 0.339, trim);
+    }
+  if (top === 5)
+    for (const h of [0.265, 0.33])
+      piece(body, 0, h, 0, 0.467, 0.035, 0.335, accent);
+  if (top === 6)
+    for (const side of [-1, 1])
+      for (let i = 0; i < 3; i++)
+        for (let k = 0; k < 3; k++) {
+          const x = (k - 1) * 0.143,
+            y = 0.065 + i * 0.157,
+            z = 0.168 * side;
+          piece(body, x, y, z, 0.104, 0.052, 0.019, accent);
+          piece(body, x, y - 0.025, z, 0.046, 0.108, 0.021, accent);
+          piece(body, x, y + 0.004, z, 0.04, 0.04, 0.027, 0xf4ab4a);
+        }
+  if (extra === 0) {
+    for (let i = 0; i < 8; i++)
+      for (const s of [-1, 1])
+        piece(
+          body,
+          0.19 - i * 0.047,
+          0.49 - i * 0.057,
+          s * 0.182,
+          0.074,
+          0.08,
+          0.04,
+          0x503247,
+        );
+    piece(body, -0.105, 0.03, -0.223, 0.32, 0.21, 0.15, 0x773f31);
+    piece(body, -0.105, 0.125, -0.242, 0.34, 0.105, 0.145, 0xb76036);
+    piece(body, -0.105, 0.102, -0.32, 0.05, 0.076, 0.02, gold);
+  }
+  if (extra === 1) {
+    for (const s of [-1, 1])
+      piece(body, s * 0.15, 0.11, 0.177, 0.052, 0.45, 0.042, 0x364461);
+    piece(body, 0, 0.03, -0.32, 0.406, 0.444, 0.22, 0x354b67);
+    piece(body, 0, 0.06, -0.452, 0.326, 0.193, 0.077, 0x5777a0);
+    piece(body, 0, 0.32, -0.433, 0.086, 0.08, 0.023, gold);
+  }
   piece(head, 0, 0, 0, 0.435, 0.405, 0.41, skin);
-  piece(head, 0, 0.28, -0.015, 0.49, 0.185, 0.49, hair);
+  piece(head, 0, 0.28, -0.015, 0.49, style === 6 ? 0.132 : 0.185, 0.49, hair);
   piece(head, 0, 0.08, -0.143, 0.475, 0.25, 0.22, hair);
-  piece(head, -0.105, 0.44, -0.06, 0.21, 0.055, 0.23, hair);
+  if (style === 0) piece(head, -0.105, 0.44, -0.06, 0.21, 0.055, 0.23, hair);
+  if (style === 1) {
+    piece(head, -0.094, 0.31, 0.18, 0.295, 0.184, 0.138, hair);
+    piece(head, -0.042, 0.224, 0.232, 0.1, 0.124, 0.069, hair);
+    piece(head, 0.156, 0.277, 0.2, 0.169, 0.141, 0.096, hair);
+  }
+  if (style === 2)
+    for (let i = 0; i < 6; i++) {
+      piece(
+        head,
+        i * 0.086 - 0.21,
+        0.4,
+        i % 2 ? 0.088 : -0.07,
+        0.119,
+        0.09 + 0.037 * (i % 3),
+        0.32,
+        hair,
+      );
+      piece(
+        head,
+        i * 0.086 - 0.21,
+        0.217 + (i % 3) * 0.033,
+        0.21,
+        0.094,
+        0.13,
+        0.077,
+        hair,
+      );
+    }
+  if (style === 3 || style === 4)
+    piece(
+      head,
+      0,
+      style === 3 ? -0.071 : -0.382,
+      -0.235,
+      0.535,
+      style === 3 ? 0.41 : 0.723,
+      0.151,
+      hair,
+    );
+  if (style === 5) {
+    piece(head, 0, 0.26, -0.288, 0.16, 0.13, 0.11, gold);
+    piece(head, 0, -0.124, -0.384, 0.184, 0.533, 0.17, hair);
+  }
   for (const s of [-1, 1]) {
-    piece(head, 0.216 * s, 0.165, 0.012, 0.06, 0.17, 0.28, hair);
+    if (style !== 6)
+      piece(head, 0.216 * s, 0.165, 0.012, 0.06, 0.17, 0.28, hair);
+    if (style === 3 || style === 4)
+      piece(
+        head,
+        0.24 * s,
+        style === 3 ? -0.05 : -0.2,
+        0.01,
+        0.083,
+        style === 3 ? 0.4 : 0.55,
+        0.37,
+        hair,
+      );
     piece(head, 0.114 * s, 0.134, 0.207, 0.042, 0.064, 0.014, ink);
-    piece(head, s * 0.146, 0.087, 0.208, 0.065, 0.024, 0.012, 0xec8767);
-    piece(head, s * 0.105, 0.235, 0.205, 0.102, 0.075, 0.06, hair);
+    piece(head, s * 0.146, 0.087, 0.208, 0.065, 0.024, 0.012, tone(skin, 0.69));
+    if (style === 0 || style === 5)
+      piece(head, s * 0.105, 0.235, 0.205, 0.102, 0.075, 0.06, hair);
+    if (extra === 2) {
+      piece(head, s * 0.288, 0.15, 0, 0.062, 0.38, 0.07, ink);
+      piece(head, s * 0.302, 0.082, 0, 0.111, 0.183, 0.178, 0x344065);
+      piece(head, s * 0.361, 0.119, 0, 0.015, 0.09, 0.098, gold);
+    }
+    if (extra === 3) {
+      for (const j of [-1, 1]) {
+        piece(
+          head,
+          s * 0.112,
+          0.155 + j * 0.056,
+          0.223,
+          0.183,
+          0.022,
+          0.029,
+          ink,
+        );
+        piece(
+          head,
+          s * 0.112 + j * 0.081,
+          0.106,
+          0.223,
+          0.022,
+          0.11,
+          0.029,
+          ink,
+        );
+      }
+    }
+  }
+  if (extra === 2) piece(head, 0, 0.512, 0, 0.61, 0.035, 0.079, ink);
+  if (extra === 3) piece(head, 0, 0.17, 0.218, 0.064, 0.023, 0.033, ink);
+  if (extra === 4) {
+    piece(head, 0, 0.35, 0, 0.551, 0.235, 0.54, 0xa03933);
+    piece(head, 0, 0.31, 0, 0.573, 0.09, 0.569, 0xe06e4d);
+    piece(head, 0, 0.58, 0, 0.132, 0.093, 0.129, white);
+  }
+  if (bottom === 4) {
+    piece(root, 0, 0.355, 0, 0.477, 0.324, 0.365, pants);
+    piece(root, 0, 0.143, 0, 0.563, 0.243, 0.43, pants);
+    piece(root, 0, 0.119, 0, 0.567, 0.045, 0.438, tone(pants, 0.62));
   }
   const limbs = [-1, 1].map((s) => {
     const hip = joint(root, s * 0.116, 0.69, 0),
       knee = joint(hip, 0, -0.31, 0);
-    piece(hip, 0, -0.34, 0, 0.187, 0.37, 0.228, pants);
-    piece(knee, 0, -0.32, 0, 0.169, 0.34, 0.198, 0x22263d);
-    piece(knee, 0, -0.368, 0.046, 0.2, 0.115, 0.31, 0xfff4da);
-    piece(knee, 0, -0.382, 0.046, 0.205, 0.038, 0.32, 0xb7bbcf);
-    piece(knee, 0, -0.327, -0.109, 0.153, 0.038, 0.02, 0xe08346);
+    const bare = bottom === 2 || bottom === 4;
+    piece(hip, 0, -0.34, 0, bottom === 1 ? 0.21 : 0.187, 0.37, 0.228, pants);
+    if (bottom === 1)
+      piece(hip, s * 0.104, -0.272, 0, 0.064, 0.158, 0.211, tone(pants, 1.44));
+    if (bottom === 3)
+      piece(hip, 0, -0.33, 0, 0.19, 0.051, 0.24, tone(pants, 0.54));
+    piece(
+      knee,
+      0,
+      -0.32,
+      0,
+      0.169,
+      0.34,
+      0.198,
+      bare ? skin : tone(pants, bottom === 3 ? 0.97 : 0.74),
+    );
+    const leather = [white, 0x7f4933, skin, 0x191b2e][shoe];
+    piece(knee, 0, -0.368, 0.046, 0.2, 0.115, 0.31, leather);
+    piece(
+      knee,
+      0,
+      -0.382,
+      0.046,
+      0.205,
+      0.038,
+      0.32,
+      shoe === 0 ? 0xb7bbcf : ink,
+    );
+    if (shoe === 0)
+      piece(knee, 0, -0.327, -0.109, 0.153, 0.038, 0.02, 0xe08346);
+    if (shoe === 1) piece(knee, 0, -0.29, 0, 0.202, 0.134, 0.23, 0x663721);
+    if (shoe === 2) piece(knee, 0, -0.345, 0.116, 0.211, 0.11, 0.065, 0x434867);
+    if (shoe === 3) piece(knee, 0, -0.27, 0, 0.18, 0.11, 0.21, white);
     const arm = joint(body, s * 0.298, 0.47, 0),
       elbow = joint(arm, 0, -0.27, 0);
-    piece(arm, 0, -0.295, 0, 0.155, 0.345, 0.232, cloth);
-    piece(elbow, 0, -0.216, 0, 0.15, 0.23, 0.177, cloth);
-    piece(elbow, 0, -0.232, 0, 0.152, 0.06, 0.182, trim);
+    const sleeve = top === 2 ? white : cloth;
+    piece(arm, 0, -0.295, 0, 0.155, 0.345, 0.232, sleeve);
+    piece(elbow, 0, -0.216, 0, 0.15, 0.23, 0.177, short ? skin : sleeve);
+    piece(elbow, 0, -0.232, 0, 0.152, 0.06, 0.182, short ? skin : trim);
     piece(elbow, 0, -0.316, 0, 0.12, 0.108, 0.128, skin);
     return { hip, knee, arm, elbow };
   });
@@ -92,7 +279,9 @@ function createTraveler() {
   // Tiered octagonal panels and a warm scalloped rim.
   for (let i = 0; i < 5; i++) {
     const r = 0.823 - i * 0.148;
-    const c = [0xffa207, 0xffbf17, 0xffce32, 0xffd545, 0xffe075][i];
+    const c = look.rain
+      ? tone(dyes.rain[look.rain], 0.78 + i * 0.12)
+      : [0xffa207, 0xffbf17, 0xffce32, 0xffd545, 0xffe075][i];
     for (let k = -2; k <= 2; k++)
       piece(
         canopy,
@@ -106,11 +295,12 @@ function createTraveler() {
       );
   }
   piece(canopy, 0, 0.334, 0, 0.075, 0.088, 0.075, 0x552e35);
+  const rimColor = look.rain ? tone(dyes.rain[look.rain], 0.56) : 0xe67b08;
   for (const s of [-1, 1]) {
-    piece(canopy, 0, -0.046, s * 0.804, 1.02, 0.065, 0.061, 0xe67b08);
-    piece(canopy, s * 0.81, -0.046, 0, 0.052, 0.065, 0.33, 0xe67b08);
+    piece(canopy, 0, -0.046, s * 0.804, 1.02, 0.065, 0.061, rimColor);
+    piece(canopy, s * 0.81, -0.046, 0, 0.052, 0.065, 0.33, rimColor);
   }
-  const mesh = batch(),
+  const mesh = batch(studio || cityGroup),
     base = parts.map((_, i) => {
       const matrix = new T.Matrix4();
       mesh.getMatrixAt(i, matrix);
@@ -128,24 +318,25 @@ function createTraveler() {
     }),
   );
   shade.rotation.x = -Math.PI / 2;
-  scene.add(shade);
+  (studio || scene).add(shade);
   let stride = 0,
     gait = 0,
     run = 0,
     hand = 1,
     turn = Math.PI,
     ground = 0.03;
-  return function animate(dt, distance) {
-    const visible = !fps || (third && followDistance > 1.18 && !fixedSeat());
-    mesh.visible = shade.visible = visible;
+  function animate(dt, distance, yaw = 0, show = false) {
+    const visible =
+      studio || !fps || (third && followDistance > 1.18 && !fixedSeat());
+    mesh.visible = shade.visible = !!visible;
     if (!visible) {
       turn = heading;
       gait = 0;
       return;
     }
-    const open = carryingUmbrella(),
+    const open = studio ? show : carryingUmbrella(),
       moving = distance > 0.0001 && distance < 1;
-    const ease = 1 - Math.exp(-dt * 13);
+    const ease = studio ? 1 : 1 - Math.exp(-dt * 13);
     const speed = moving ? distance / dt : 0;
     gait += ((moving ? 1 : 0) - gait) * ease;
     run += (clamp((speed - 3.4) / 2, 0, 1) - run) * ease;
@@ -182,7 +373,7 @@ function createTraveler() {
       );
       drop.scale.setScalar(0.98 - u * 0.8);
     }
-    root.rotation.y = turn;
+    root.rotation.y = studio ? yaw : turn;
     body.position.y = 0.69 + 0.027 * sway * sway + 0.007 * Math.sin(t * 2.4);
     body.rotation.x = 0.035 * gait + 0.12 * run;
     body.rotation.y = -0.055 * sway;
@@ -199,8 +390,9 @@ function createTraveler() {
       const bend =
         Math.max(0, s * Math.cos(stride)) * gait * (0.52 + 0.48 * run);
       hip.rotation.x = s * sway * (0.55 + 0.22 * run) - bend * 0.42;
-      knee.rotation.x = bend;
-      const ankle = hip.rotation.x + bend;
+      if (bottom === 4) hip.rotation.x *= 0.35;
+      knee.rotation.x = bottom === 4 ? bend * 0.35 : bend;
+      const ankle = hip.rotation.x + knee.rotation.x;
       const sole =
         0.31 * Math.cos(hip.rotation.x) +
         0.382 * Math.cos(ankle) +
@@ -216,16 +408,26 @@ function createTraveler() {
     umbrella.rotation.z = -0.065 + 0.038 * sway;
     umbrella.rotation.x = -0.065 - body.rotation.x + 0.018 * Math.sin(t * 2);
     mesh.count = open ? parts.length : closedCount;
-    mesh.position.set(player.x, ground, player.y);
-    mesh.scale.setScalar(eventMode === 2 ? 1 : 1.5);
-    shade.position.set(player.x, level + 0.012, player.y);
+    if (studio) mesh.position.set(0, 0, 0);
+    else mesh.position.set(player.x, ground, player.y);
+    mesh.scale.setScalar(studio || eventMode === 2 ? 1 : 1.5);
+    if (studio) shade.position.set(0, 0, 0);
+    else shade.position.set(player.x, level + 0.012, player.y);
     root.updateMatrixWorld();
     for (let i = 0; i < mesh.count; i++)
       mesh.setMatrixAt(i, m.multiplyMatrices(parts[i].matrixWorld, base[i]));
     mesh.instanceMatrix.needsUpdate = true;
+  }
+  animate.dispose = () => {
+    mesh.removeFromParent();
+    mesh.dispose();
+    shade.removeFromParent();
+    shade.geometry.dispose();
+    shade.material.dispose();
   };
+  return animate;
 }
-const animateTraveler = createTraveler();
+let animateTraveler = createTraveler(savedLook);
 
 // Reuse the perspective camera and movement collision map. Cache stationary probes.
 let followDistance = 3.8,
