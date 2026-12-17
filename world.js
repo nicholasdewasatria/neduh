@@ -37,7 +37,7 @@ function perspective(enabled, spawn = false) {
     aim = Math.atan2(player.x, player.y);
   else aim = 0.69;
   angle = aim;
-  pitch = 0.085;
+  pitch = initialPitch;
   mirrorTick = -1;
 }
 switchView.onclick = () => perspective(!fps);
@@ -108,7 +108,9 @@ function roadMark(x, z, w, d) {
 }
 // Pal Putih: stepped base, recessed panels, fluted taper and gold finial
 batch();
-const monumentStart = data.length;
+// Approximate metre units in the plaza. Keep the landscape and fence at street level.
+const palHeight=15,eyeHeight=1.59;
+const initialPitch=.197;
 const square = (y, w, h, c) => box(0, y, 0, w, h, w, c);
 // Voxel strips form the concentric paving and grass without new draw calls.
 const islandRadius = 4.55;
@@ -123,6 +125,7 @@ islandLayer(islandRadius, 0, 0.19, 0x90828a);
 islandLayer(4.42, 0.19, 0.06, 0x756d7b);
 islandLayer(3.17, 0.25, 0.08, 0xc7ab8a);
 islandLayer(3.05, 0.33, 0.06, 0x36522d);
+const monumentStart=data.length;
 for (let i = 0; i < 4; i++)
   square(0.39 + i * 0.17, 3.6 - i * 0.4, 0.17, i === 1 ? 0xffc085 : cream);
 square(1.07, 1.91, 2.18, 0xffbf79);
@@ -174,11 +177,14 @@ for (const side of [-1, 1])
     box(1.025 * side, 2.41 - j * 0.13, 0, 0.018, 0.032, len, gold);
   }
 square(9.41, 0.07, 0.55, lamp);
-shine(0, 9, 0, "#ffad33", 2.6);
-shine(0, 2.4, 0, "#ffac51", 5);
-for (let i = monumentStart; i < data.length; i++) {
-  data[i][1] *= 1.13;
-  data[i][4] *= 1.13;
+const rise=(palHeight-.39)/(9.96-.39);
+shine(0,14.25,0,"#ffad33",2.6);
+shine(0,3.18,0,"#ffac51",5);
+for(let i=monumentStart;i<data.length;i++){
+ const part=data[i];
+ part[1]=.39+(part[1]-.39)*rise;
+ part[4]*=rise;
+ for(const axis of [0,2,3,5])part[axis]*=1.15;
 }
 // Tangent rails share the monument's instanced geometry.
 for (let i = 0; i < 64; i++) {
@@ -982,7 +988,7 @@ function move(dt) {
 function spotHit(mx, my) {
   const scale = H / (cam.top * 2);
   const targets = [
-    [0, 0, 11],
+    [0, 0, palHeight],
     [-6.7, 10, 1.3],
     [-7.6, 13, 2.6],
     [13, -8.6, 4.7],
