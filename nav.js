@@ -22,6 +22,7 @@ function free(x, z) {
     b = offset(z);
   if (Math.abs(a - 7) < 0.59 && Math.abs(b - 7) < 0.59) return false;
   if (x > 7.5 && x < 20.5 && z > 7.5 && z < 20.5) {
+    if (Math.abs(x - 12.06) < 0.86 && Math.abs(z - 14) < 1.9) return false;
     if (Math.hypot(x - 14, z - 14) < 1.85) return false;
     if (Math.hypot(x - 14, z - 7.9) < 0.8 || Math.hypot(x - 8, z - 18.6) < 0.8)
       return false;

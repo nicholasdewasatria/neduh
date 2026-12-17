@@ -70,7 +70,7 @@ for (const name of ["2.5D", "3D"]) {
             "Jelajahi Tugu",
             is3 ? "Jelajahi kota · 8 distrik" : "Jelajahi Tugu",
           )
-          .replace("EDITION", is3 ? "3D · v0.3" : name)
+          .replace("EDITION", is3 ? "3D · v0.5" : name)
           .replace(
             "Coba versi OTHER →",
             is3 ? "Coba versi OTHER →" : "Kota luas · Jelajahi OTHER →",

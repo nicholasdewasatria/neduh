@@ -44,31 +44,82 @@ function streetVehicle(direction, start, paint, bike = false) {
 const traffic = [
   streetVehicle(1, -18, 0x32afbe),
   streetVehicle(-1, -9, 0xf45646, true),
-  streetVehicle(1, 66, 0xeeb84b),
-  streetVehicle(-1, 75, 0xaca6d9),
+  { ...streetVehicle(1, -40, 0xefd473), vertical: true },
+  { ...streetVehicle(-1, -57, 0x6fbede, true), vertical: true },
 ];
-let trafficTime = 0;
+// Each pair faces incoming traffic. Cycle includes a clearance interval.
+const lenses = [];
+for (const vertical of [false, true])
+  for (const d of [-1, 1]) {
+    const x = vertical ? d * 5.96 : -15 * d,
+      z = vertical ? -15 * d : -d * 5.96;
+    box(x, 0.02, z, 0.16, 3.34, 0.16, 0x1b453a);
+    box(x, 2.54, z, 0.49, 1.49, 0.49, ink);
+    for (let j = 0; j < 3; j++) {
+      const px = vertical ? x : x - 0.26 * d,
+        pz = vertical ? z - 0.26 * d : z;
+      lenses.push({ index: data.length, vertical, j });
+      box(
+        px,
+        3.61 - j * 0.43,
+        pz,
+        vertical ? 0.31 : 0.08,
+        0.31,
+        vertical ? 0.08 : 0.31,
+        0x392b34,
+      );
+    }
+  }
+const signals = batch();
+let trafficTime = 0,
+  signalPhase = -1;
 function streetFrame() {
   const dt = Math.min(0.09, t - trafficTime);
   trafficTime = t;
+  const cycle = t % 28;
+  const axis = cycle >= 14,
+    phase = cycle % 14;
+  const nextPhase = (axis ? 3 : 0) + (phase < 9 ? 0 : phase < 11 ? 1 : 2);
+  if (nextPhase !== signalPhase) {
+    signalPhase = nextPhase;
+    for (const { index, vertical, j } of lenses) {
+      const on = vertical === axis && phase < 11 ? (phase < 9 ? 2 : 1) : 0;
+      signals.setColorAt(
+        index,
+        new T.Color(j === on ? [0xff163c, 0xffbf24, 0x12ff87][j] : 0x37273a),
+      );
+    }
+    signals.instanceColor.needsUpdate = true;
+  }
   for (const car of traffic) {
-    const { direction: d, mesh, s } = car;
+    const { direction: d, mesh, s, vertical = false } = car;
     const bend = 4.15 * Math.exp((-s * s) / 39);
-    const x = d * s,
-      z = -d * (2.58 + bend);
-    const ahead = d * (player.x - x);
-    const yieldToPlayer =
-      ahead > 0 && ahead < 6 && Math.abs(player.y - z) < 1.8;
-    const next = yieldToPlayer ? 0 : 9 - bend * 0.88;
-    car.speed += clamp(next - car.speed, -18 * dt, 5 * dt);
-    car.s += dt * car.speed;
-    if (car.s > 88) car.s -= 176;
+    const x = vertical ? d * (2.58 + bend) : d * s,
+      z = vertical ? d * s : -d * (2.58 + bend);
+    const ahead = d * (vertical ? player.y - z : player.x - x);
+    const pedestrian =
+      ahead > 0 &&
+      ahead < 5.8 &&
+      Math.abs(vertical ? player.x - x : player.y - z) < 1.7;
+    const blocked = traffic.some(
+      (other) =>
+        !!other.vertical !== vertical && other.s > -16.8 && other.s < 12,
+    );
+    const stop = axis !== vertical || phase >= 9 || blocked;
+    const gap = -17.2 - s;
+    let target = pedestrian ? 0 : 9 - bend * 0.88;
+    if (stop && gap >= 0) target = Math.min(target, Math.sqrt(24 * gap));
+    car.speed += clamp(target - car.speed, -18 * dt, 5 * dt);
+    car.s += stop && gap >= 0 ? Math.min(gap, dt * car.speed) : dt * car.speed;
+    const limit = vertical ? 68 : 88;
+    if (car.s > limit) car.s -= limit * 2;
     mesh.visible =
       eventMode === 2 &&
       Math.hypot(player.x - x, player.y - z) < (low ? 34 : 50);
     if (!mesh.visible) continue;
     mesh.position.set(x, 0.025, z);
-    mesh.rotation.y = Math.atan2((-d * 2 * s * bend) / 39, d);
+    mesh.rotation.y =
+      Math.atan2((-d * 2 * s * bend) / 39, d) - (vertical ? Math.PI / 2 : 0);
   }
 }
 
@@ -123,7 +174,9 @@ function pedestrianFrame() {
   for (let i = 0; i < n; i++) {
     const p = people[i];
     const trip =
-      ((t * (1.28 + 0.12 * (i % 3))) / p.length + 0.14 + i * 0.41) % 2;
+      i === 2
+        ? ((Math.floor(t / 28) % 2) + clamp(((t % 28) - 1) / 8, 0, 1)) % 2
+        : ((t * (1.28 + 0.12 * (i % 3))) / p.length + 0.14 + i * 0.41) % 2;
     const f = 1 - Math.abs(trip - 1);
     const x = p.x + p.dx * f,
       z = p.z + p.dz * f;

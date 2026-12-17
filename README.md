@@ -27,13 +27,19 @@ Buka [Neduh](https://nicholasdewasatria.github.io/neduh/3d.html) saat online. Tu
 
 Untuk menguji PWA lokal, gunakan localhost setelah build. Membuka HTML sebagai file langsung hanya menjalankan game tanpa pemasangan. Publikasikan seluruh isi dist melalui HTTPS agar manifest, ikon, dan service worker tersedia.
 
-## v0.3 · Jelajahi kota 3D
+## v0.5 · Simpang Tugu Jogja
+
+Dari Buku Kenangan pilih **Kafe Ndalem**, lalu **Masuk kafe**. Pesan kopi, pindah ke balkon, dan pilih **Nikmati hujan** untuk mengecilkan menu. **Keluar** mengembalikan kamera ke mode sebelumnya. Di sisi tenggara ada Taman Diorama dengan miniatur Golong Gilig dan Sumbu Filosofi. Gunakan jalan setapak untuk melihatnya dari dekat.
+
+Kota ini interpretasi fiktif dengan jarak yang dipadatkan. Kafe dan angkringan menggunakan sudut pandang duduk. Lampu lalu lintas mengatur arus kendaraan di simpang. Rel berada di kawasan Stasiun Utara. Taman Selatan menggantikan area sungai sementara, dengan indeks kenangan lama tetap dipertahankan.
+
+### Jelajahi kota 3D
 
 Pilih **Jelajahi kota · 8 distrik** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html). Mode 2.5D tetap memakai peta awal.
 
 - Minimap di kiri atas membuka peta besar. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
-- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 30 kenangan di delapan distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
-- Dari Tugu menuju selatan, lewati Malioboro, seberangi Kali Code dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
+- Gunakan Shift atau tombol Lari. Buka buku untuk memilih satu dari 33 kenangan di delapan distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
+- Dari Tugu menuju selatan, lewati Malioboro, lewati Taman Selatan dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
 - Area konser dan festival tetap berupa adegan terpisah. Kembali ke kota melalui agenda Tugu Jogja. Pagar bercahaya menandai batas peta. Bangunan di luar pagar merupakan latar.
 
 ## Edisi dan mode

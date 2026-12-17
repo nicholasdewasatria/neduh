@@ -65,7 +65,7 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 .seated>:is(header,footer,#use,#guide,#spin,#pad,#note){display:none!important}
 #stall:not(.balcony) #quiet,#stall.quiet #orderText,#stall.quiet button:not(#quiet){display:none}
 #stall.quiet{width:auto;padding:0;background:none;border:none;box-shadow:none;margin:12px 12px auto auto}
-#stall.quiet #quiet{opacity:.78;min-height:36px}
+#stall.quiet .row{justify-content:flex-end}#stall.quiet #quiet{opacity:.78;min-height:36px}
 </style>
 <main id="game">
 <canvas id="view"></canvas><div id="pad"><i id="knob"></i></div>
@@ -78,7 +78,7 @@ p{font:15px/1.5 system-ui;color:#d4d9f2;margin:14px 0}
 <label>Musik<input id=vol type=range value=60></label>
 <label>Langkah kaki<input id=stepsVol type=range value=40></label>
 <label>Hujan dan payung<input id=rainvol type=range value=45></label>
-<div class=row><button id=sound>Putar suara</button><button id=eco>Hemat daya</button></div><p>neduh. · Tugu Jogja 3D · v0.3</p></div></dialog><div id=stamp hidden></div>
+<div class=row><button id=sound>Putar suara</button><button id=eco>Hemat daya</button></div><p>neduh. · Tugu Jogja 3D · v0.5</p></div></dialog><div id=stamp hidden></div>
 <dialog id=venues><div class=row><h2>Agenda malam</h2><button style="margin-left:auto" id=exitVenues aria-label=Tutup>✕</button></div>
 <p>Pilih suasana. Musik tetap berjalan saat kamu berpindah.</p>
 <div id=venueList><button>♫  Konser Hujan</button><button>✦  Festival Lampion</button><button>⌂  Tugu Jogja</button><button id=tryRace>★ Tantangan 45 detik</button><button id=backHome>Menu utama</button></div></dialog>
