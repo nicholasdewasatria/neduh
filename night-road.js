@@ -82,6 +82,7 @@ function visitStop(stop) {
   if (mounted) parkBike();
   if (z === -684) {
     rideMenu();
+    $("garageBox").open = true;
     $("garage").scrollIntoView({ block: "start" });
     return;
   }

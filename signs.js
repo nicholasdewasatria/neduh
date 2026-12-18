@@ -123,6 +123,7 @@ function showStory(i) {
   journal();
   const card = $("track" + i).parentElement;
   card.classList.add("activeTale");
+  card.querySelector("details").open = true;
   entries.querySelector(".taleTotal").after(card);
   if (near >= 0 && badgePrompt() === i) {
     const original = document.createElement("button");

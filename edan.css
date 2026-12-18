@@ -1,3 +1,48 @@
+#entries #rideList,
+#entries #bikeExtras details {
+  border: 1px solid #364667;
+  border-radius: 12px;
+  padding: 0;
+  margin: 9px 0;
+  background: #101b35;
+}
+#entries :is(#rideList, #bikeExtras) summary {
+  padding: 14px;
+  font: 15px pixel;
+  color: #f9e2ac;
+}
+#entries #rideList[open],
+#entries #bikeExtras details[open] {
+  padding: 0 12px 12px;
+}
+#entries :is(#rideList, #bikeExtras details)[open] > summary {
+  padding-left: 2px;
+}
+#entries #routesList button {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  font: 15px pixel;
+  background: #172648;
+  border: 1px solid #344769;
+  box-shadow: none;
+}
+#entries #routesList small {
+  font: 12px/1.32 system-ui;
+  color: #c2d7e9;
+  white-space: normal;
+}
+#entries #mount {
+  justify-content: center;
+  background: #ffcf74;
+  color: #16192d;
+}
+#roadTools #rideMissions {
+  color: #ffdb88;
+}
 #cruiseOptions {
   border: 1px solid #267977;
   background: #112433;

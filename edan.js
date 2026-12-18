@@ -270,10 +270,11 @@ function rideMenu() {
   entries.hidden = false;
   titleText.textContent = "EDAN";
   entries.innerHTML =
-    '<p>Yamaha Byson FI 2016 · Black Fighter<br>AB 5033 UY</p><button id="mount">Naik motor</button><p>Tahan Gas dan geser sisi kiri untuk berbelok. Tahan Rem saat berhenti untuk mundur. Di komputer gunakan WASD atau panah, C untuk kamera, E untuk turun.</p>';
-  $("mount").onclick = mountBike;
+    '<button id="mount">' +
+    (mounted ? "Lanjut berkendara" : "Naik motor") +
+    '</button><div id="bikeExtras"><details id="garageBox"><summary>Garasi</summary></details><details><summary>Kontrol</summary><p>Gas untuk maju, geser sisi kiri untuk berbelok. Tahan rem saat berhenti untuk mundur. Di komputer gunakan WASD atau panah, C untuk kamera dan E untuk turun.</p></details></div>';
+  $("mount").onclick = mounted ? () => panel.close() : mountBike;
   addRides();
-  journeyMenu();
   album();
   cruiseMenu();
   garage();
@@ -486,11 +487,13 @@ function bikeFrame() {
       const a = (t * 4 + i / 12) % 1;
       byson.spray.setMatrixAt(
         i,
-        m.makeTranslation(
-          (i % 2 ? 1 : -1) * a * 0.24,
-          0.03 + a * (1 - a) * 0.68,
-          -0.73 - a * 0.74,
-        ),
+        m
+          .makeScale(0.022, 0.04, 0.023)
+          .setPosition(
+            (i % 2 ? 1 : -1) * a * 0.24,
+            0.03 + a * (1 - a) * 0.68,
+            -0.73 - a * 0.74,
+          ),
       );
     }
     byson.spray.instanceMatrix.needsUpdate = true;

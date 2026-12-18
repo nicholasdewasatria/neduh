@@ -37,19 +37,47 @@ function displayTime(s) {
   return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 }
 function addRides() {
-  const controls = document.createElement("div");
-  controls.innerHTML =
-    '<h3>Keliling Jogja</h3><p>“Wis suwe ora tak ajak muter Jogja. Tulung diajak mlaku-mlaku sedhela.”</p><button id="casualRide">Santai <small>Tanpa batas waktu</small></button><button id="timedRide">Midnight Challenge <small>5 menit</small></button><p>Bonus paket jika sampai dalam 55 detik di mode tantangan. Saat jam 00:00, cari pengendara biru di barat Tugu.</p><p>Ikuti panah. Masuk lingkaran hijau, lalu rem di titik antar paket, UII dan garis akhir. Turun untuk mengakhiri perjalanan.</p><p id="bikeBest"></p>';
-  $("mount").after(controls);
-  $("bikeBest").textContent =
-    "Rekor " +
+  const list = document.createElement("details");
+  list.id = "rideList";
+  list.innerHTML = '<summary>Misi EDAN</summary><div id="routesList"></div>';
+  $("mount").after(list);
+  journeyMenu();
+  cityChoices();
+  const record = document.createElement("small");
+  record.textContent =
+    "Rekor kota · " +
     historyBike.high +
-    " poin · " +
-    (historyBike.fast
-      ? displayTime(historyBike.fast)
-      : "Belum ada waktu terbaik");
-  $("casualRide").onclick = () => startCircuit(false);
-  $("timedRide").onclick = () => startCircuit(true);
+    " poin" +
+    (historyBike.fast ? " · " + displayTime(historyBike.fast) : "");
+  list.append(record);
+}
+function cityChoices() {
+  rideChoice(
+    "casualRide",
+    "Keliling Jogja",
+    "14 gerbang · tanpa batas waktu",
+    () => startCircuit(false),
+  );
+  rideChoice(
+    "timedRide",
+    "Midnight Challenge",
+    "Keliling Jogja · 5 menit",
+    () => startCircuit(true),
+  );
+}
+function rideChoice(id, title, hint, start) {
+  const b = document.createElement("button");
+  b.id = id;
+  b.textContent = title;
+  const sub = document.createElement("small");
+  sub.textContent = hint;
+  b.append(sub);
+  b.onclick = () => {
+    exitCruise();
+    clearEncounter();
+    start();
+  };
+  $("routesList").append(b);
 }
 function startCircuit(timed) {
   bikePin.x = -4.65;

@@ -76,7 +76,7 @@ function garage() {
     garage();
     panel.scrollTop = scroll;
   }
-  entries.append(section);
+  $("garageBox").append(section);
 }
 function restorePark() {
   const p = historyBike.park;

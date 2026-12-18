@@ -4,7 +4,21 @@
   startMenu.insertAdjacentHTML("afterbegin", '<div class="drops"></div>');
   const go = $("startFPS");
   go.autofocus = true;
-  go.innerHTML = svg('<path d="M4 2v20l17-10z"/>') + "Play";
+  go.innerHTML = svg('<path d="M4 2v20l17-10z"/>') + "Naik EDAN";
+  const walking = go.onclick;
+  const choices = document.createElement("div");
+  choices.id = "startChoices";
+  go.before(choices);
+  choices.innerHTML =
+    '<span>Auto Ride · Kaliurang</span><button id="walkTugu">Jalan kaki di Tugu</button>';
+  $("walkTugu").before(go);
+  $("walkTugu").onclick = walking;
+  go.onclick = () => {
+    $("startTown").click();
+    bikePin.z = -1015;
+    bikePin.x = laneSample(1015);
+    startCruise(0, 6.4, true, false);
+  };
   $("venues").append($("switcher"), $("appPanel"));
 })();
 // Capture only the outgoing frame, while the WebGL buffer is still valid.

@@ -10,8 +10,28 @@ roadTools.id = "roadTools";
 roadTools.innerHTML =
   '<button id="extrasBike" aria-label="Kontrol motor" aria-expanded="false">•••</button><div id="toolRow" hidden><button id="leftBlink" aria-label="Sein kiri">◀</button><button id="rightBlink" aria-label="Sein kanan">▶</button><button id="beamSwitch">Jauh</button><button id="toot">Klakson</button><button id="rear">Belakang</button></div>';
 bikeHud.append(roadTools);
+$("toolRow").insertAdjacentHTML(
+  "afterbegin",
+  '<button id="rideMissions">Misi</button>',
+);
+$("rideMissions").onclick = () => {
+  if (runBike) return;
+  $("toolRow").hidden = true;
+  $("extrasBike").setAttribute("aria-expanded", "false");
+  gas = brake = rearView = false;
+  pauseWalk();
+  titleText.textContent = "Misi EDAN";
+  options.hidden = true;
+  entries.hidden = false;
+  entries.innerHTML = '<div id="routesList"></div>';
+  journeyMenu(true);
+  cityChoices();
+  panel.showModal();
+  panel.scrollTop = 0;
+};
 $("extrasBike").onclick = () => {
   const row = $("toolRow");
+  $("rideMissions").hidden = !!runBike;
   row.hidden = !row.hidden;
   $("extrasBike").setAttribute("aria-expanded", String(!row.hidden));
 };

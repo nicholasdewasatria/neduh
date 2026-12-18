@@ -46,6 +46,13 @@
 .taleCard small {
   white-space: nowrap;
 }
+#entries .taleCard details {
+  padding: 8px 0 0;
+}
+#entries .taleCard summary {
+  color: #aac2db;
+  font: 13px system-ui;
+}
 .taleCard p {
   font: 14px/1.4 system-ui;
   margin: 8px 0;

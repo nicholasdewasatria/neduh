@@ -93,7 +93,11 @@ function journal() {
         3000,
       );
     };
-    card.append(button);
+    const details = document.createElement("details");
+    details.innerHTML = "<summary>Detail & hadiah</summary>";
+    details.append(card.querySelector("p"), card.querySelector(".prize"));
+    details.open = current;
+    card.append(details, button);
     if (current) {
       const pause = document.createElement("button");
       pause.textContent = "Jeda misi";

@@ -120,20 +120,24 @@ function rideProgress(distance) {
   if (jakalStart && player.y < -720) unlockRide("jakal");
 }
 window.addEventListener("pagehide", () => saveBike());
-function journeyMenu() {
-  const el = document.createElement("div");
-  el.innerHTML = "<h3>Perjalanan utara</h3>";
-  for (const [id, [title, desc]] of Object.entries(routesNorth)) {
-    const b = document.createElement("button");
-    b.id = "ride-" + id;
-    b.textContent = (journeyRecords[id] ? "★ " : "") + title;
-    b.onclick = () => startJourney(id);
-    const p = document.createElement("p");
-    p.textContent =
-      desc +
-      (journeyRecords[id] ? " · Terbaik " + journeyRecords[id] + " poin" : "");
-    el.append(b, p);
+function journeyMenu(onlyRoutes = false) {
+  const short = {
+    fog: "Ikuti motor biru · Pos Pinus",
+    down: "Gardu ke Tugu tanpa benturan",
+    mountain: "Tugu ke gardu · 25 gerbang",
+    coffee: "Antar kopi ke vila",
+    deadline: "Antar flashdisk ke UTY · 90 detik",
+  };
+  for (const id of ["fog", "down", "mountain", "coffee", "deadline"]) {
+    const [title] = routesNorth[id];
+    rideChoice(
+      "ride-" + id,
+      (journeyRecords[id] ? "★ " : "") + title,
+      short[id],
+      () => startJourney(id),
+    );
   }
+  if (onlyRoutes) return;
   const medals = document.createElement("details");
   medals.innerHTML =
     "<summary>Pencapaian · " +
@@ -146,8 +150,13 @@ function journeyMenu() {
     p.textContent = (achieved[key] ? "★ " : "☆ ") + title + " · " + hint;
     medals.append(p);
   }
-  el.append(medals);
-  $("mount").after(el);
+  for (const [id, score] of Object.entries(journeyRecords)) {
+    if (!routesNorth[id]) continue;
+    const p = document.createElement("p");
+    p.textContent = routesNorth[id][0] + " · " + score + " poin";
+    medals.append(p);
+  }
+  $("bikeExtras").append(medals);
 }
 function startJourney(id) {
   const [title, desc, gates] = routesNorth[id];

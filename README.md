@@ -46,6 +46,12 @@ Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk 
 - Finish membuka penyimpanan titik parkir di browser. Raih 1.500 poin untuk Jaket riding di Karakter, 2.000 untuk cat merah, putaran bersih untuk helm retro, dan ketiga gerbang rahasia untuk Midnight Purple. Lengkapi semuanya dan tamatkan tantangan waktu untuk Golden Edition. Pilih warna dan helm dari Garasi EDAN di bawah pilihan mode.
 - Tanda seru, tanda tanya dan bintang di jalan atau peta membuka detail misi. Tanda centang di peta menunjukkan misi selesai.
 
+## Mulai cepat
+
+Pilih **Naik EDAN** di menu utama 3D untuk langsung berkendara dari Hutan Kaliurang menuju Gardu Pandang. Auto Ride memakai kecepatan Santai dan kamera Third Person. Tekan gas, rem atau arah untuk mengambil alih. Pilih **Jalan kaki di Tugu** jika ingin memulai di kota.
+
+Saat berkendara bebas, pilih **••• → Misi** untuk melihat tujuh rute. Tutup dengan × untuk meneruskan perjalanan atau pilih satu rute untuk berangkat dari titik awal misi tersebut.
+
 ## Living Roads dan Auto Ride
 
 Pilih **Menu → EDAN → Naik EDAN → Auto Ride**. Pilih tujuan, Santai atau Normal, dan kamera First Person atau Third Person. Tekan **Mulai Auto Ride**. Perjalanan dimulai di Tugu atau dilanjutkan jika motor sudah di ruas Jakal yang searah dan masih cukup jauh dari tujuan. EDAN melambat di tikungan dan mengikuti arus kendaraan. Motor berhenti di tujuan dan kendali kembali ke pemain.
