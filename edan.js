@@ -241,6 +241,7 @@ function rideMenu() {
   entries.innerHTML =
     '<p>Yamaha Byson FI 2016 · Black Fighter<br>AB 5033 UY</p><button id="mount">Naik motor</button><p>Tahan Gas dan geser sisi kiri untuk berbelok. Tahan Rem saat berhenti untuk mundur. Di komputer gunakan WASD atau panah, C untuk kamera, E untuk turun.</p>';
   $("mount").onclick = mountBike;
+  addRides();
   panel.showModal();
   panel.scrollTop = 0;
 }
@@ -266,6 +267,15 @@ function mountBike() {
 }
 function parkBike() {
   if (!mounted) return;
+  if (runBike) {
+    if (!confirm("Akhiri putaran ini dan turun dari EDAN?")) return;
+    runBike = null;
+    rideInfo.hidden = true;
+    waypoint.circle.visible =
+      waypoint.sprite.visible =
+      fireflies.visible =
+        false;
+  }
   pauseWalk();
   mounted = gas = brake = false;
   speedBike = leanBike = 0;
@@ -316,6 +326,7 @@ function drive(dt) {
       x = player.x + Math.sin(bikeYaw) * d,
       z = player.y + Math.cos(bikeYaw) * d;
     if (!free(x, z)) {
+      bikeBump();
       speedBike = 0;
       break;
     }
@@ -324,6 +335,7 @@ function drive(dt) {
     rollBike += d / 0.3;
   }
   if (speedBike || steer) mirrorTick = -1;
+  raceTick(dt);
 }
 let motorVoice;
 function updateEngine() {

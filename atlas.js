@@ -394,7 +394,8 @@ function paintMap(c, big) {
       c.fillStyle = "#081730";
       c.fillText(label, cx, cz + 1.9);
     });
-  badgeMap(c, big);
+  if (mounted) rideMap(c);
+  else badgeMap(c, big);
   c.translate(player.x, player.y);
   c.rotate(-angle);
   c.beginPath();
@@ -414,7 +415,7 @@ let lastMap = -1;
 function updateGuide() {
   const active = eventMode === 2;
   switchView.hidden = !active;
-  const hideMap = !active || !path.length || rest;
+  const hideMap = !active || (!path.length && !runBike) || rest;
   if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;

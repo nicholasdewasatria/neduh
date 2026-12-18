@@ -1,8 +1,7 @@
 #bikeHud,
 .riding #use,
 .riding #drawerButton,
-.riding #playlist,
-.riding #guide {
+.riding #playlist {
   display: none !important;
 }
 .riding #bikeHud {
@@ -56,4 +55,50 @@
   #bikeHud button {
     width: 50px;
   }
+}
+
+#rideInfo {
+  position: absolute;
+  pointer-events: none;
+  right: 12px;
+  top: max(74px, calc(env(safe-area-inset-top) + 67px));
+  width: min(252px, calc(100vw - 108px));
+  background: #070b23e6;
+  border: 1px solid #52758f;
+  border-radius: 12px;
+  padding: 10px 40px 10px 10px;
+  line-height: 1.4;
+}
+#rideInfo strong,
+#rideInfo span {
+  display: block;
+  font: 14px pixel;
+  color: #a2ffcb;
+}
+#rideInfo span {
+  color: #ffdd87;
+  margin-top: 7px;
+  font-size: 12px;
+}
+#rideInfo i {
+  position: absolute;
+  right: 9px;
+  top: calc(50% - 15px);
+  font: bold 25px/30px system-ui;
+  color: #a2ffcb;
+}
+#entries #casualRide,
+#entries #timedRide {
+  font-size: 15px;
+  border-color: #68cd9a;
+}
+#entries #timedRide {
+  border-color: #c391f8;
+}
+.riding #guide {
+  pointer-events: none;
+}
+.riding #note {
+  top: 44%;
+  bottom: auto;
 }

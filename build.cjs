@@ -88,7 +88,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("signs.js") +
           "\n" +
-          read("edan.js")
+          read("edan.js") +
+          "\n" +
+          read("midnight.js")
         : source,
       resolveDir: process.cwd(),
     },
