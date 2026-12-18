@@ -11,6 +11,7 @@ function curb(distance, width) {
   return width + (6 - width) * clamp((Math.floor(distance) - 23) / 6, 0, 1);
 }
 function onPavement(x, z) {
+  if (edge(x, z)) return false;
   const a = Math.abs(x),
     b = Math.abs(z);
   if (x >= 6 && x < 14 && z >= 30 && z < 72) return false;
@@ -197,6 +198,7 @@ streetBoard("JL. DIPONEGORO", -10, -8.38, 0.99);
 streetBoard("JL. JEND. SUDIRMAN", 11, 9.38, -2.29);
 batch();
 function streamCity() {
+  streamNorth();
   const range = low && fps ? 66 : low ? 75 : 92;
   const visibleRadius = fps
     ? range

@@ -245,6 +245,38 @@ for (const spot of platformSpots) {
   railMemory.set(spots.length, spot);
   spots.push(spot);
 }
+spots.push(
+  [
+    -117,
+    -138,
+    "UTY Kampus 1",
+    "Lihat kampus",
+    "Lampu ruang kuliah lantai tiga masih menyala.",
+  ],
+  [
+    -140,
+    -46,
+    "Jalan Magelang",
+    "Baca arah",
+    "Lurus menuju Jombor, belok kanan ke UTY.",
+  ],
+  [
+    -105,
+    -137,
+    "Burjo UTY",
+    "Pesan kopi",
+    "Segelas kopi hangat dan roti bakar.",
+  ],
+  [
+    1,
+    -152,
+    "Ring Road Utara",
+    "Amati jalan",
+    "Lampu kendaraan memanjang di aspal.",
+  ],
+  [52, -135, "Condongcatur", "Berteduh", "Hujan turun di sepanjang jalan."],
+);
+let northPage = false;
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
@@ -253,12 +285,18 @@ const tours = [
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
   ["Peron 1", -23, 37, 0.71, 0.06, "#ffdf95"],
 ];
+tours.push(
+  ["UTY", -117, -138, Math.PI, 0.22, "#ffc97a"],
+  ["Jombor", -140, -150, -Math.PI / 2, 0, "#90cbff"],
+);
 const tourLabels = [
   [28, -36],
   [0, -10],
   [-27, 31],
   [18, 64],
   [-48, 17],
+  [-112, -125],
+  [-140, -169],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -298,9 +336,9 @@ cityGroup.add(beacons);
 function paintMap(c, big) {
   const width = c.canvas.width,
     height = c.canvas.height;
-  const unit = big ? Math.min(width / 160, height / 208) : 2.45;
-  const x0 = big ? 0 : player.x,
-    z0 = big ? 26 : player.y;
+  const unit = big ? (northPage ? width / 244 : width / 160) : 2.45;
+  const x0 = big ? (northPage ? -44 : 0) : player.x,
+    z0 = big ? (northPage ? -89 : 26) : player.y;
   c.save();
   c.fillStyle = "#0b112a";
   c.fillRect(0, 0, width, height);
@@ -309,6 +347,7 @@ function paintMap(c, big) {
   c.translate(-x0, -z0);
   c.fillStyle = "#202847";
   c.fillRect(-71, -71, 142, 194);
+  northMap(c);
   c.fillStyle = "#394361";
   for (let a = -52; a <= 52; a += 26) c.fillRect(a - 1, -71, 2, 194);
   for (let b = -52; b <= 104; b += 26) c.fillRect(-71, b - 1, 142, 2);
@@ -438,6 +477,7 @@ function updateGuide() {
   if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
 }
 function mapOpen() {
+  northPage = edge(player.x, player.y);
   if (mounted) return;
   if (eventMode !== 2 || rest) return;
   pauseWalk();
@@ -446,7 +486,7 @@ function mapOpen() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
+    '<button id="mapZone">Peta utara</button><div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
   tours.forEach(([label, , , , , color], i) => {
     const b = document.createElement("button");
     b.textContent = label;
@@ -455,11 +495,25 @@ function mapOpen() {
     $("tourKeys").append(b);
   });
   const atlas = $("atlas");
+  const labelMap = () =>
+    ($("mapZone").textContent = northPage
+      ? "Lihat pusat kota"
+      : "Lihat utara · UTY");
+  labelMap();
+  $("mapZone").onclick = () => {
+    northPage = !northPage;
+    labelMap();
+    paintMap(atlas.getContext("2d"), true);
+  };
   paintMap(atlas.getContext("2d"), true);
   atlas.onclick = (e) => {
     const r = atlas.getBoundingClientRect();
-    const mx = ((e.clientX - r.left) / r.width - 0.5) * 160;
-    const mz = 26 + ((e.clientY - r.top) / r.height - 0.5) * 208;
+    const mx =
+      (northPage ? -44 : 0) +
+      ((e.clientX - r.left) / r.width - 0.5) * (northPage ? 244 : 160);
+    const mz =
+      (northPage ? -89 : 26) +
+      ((e.clientY - r.top) / r.height - 0.5) * (northPage ? 317.2 : 208);
     let mark = -1,
       nearest = 4.5;
     badges.forEach(({ x, z }, i) => {

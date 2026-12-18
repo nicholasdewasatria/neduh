@@ -1,5 +1,5 @@
 function free(x, z) {
-  if (edge(x, z)) return false;
+  if (edge(x, z)) return northFree(x, z);
   if (Math.abs(z - 78) < 6.2 && offset(x) > 4.1) return false;
   if (Math.max(Math.abs(x), Math.abs(z - 104)) < 5) return false;
   if (Math.abs(x + 52) < 3.7 && Math.abs(z + 52) < 3.8) return false;
@@ -69,18 +69,19 @@ function free(x, z) {
     (x > 9.8 && x < 13.75 && z < -6.45 && z > -9)
   );
 }
-const cols = 145,
-  rows = 197,
+const cols = 226,
+  rows = northEnd + 126,
   cells = cols * rows;
-const wx = (k) => (k % cols) - 72,
-  wz = (k) => Math.floor(k / cols) - 72;
+const wx = (k) => (k % cols) - 152,
+  wz = (k) => Math.floor(k / cols) - northEnd - 1;
 const grid = Uint8Array.from({ length: cells }, (_, k) =>
   Number(free(wx(k), wz(k))),
 );
 const back = new Int32Array(cells),
   frontier = new Int32Array(cells);
 function route(x, z) {
-  const start = Math.round(player.x) + 72 + (Math.round(player.y) + 72) * cols;
+  const start =
+    Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
   back.fill(-1);
   back[start] = start;
   frontier[0] = start;

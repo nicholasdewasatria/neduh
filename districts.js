@@ -9,8 +9,13 @@ const districts = [
   "Monas",
   "Stasiun Tugu",
   "UII Jakal",
+  "Jalan Magelang",
+  "UTY · Jombor",
+  "Ring Road Utara",
+  "Condongcatur",
 ];
 function region(x, z) {
+  if (edge(x, z)) return northRegion(x, z);
   if (z >= 25 && z < 46 && x >= -46 && x < 6) return 8;
   if (z < -25 && z > -48 && x > -46 && x < 20) return 9;
   if (z < -26) return x < -18 ? 1 : 2;
@@ -234,11 +239,25 @@ batch();
 for (const a of [-1, 1]) {
   const x = a * 72,
     z = a * 98 + 26;
-  box(x, 0, 26, 0.26, 0.96, 196, slate);
-  box(0, 0, z, 144, 0.96, 0.26, slate);
+  if (a === 1) box(x, 0, 26, 0.26, 0.96, 196, slate);
+  else
+    for (const [u, w] of [
+      [-40, 64],
+      [66, 116],
+    ])
+      box(x, 0, u, 0.26, 0.96, w, slate);
+  if (a === 1) box(0, 0, z, 144, 0.96, 0.26, slate);
+  else
+    for (const [u, w] of [
+      [-39, 66],
+      [26, 40],
+      [65, 14],
+    ])
+      box(u, 0, z, w, 0.96, 0.26, slate);
   for (let j = -16; j <= 16; j++) {
-    box(x, 0.9, 26 + j * 6, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
-    if (Math.abs(j) <= 12)
+    if (a === 1 || Math.abs(26 + j * 6) > 8)
+      box(x, 0.9, 26 + j * 6, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
+    if (Math.abs(j) <= 12 && (a === 1 || offset(j * 6) > 6))
       box(j * 6, 0.9, z, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
   }
 }
@@ -249,6 +268,7 @@ for (let dir = 0; dir < 4; dir++) {
     let x = line ? j * 10 : a * 107,
       z = line ? 26 + a * 129 : 26 + j * 10,
       h = rand() * 13 + 4;
+    if (dir >= 2) continue;
     box(x, 0, z, 9, h, 9, 0x1f2743);
     for (let i = 1; i < h; i += 2.5) {
       if (line)

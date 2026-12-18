@@ -1,0 +1,176 @@
+// Keep the existing city grid and open three streets through its old perimeter.
+const northEnd = 166;
+function northFree(x, z) {
+  if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
+  if (z < -166) return highRoad(x, z);
+  if (Math.abs(z + 154) < 9 && x >= -148) return true;
+  if (Math.abs(x + 140) < 8 || (Math.abs(z) < 8 && x >= -140 && x < -71))
+    return true;
+  if (z < -71 && (Math.abs(x) < 6 || Math.abs(x - 52) < 6)) return true;
+  return x >= -132 && x <= -105 && z >= -146 && z <= -132;
+}
+function highRoad() {
+  return false;
+}
+function northRegion(x, z) {
+  if (z < -166) return 14;
+  if (x < -71 && z > -119) return 10;
+  if (x < -96) return 11;
+  if (x > 29) return 13;
+  return 12;
+}
+function northMap(c) {
+  c.fillStyle = "#536b8b";
+  for (const [x, z, w, d] of [
+    [-147, -161, 14, 168],
+    [-140, -6, 69, 12],
+    [-140, -162, 199, 16],
+    [-6, -154, 12, 83],
+    [46, -154, 12, 83],
+    [-133, -145, 28, 14],
+  ])
+    c.fillRect(x, z, w, d);
+}
+const northParts = [];
+function sector(x, z, build, r = 35) {
+  northParts.push({ x, z, build, r, mesh: null });
+}
+function streamNorth() {
+  for (const p of northParts) {
+    const d = Math.hypot(player.x - p.x, player.y - p.z) - p.r;
+    if (d < 100 && !p.mesh) {
+      const pending = data;
+      data = [];
+      p.build();
+      p.mesh = batch();
+      data = pending;
+    }
+    if (p.mesh) p.mesh.visible = d < (low ? 62 : 86);
+    if (d > 156 && p.mesh) {
+      cityGroup.remove(p.mesh);
+      p.mesh.dispose();
+      p.mesh = null;
+    }
+  }
+}
+function lantern(x, z, h = 0) {
+  box(x, h, z, 0.13, 4.6, 0.13, 0x29424e);
+  box(x, h + 4.3, z, 0.54, 0.54, 0.54, lamp);
+  box(x, h + 4.84, z, 0.78, 0.11, 0.78, ink);
+  box(x, h + 3.8, z, 0.18, 0.14, 0.18, gold);
+}
+function shopFront(x, z, w, h, c) {
+  box(x, 0, z, w, h, 9, 0x414461);
+  box(x, h, z, w + 0.5, 0.32, 9.6, ink);
+  for (let k = -w / 2 + 1; k < w / 2; k += 2)
+    for (const s of [-1, 1]) {
+      box(x + k, 0.35, z + 4.51 * s, 1.62, 2.2, 0.1, c);
+      if (h > 5)
+        box(x + k, 4, z + 4.51 * s, 1.35, 1, 0.1, k > 0 ? 0x526180 : lamp);
+    }
+  box(x, 2.8, z, w + 0.3, 0.35, 11, 0x953854);
+}
+glyph.Y = "10001/01010/00100/00100/00100";
+for (const z of [-31, -91, -137])
+  sector(
+    -140,
+    z,
+    () => {
+      for (let i = 0; i < (z === -137 ? 9 : 15); i++) {
+        const u = z + (i - (z === -137 ? 4 : 7)) * 4;
+        if (u < -145) continue;
+        box(-140, 0.012, u, 0.14, 0.015, 2, cream);
+        for (const s of [-1, 1]) {
+          box(-140 + s * 7.5, 0, u, 0.18, 0.04, 4, white);
+          if (i % 4 === 1 && !(s === 1 && u > -146 && u < -122))
+            lantern(-140 + 8.5 * s, u);
+          if (i % 3 === 1 && !(s === 1 && (u < -108 || u > -10)))
+            shopFront(
+              -140 + 14 * s,
+              u,
+              10,
+              4 + (i % 6),
+              s < 0 ? 0xffbb71 : 0x7fc6df,
+            );
+        }
+      }
+    },
+    42,
+  );
+sector(-101, 0, () => {
+  for (let i = -130; i < -72; i += 5) box(i, 0.02, 0, 2.5, 0.02, 0.14, cream);
+  for (let i = -124; i < -96; i += 12)
+    for (const s of [-1, 1]) shopFront(i, s * 14, 11, 6, gold);
+});
+sector(-117, -138, () => {
+  // Blue glass spine, warm lecture halls and recessed entrance facing Ring Road.
+  for (const s of [-1, 1]) {
+    box(-117 + s * 10, 0, -120, 13, 13, 11, 0xaba99b);
+    for (let j = 0; j < 4; j++) {
+      box(-117 + s * 10, j * 3.2, -125.6, 13, 0.4, 1.1, cream);
+      for (let k = 0; k < 6; k++)
+        box(
+          -117 + s * (5 + k * 2),
+          j * 3.2 + 0.72,
+          -125.61,
+          1.54,
+          1.93,
+          0.19,
+          (j + k) % 3 ? 0x355674 : 0xffcf85,
+        );
+    }
+    for (let k = 0; k < 3; k++)
+      box(-117 + s * (4 + k * 5), 0, -126, 0.42, 13, 0.62, white);
+    box(-117 + s * 13, 0, -144, 6, 0.78, 0.66, blue);
+    box(-117 + s * 13, 0.78, -144, 6, 0.1, 0.66, gold);
+    lantern(-117 + s * 9, -144);
+    for (let k = 0; k < 4; k++) {
+      const x = -117 + s * (7 + k * 1.36);
+      box(x, 0.19, -129, 0.59, 0.65, 1.6, ink);
+      box(x, 0.74, -129, 0.54, 0.24, 1, k % 2 ? blue : 0xac3445);
+      box(x, 0.49, -129.82, 0.33, 0.2, 0.08, pink);
+    }
+  }
+  box(-117, 0, -123, 7, 16, 9, 0x193c69);
+  for (let i = -2; i <= 2; i++)
+    box(-117 + i * 1.26, 3, -127.6, 0.12, 12, 0.42, 0x6b94b8);
+  box(-117, 0, -127.57, 5, 3, 0.27, lamp);
+  for (const i of [-2, -1, 0, 1, 2]) box(-117 + i, 0, -127.8, 0.1, 3, 0.1, ink);
+  box(-117, 3, -129, 11, 0.4, 5, cream);
+  for (const s of [-1, 1]) box(-117 + s * 4.9, 0, -131, 0.42, 3, 0.42, cream);
+  // Rotate the lettering to face incoming riders.
+  const start = data.length;
+  sign(-117, 12, -127.91, "UTY", 0xcb561a, 0.32);
+  for (let i = start; i < data.length; i++) {
+    data[i][0] = -234 - data[i][0];
+    data[i][2] = -255.82 - data[i][2];
+  }
+  shopFront(-99, -137, 9, 4, 0xffbc6b);
+});
+for (let j = 0; j < 4; j++)
+  sector(-119 + j * 50, -154, () => {
+    for (let k = 0; k < 10; k++) {
+      const x = -142 + j * 50 + k * 5;
+      if (Math.abs(x) < 8 || Math.abs(x - 52) < 8 || x < -132) continue;
+      box(x, 0.015, -154, 2.6, 0.02, 0.15, lamp);
+      for (const s of [-1, 1]) {
+        if (s === 1 && x < -103) continue;
+        box(x, 0.01, -154 + s * 8, 5, 0.03, 0.14, white);
+        if (k % 3 === 0) lantern(x, -154 + s * 9);
+      }
+    }
+  });
+for (const x of [0, 52])
+  sector(x, -111, () => {
+    for (let z = -143; z < -71; z += 5) {
+      box(x, 0.01, z, 0.17, 0.02, 2, cream);
+      if ((z + 143) % 15 === 0)
+        for (const s of [-1, 1]) lantern(x + s * 6.6, z);
+    }
+  });
+streetBoard("UNIVERSITAS TEKNOLOGI YOGYAKARTA", -117, -131.6, Math.PI);
+streetBoard("BURJO", -104, -137, -Math.PI / 2);
+streetBoard("JL. MAGELANG", -147, -45, 0.8);
+streetBoard("UTY  /  JOMBOR", -133, -117, -0.6);
+streetBoard("RING ROAD UTARA", 5.8, -143, -0.5);
+batch();
