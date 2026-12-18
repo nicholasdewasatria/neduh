@@ -45,6 +45,8 @@ function streetVehicle(direction, start, paint, bike = false) {
   return { mesh, direction, s: start, speed: 0 };
 }
 const traffic = [
+  { ...streetVehicle(1, -120, 0x1591a4), ring: true },
+  { ...streetVehicle(-1, -23, 0xc34732, true), ring: true },
   streetVehicle(1, -18, 0x32afbe),
   streetVehicle(-1, -9, 0xf45646, true),
   { ...streetVehicle(1, -40, 0xefd473), vertical: true },
@@ -96,6 +98,16 @@ function streetFrame() {
   }
   for (const car of traffic) {
     const { direction: d, mesh, s, vertical = false } = car;
+    if (car.ring) {
+      car.s += dt * 10;
+      if (car.s > 55) car.s -= 202;
+      const u = d > 0 ? car.s : -92 - car.s;
+      mesh.visible =
+        eventMode === 2 && Math.hypot(player.x - u, player.y + 154) < 50;
+      mesh.position.set(u, 0.03, -154 - d * 3);
+      mesh.rotation.y = d === 1 ? 0 : Math.PI;
+      continue;
+    }
     const bend = 4.15 * Math.exp((-s * s) / 39);
     const x = vertical ? d * (2.58 + bend) : d * s,
       z = vertical ? d * s : -d * (2.58 + bend);
@@ -106,7 +118,10 @@ function streetFrame() {
       Math.abs(vertical ? player.x - x : player.y - z) < 1.7;
     const blocked = traffic.some(
       (other) =>
-        !!other.vertical !== vertical && other.s > -16.8 && other.s < 12,
+        !other.ring &&
+        !!other.vertical !== vertical &&
+        other.s > -16.8 &&
+        other.s < 12,
     );
     const stop = axis !== vertical || phase >= 9 || blocked;
     const gap = -17.2 - s;

@@ -276,7 +276,36 @@ spots.push(
   ],
   [52, -135, "Condongcatur", "Berteduh", "Hujan turun di sepanjang jalan."],
 );
-let northPage = false;
+spots.push(
+  [
+    Math.round(ridge(-324)) + 4,
+    -324,
+    "Warung Jakal",
+    "Pesan mi",
+    "Mi rebus disajikan panas.",
+  ],
+  [
+    Math.round(ridge(-438)),
+    -438,
+    "Jembatan Jakal",
+    "Dengar sungai",
+    "Arus sungai mengalir deras di bawah jembatan.",
+  ],
+  [-8, -684, "Bengkel EDAN", "Cek ban", "Tekanan ban sudah pas."],
+  [8, -702, "SPBU Pakem", "Isi bensin", "Tangki terisi penuh."],
+  [
+    -8,
+    -738,
+    "Pasar Pakem",
+    "Beli buah",
+    "Salak pondoh dibungkus untuk perjalanan.",
+  ],
+);
+let northPage = 0;
+function mapCenter() {
+  return northPage === 0 ? 26 : -89 - 290 * (northPage - 1);
+}
+const mapPages = Math.ceil((northEnd - 245) / 290) + 2;
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
   ["UII Jakal", 6, -36, Math.PI / 2, 0.105, "#91cbff"],
@@ -289,6 +318,10 @@ tours.push(
   ["UTY", -117, -138, Math.PI, 0.22, "#ffc97a"],
   ["Jombor", -140, -150, -Math.PI / 2, 0, "#90cbff"],
 );
+tours.push(
+  ["Jakal Atas", Math.round(ridge(-310)), -310, 0, 0, "#8dfccc"],
+  ["Pakem", 0, -703, 0, 0, "#f7dd90"],
+);
 const tourLabels = [
   [28, -36],
   [0, -10],
@@ -297,6 +330,8 @@ const tourLabels = [
   [-48, 17],
   [-112, -125],
   [-140, -169],
+  [0, -310],
+  [0, -703],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -338,7 +373,7 @@ function paintMap(c, big) {
     height = c.canvas.height;
   const unit = big ? (northPage ? width / 244 : width / 160) : 2.45;
   const x0 = big ? (northPage ? -44 : 0) : player.x,
-    z0 = big ? (northPage ? -89 : 26) : player.y;
+    z0 = big ? mapCenter() : player.y;
   c.save();
   c.fillStyle = "#0b112a";
   c.fillRect(0, 0, width, height);
@@ -477,7 +512,9 @@ function updateGuide() {
   if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
 }
 function mapOpen() {
-  northPage = edge(player.x, player.y);
+  northPage = edge(player.x, player.y)
+    ? Math.max(1, 1 + Math.round((-player.y - 89) / 290))
+    : 0;
   if (mounted) return;
   if (eventMode !== 2 || rest) return;
   pauseWalk();
@@ -496,12 +533,15 @@ function mapOpen() {
   });
   const atlas = $("atlas");
   const labelMap = () =>
-    ($("mapZone").textContent = northPage
-      ? "Lihat pusat kota"
-      : "Lihat utara · UTY");
+    ($("mapZone").textContent =
+      northPage === mapPages - 1
+        ? "Lihat pusat kota"
+        : northPage
+          ? "Lebih utara ↑ · " + (northPage + 1) + "/" + (mapPages - 1)
+          : "Lihat utara · UTY");
   labelMap();
   $("mapZone").onclick = () => {
-    northPage = !northPage;
+    northPage = (northPage + 1) % mapPages;
     labelMap();
     paintMap(atlas.getContext("2d"), true);
   };
@@ -512,7 +552,7 @@ function mapOpen() {
       (northPage ? -44 : 0) +
       ((e.clientX - r.left) / r.width - 0.5) * (northPage ? 244 : 160);
     const mz =
-      (northPage ? -89 : 26) +
+      mapCenter() +
       ((e.clientY - r.top) / r.height - 0.5) * (northPage ? 317.2 : 208);
     let mark = -1,
       nearest = 4.5;

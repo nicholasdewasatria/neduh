@@ -45,7 +45,12 @@ for (const name of ["2.5D", "3D"]) {
             )
             .replace(
               "// NAVIGATION",
-              () => read("north.js") + "\n" + read("nav.js"),
+              () =>
+                read("north.js") +
+                "\n" +
+                read("highlands.js") +
+                "\n" +
+                read("nav.js"),
             )
         : "",
     )

@@ -3,6 +3,7 @@ uniform vec2 sz;
 uniform float tick;
 uniform bool street;
 varying vec3 pos;
+varying vec2 road;
 float hash(vec2 p){
   vec3 v=fract(p.xyx*.1031);
   v+=dot(v,v.yzx+33.33);
@@ -55,6 +56,15 @@ void main(){
   if(p.x>6.&&p.x<14.&&p.y>=30.&&p.y<72.){
     vec2 seam=fract(p*vec2(1.25,1.9));
     c=(c*1.12+vec3(.17,.135,.126)+vec3(.31,.17,.035)*wave*exp(-abs(p.x-10.75)*1.5))*mix(.71,1.,step(.026,min(seam.x,seam.y)));
+  }
+  if(p.y < -163.){
+    float side=abs(p.x-road.x);
+    float verge=smoothstep(road.y-.15,road.y,side);
+    float stripe=abs(side-road.y+.48);
+    float mark=1.-smoothstep(.045,.1+min(.3,dist*.005),stripe);
+    if(mod(-p.y,6.)<2.8)mark+=1.-smoothstep(.04,.1,side);
+    float lightPool=exp(-.22*length(vec2(p.x-road.x+(mod(-p.y+12.,48.)<24.?road.y:-road.y),mod(p.y+12.,24.)-12.)));
+    c=mix(c,vec3(.055,.16,.145)*(.6+pool*.6),verge)+vec3(.98,.65,.27)*lightPool*.82+vec3(.47,.43,.36)*mark;
   }
   gl_FragColor=vec4(c,1.);
 }

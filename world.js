@@ -819,6 +819,7 @@ let heading = Math.PI + 0.6,
   aim = angle,
   tilt = 0.49,
   focus = v(0, 2, 0);
+// NAVIGATION
 const mirror = new T.WebGLRenderTarget(512, 256);
 const floorMat = new T.ShaderMaterial({
   uniforms: {
@@ -828,12 +829,26 @@ const floorMat = new T.ShaderMaterial({
     sz: { value: new T.Vector2() },
   },
   vertexShader:
-    "varying vec3 pos; void main(){vec4 w=modelMatrix*vec4(position,1.);pos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
+    "attribute vec2 lane; varying vec2 road; varying vec3 pos; void main(){road=lane;vec4 w=modelMatrix*vec4(position,1.);pos=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
   fragmentShader: `
 /*ROAD*/`,
 });
-const floor = new T.Mesh(new T.PlaneGeometry(540, 540), floorMat);
-floor.rotation.x = -Math.PI / 2;
+const floor = new T.Mesh(roadSurface(), floorMat);
+function roadSurface() {
+  const length = Math.ceil((northEnd + 380) / 4) * 4;
+  const geo = new T.PlaneGeometry(540, length, 1, length / 4);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0, 210 - length / 2);
+  const p = geo.attributes.position,
+    line = [];
+  for (let i = 0; i < p.count; i++) {
+    const z = p.getZ(i);
+    p.setY(i, elevation(z));
+    line.push(ridge(z), roadWidth(z));
+  }
+  geo.setAttribute("lane", new T.Float32BufferAttribute(line, 2));
+  return geo;
+}
 scene.add(floor);
 const rainGeo = new T.BufferGeometry(),
   rainArray = new Float32Array(900 * 6);
@@ -1015,7 +1030,6 @@ function groundPoint(x, y) {
   pt.addScaledVector(dir, -pt.y / dir.y);
   return [pt.x, pt.z];
 }
-// NAVIGATION
 function move(dt) {
   if (mounted) return drive(dt);
   let u =

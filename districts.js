@@ -13,6 +13,8 @@ const districts = [
   "UTY · Jombor",
   "Ring Road Utara",
   "Condongcatur",
+  "Jakal Atas",
+  "Pakem",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);

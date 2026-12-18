@@ -1,18 +1,20 @@
 // Keep the existing city grid and open three streets through its old perimeter.
-const northEnd = 166;
+const northEnd = 788;
 function northFree(x, z) {
   if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
   if (z < -166) return highRoad(x, z);
   if (Math.abs(z + 154) < 9 && x >= -148) return true;
+  if (z < -162) return Math.abs(x) < 6;
   if (Math.abs(x + 140) < 8 || (Math.abs(z) < 8 && x >= -140 && x < -71))
     return true;
   if (z < -71 && (Math.abs(x) < 6 || Math.abs(x - 52) < 6)) return true;
   return x >= -132 && x <= -105 && z >= -146 && z <= -132;
 }
-function highRoad() {
-  return false;
+function highRoad(x, z) {
+  return Math.abs(x - ridge(z)) < roadWidth(z);
 }
 function northRegion(x, z) {
+  if (z < -665) return 15;
   if (z < -166) return 14;
   if (x < -71 && z > -119) return 10;
   if (x < -96) return 11;
@@ -20,6 +22,17 @@ function northRegion(x, z) {
   return 12;
 }
 function northMap(c) {
+  c.strokeStyle = "#5c9489";
+  c.lineWidth = 10;
+  c.beginPath();
+  const center = c === mini ? player.y : mapCenter();
+  for (
+    let z = Math.min(-159, Math.ceil(center + 175));
+    z >= Math.max(-northEnd, center - 175);
+    z -= 3
+  )
+    c.lineTo(ridge(z), z);
+  c.stroke();
   c.fillStyle = "#536b8b";
   for (const [x, z, w, d] of [
     [-147, -161, 14, 168],
