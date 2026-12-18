@@ -13,16 +13,20 @@ let cruise = null,
   cinemaAt = null,
   rideLookUntil = 0,
   routeCache;
-const quietHUD = document.createElement("button");
-quietHUD.id = "quietHUD";
-quietHUD.hidden = true;
-game.append(quietHUD);
+let rideQuiet = false,
+  cinemaBlend = 0;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function rideDisplay(hidden) {
+  rideQuiet = hidden;
   game.classList.toggle("cleanRide", hidden);
-  quietHUD.textContent = hidden ? "Tampilkan kontrol" : "Sembunyikan HUD";
-  quietHUD.hidden = !cruise && cinemaAt === null;
 }
-quietHUD.onclick = () => rideDisplay(!game.classList.contains("cleanRide"));
+function easeRideCamera(dt) {
+  // Smoothing is time-based so touching the screen mid-transition reverses it gently.
+  const target = cruise && rideQuiet && !reducedMotion.matches ? 1 : 0;
+  cinemaBlend +=
+    (target - cinemaBlend) * (1 - Math.exp(-dt * (target ? 1.65 : 2.8)));
+  if (Math.abs(target - cinemaBlend) < 0.001) cinemaBlend = target;
+}
 function exitCruise() {
   cruise = null;
   cinemaAt = null;
@@ -47,7 +51,7 @@ function cruiseMenu() {
   const wrap = document.createElement("details");
   wrap.id = "cruiseOptions";
   wrap.innerHTML =
-    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><label><input type="checkbox" id="cruiseQuiet"> Sembunyikan HUD</label><p id="departFrom"></p><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Ketuk layar saat kontrol disembunyikan.</p>';
+    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><p id="departFrom"></p><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Kontrol memudar otomatis. Ketuk layar untuk menampilkannya lagi.</p>';
   $("mount").after(wrap);
   rideDestinations.forEach(([name], i) =>
     $("rideDest").add(new Option(name, i)),
@@ -66,7 +70,6 @@ function cruiseMenu() {
       +$("rideDest").value,
       +$("paceBike").value,
       $("cruiseCam").value === "third",
-      $("cruiseQuiet").checked,
     );
 }
 function canResume(end) {
@@ -107,7 +110,7 @@ function laneYaw(c, d) {
     Math.PI - Math.atan((rideLane(c, d + 1.4) - rideLane(c, d - 1.4)) / 2.8)
   );
 }
-function startCruise(i, pace, follow, quiet) {
+function startCruise(i, pace, follow) {
   const [name, end, side] = rideDestinations[i];
   if (!routeCache)
     routeCache = Float64Array.from({ length: 2290 }, (_, k) =>
@@ -138,7 +141,7 @@ function startCruise(i, pace, follow, quiet) {
   angle = aim = bikeYaw + Math.PI;
   pitch = third ? -0.18 : -0.09;
   game.classList.add("cruising");
-  rideDisplay(quiet);
+  rideDisplay(false);
   say("Auto Ride · " + name, 1600);
 }
 function ambientDrive(dt) {
@@ -252,7 +255,7 @@ function ambientDrive(dt) {
   if (c.end - next < 0.001) {
     speedBike = leanBike = 0;
     exitCruise();
-    say("Tiba di " + c.name + " · Pilih Turun atau lanjut manual", 3500);
+    say(c.name === "Gardu Pandang" ? "Gardu Pandang Kaliurang" : c.name, 2800);
   }
   return true;
 }

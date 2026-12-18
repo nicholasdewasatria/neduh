@@ -496,14 +496,16 @@ function followPlayer(dt) {
     x !== lastX ||
     z !== lastZ ||
     Math.abs(angle - lastYaw) > 0.001 ||
+    (cinemaBlend > 0 && cinemaBlend < 1) ||
     !Number.isFinite(lastYaw)
   ) {
     lastX = x;
     lastZ = z;
     lastYaw = angle;
-    clearance = 3.8;
+    clearance = 3.8 + 0.7 * cinemaBlend;
+    const probe = clearance + 0.2;
     for (let i = 1; i <= 12; i++) {
-      const d = i * (4 / 12);
+      const d = i * (probe / 12);
       if (!free(x + sx * d, z + sz * d)) {
         clearance = Math.max(0, d - 0.4);
         break;

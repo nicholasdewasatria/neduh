@@ -119,7 +119,16 @@ let frames = 0,
   sampleStart = performance.now(),
   lastInput = sampleStart,
   faded = false;
-function wakeHUD() {
+function wakeHUD(event) {
+  // Ignore hover events generated when the element beneath the cursor fades.
+  if (
+    event?.type === "pointermove" &&
+    !event.movementX &&
+    !event.movementY &&
+    !event.buttons
+  )
+    return;
+  if (cruise && rideQuiet) rideDisplay(false);
   lastInput = performance.now();
   if (faded) {
     faded = false;
@@ -128,6 +137,8 @@ function wakeHUD() {
 }
 for (const name of [
   "pointerdown",
+  "pointerup",
+  "pointercancel",
   "pointermove",
   "keydown",
   "wheel",
@@ -146,6 +157,23 @@ function updateHUD(now) {
     if (rate.textContent !== text) rate.textContent = text;
     sampleStart = now;
     frames = 0;
+  }
+  if (cruise) {
+    if (
+      pointer ||
+      lookDrag ||
+      fingers.size ||
+      rearView ||
+      keys.b ||
+      panel.open ||
+      drawer.open ||
+      queue.open ||
+      venues.open ||
+      document.hidden
+    )
+      lastInput = now;
+    else if (!rideQuiet && now - lastInput >= 3000) rideDisplay(true);
+    return;
   }
   if (
     pointer ||

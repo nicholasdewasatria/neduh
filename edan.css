@@ -78,48 +78,59 @@
   background: #101c31;
   padding: 6px;
 }
-#cruiseOptions input {
-  width: 20px;
-  height: 20px;
-  accent-color: #8bf2c2;
-}
 #cruiseOptions #startCruise {
   justify-content: center;
   background: #a1f6cd;
   color: #0d2334;
 }
-#quietHUD {
-  position: absolute;
-  right: max(12px, env(safe-area-inset-right));
-  top: max(86px, calc(env(safe-area-inset-top) + 78px));
-  background: #080f28d9;
-  border: 1px solid #94cbda66;
-  border-radius: 14px;
-  padding: 9px;
-  font: 12px pixel;
-  white-space: nowrap;
-  z-index: 3;
-}
-#game.cleanRide
+/* Keep the canvas interactive throughout the fade, including over the pedals. */
+#game.riding
   > :is(
     header,
     footer,
-    #guide,
-    #quietHUD,
-    #roadsideAction,
     #spin,
-    #bikeHud,
-    #rate,
-    #note,
+    #guide,
     #use,
-    #info,
+    #note,
     #stamp,
+    #info,
     #pad,
-    #playlist,
+    #bikeHud,
     #taskChip,
-    #drawerButton
+    #roadsideAction,
+    #rideInfo,
+    #railTicket
   ) {
-  display: none !important;
+  transition:
+    opacity 0.25s ease-out,
+    visibility 0s;
+}
+#game.riding.cleanRide
+  > :is(
+    header,
+    footer,
+    #spin,
+    #guide,
+    #use,
+    #note,
+    #stamp,
+    #info,
+    #pad,
+    #bikeHud,
+    #taskChip,
+    #roadsideAction,
+    #rideInfo,
+    #railTicket
+  ) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s ease-in-out,
+    visibility 0s 1s;
+  pointer-events: none !important;
+}
+#game.cleanRide > :is(header, footer, #spin, #guide, #bikeHud) * {
+  pointer-events: none !important;
 }
 #game.cruising #roadsideAction {
   display: none;
@@ -154,7 +165,7 @@
   font-size: 12px;
   touch-action: none;
 }
-#game:has(#toolRow:not([hidden])) :is(#quietHUD, #kmh, #roadsideAction) {
+#game:has(#toolRow:not([hidden])) :is(#kmh, #roadsideAction) {
   visibility: hidden;
 }
 #toolRow:not([hidden]) {

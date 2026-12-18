@@ -971,6 +971,7 @@ function turn(a) {
 leftCam.onclick = () => turn(-1);
 rightCam.onclick = () => turn(1);
 function camera(dt) {
+  easeRideCamera(dt);
   angle += (aim - angle) * (1 - Math.exp(-dt * 9));
   if (fps) {
     // Widen vertical framing smoothly near the landmark views on portrait screens.
@@ -1018,8 +1019,8 @@ function camera(dt) {
     eye.position.y += elevation(seatView?.z ?? player.y);
     eye.rotation.x += grade(player.y) * Math.cos(angle) * 0.8;
     if (mounted) {
-      eye.rotation.z = camBank;
-      eye.position.y += Math.sin(rollBike * 0.93) * 0.003;
+      eye.rotation.z = camBank * (1 - 0.65 * cinemaBlend);
+      eye.position.y += Math.sin(rollBike * 0.93) * 0.003 * (1 - cinemaBlend);
       if (rearView || keys.b) {
         eye.position.set(player.x, elevation(player.y) + 1.72, player.y);
         eye.rotation.set(-0.1, bikeYaw, 0, "YXZ");

@@ -17,7 +17,7 @@
     $("startTown").click();
     bikePin.z = -1015;
     bikePin.x = laneSample(1015);
-    startCruise(0, 6.4, true, false);
+    startCruise(0, 6.4, true);
   };
   $("venues").append($("switcher"), $("appPanel"));
 })();

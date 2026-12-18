@@ -566,7 +566,7 @@ function updateGuide() {
   if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
-  if (!hideMap && t - lastMap > 0.1) {
+  if (!hideMap && !rideQuiet && t - lastMap > 0.1) {
     paintMap(mini, false);
     guide.lastChild.textContent = "Peta · " + found.size + "/" + spots.length;
     lastMap = t;
