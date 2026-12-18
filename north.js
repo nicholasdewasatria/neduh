@@ -74,6 +74,7 @@ function sector(x, z, build, r = 35) {
   northParts.push({ x, z, build, r, mesh: null });
 }
 function streamNorth() {
+  roadsideFrame();
   for (const p of northParts) {
     const d = Math.hypot(player.x - p.x, player.y - p.z) - p.r;
     if (d < (player.y < -810 ? 72 : 100) && !p.mesh) {

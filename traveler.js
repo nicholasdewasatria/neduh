@@ -119,6 +119,7 @@ function createTraveler(look, studio = null) {
     piece(body, 0, 0.06, -0.452, 0.326, 0.193, 0.077, 0x5777a0);
     piece(body, 0, 0.32, -0.433, 0.086, 0.08, 0.023, gold);
   }
+  const helmetStart = parts.length;
   piece(head, 0, 0, 0, 0.435, 0.405, 0.41, skin);
   piece(head, 0, 0.28, -0.015, 0.49, style === 6 ? 0.132 : 0.185, 0.49, hair);
   piece(head, 0, 0.08, -0.143, 0.475, 0.25, 0.22, hair);
@@ -221,6 +222,7 @@ function createTraveler(look, studio = null) {
     piece(head, 0, 0.31, 0, 0.573, 0.09, 0.569, 0xe06e4d);
     piece(head, 0, 0.58, 0, 0.132, 0.093, 0.129, white);
   }
+  const helmetEnd = parts.length;
   if (bottom === 4) {
     piece(root, 0, 0.355, 0, 0.477, 0.324, 0.365, pants);
     piece(root, 0, 0.143, 0, 0.563, 0.243, 0.43, pants);
@@ -343,7 +345,7 @@ function createTraveler(look, studio = null) {
       return;
     }
     const open = studio ? show : carryingUmbrella(),
-      moving = distance > 0.0001 && distance < 1;
+      moving = !mounted && distance > 0.0001 && distance < 1;
     const ease = studio ? 1 : 1 - Math.exp(-dt * 13);
     const speed = moving ? distance / dt : 0;
     gait += ((moving ? 1 : 0) - gait) * ease;
@@ -427,24 +429,36 @@ function createTraveler(look, studio = null) {
         player.y,
       );
     if (!studio && mounted) {
-      root.rotation.y = bikeYaw;
-      root.position.y = 0.125;
-      root.position.z = -0.14 * Math.cos(bikeYaw);
-      root.position.x = -0.14 * Math.sin(bikeYaw);
+      // Pose in saddle coordinates. Both meshes share grade, yaw, bank and suspension.
+      mesh.position.copy(bike.position);
+      mesh.quaternion.copy(bike.quaternion);
+      root.rotation.y = 0;
+      root.position.set(0, 0.125 + byson.chassis.position.y, -0.175);
+      body.position.y = 0.69;
+      shade.visible = false;
       body.rotation.set(0.28, 0, 0);
       head.rotation.set(-0.26, 0, 0);
       for (const { hip, knee, arm, elbow } of limbs) {
-        hip.rotation.x = -1.25;
-        knee.rotation.x = 1.69;
-        arm.rotation.x = -1.38;
-        elbow.rotation.x = -0.59;
+        hip.position.x = Math.sign(hip.position.x) * 0.206;
+        hip.rotation.x = -1.14;
+        knee.rotation.x = 1.91;
+        arm.rotation.x = -1.12;
+        elbow.rotation.x = -0.68;
       }
     } else {
+      mesh.quaternion.identity();
+      for (const { hip } of limbs)
+        hip.position.x = Math.sign(hip.position.x) * 0.116;
       root.position.x = root.position.z = 0;
     }
     root.updateMatrixWorld();
     for (let i = 0; i < mesh.count; i++)
-      mesh.setMatrixAt(i, m.multiplyMatrices(parts[i].matrixWorld, base[i]));
+      mesh.setMatrixAt(
+        i,
+        !studio && mounted && i >= helmetStart && i < helmetEnd
+          ? m.makeScale(0, 0, 0)
+          : m.multiplyMatrices(parts[i].matrixWorld, base[i]),
+      );
     mesh.instanceMatrix.needsUpdate = true;
   }
   animate.dispose = () => {

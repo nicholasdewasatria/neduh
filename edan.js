@@ -453,8 +453,9 @@ function bikeFrame() {
   roadLight.position.copy(bike.position);
   roadLight.rotation.set(grade(bikePin.z), bikeYaw, 0);
   byson.helmet.visible = mounted && third && followDistance > 1.18;
-  byson.helmet.position.z = -0.14;
-  byson.chassis.position.y = mounted ? 0.012 * Math.sin(rollBike * 2) : 0;
+  byson.helmet.position.z = -0.02;
+  byson.chassis.position.y = mounted ? 0.005 * Math.sin(rollBike * 0.76) : 0;
+  byson.helmet.position.y = 1.43 + byson.chassis.position.y;
   for (const wheel of byson.tireGroups) wheel.rotation.x = rollBike;
   byson.spray.visible = mounted && third && Math.abs(speedBike) > 1;
   if (byson.spray.visible) {
