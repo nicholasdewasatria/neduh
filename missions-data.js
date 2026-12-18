@@ -1,5 +1,7 @@
 const stories = [
   {
+    // Keep its slot for saved stages, earned dyes and the EDAN map marker.
+    hidden: true,
     title: "Satu Payung Berdua",
     prize: "Merah delima",
     color: 0xec406b,
@@ -66,6 +68,7 @@ const complete = (i) => stages[i] === stories[i].steps.length;
 let activeQuest =
   Number.isInteger(oldJournal.active) &&
   stories[oldJournal.active] &&
+  !stories[oldJournal.active].hidden &&
   !complete(oldJournal.active)
     ? oldJournal.active
     : -1;

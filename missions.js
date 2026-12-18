@@ -25,11 +25,14 @@ function journal() {
   );
   entries.innerHTML =
     '<div class="taleTotal"><span>' +
-    stories.filter((_, i) => complete(i)).length +
-    " / 3 selesai</span><b>" +
+    stories.filter((q, i) => !q.hidden && complete(i)).length +
+    " / " +
+    stories.filter((q) => !q.hidden).length +
+    " selesai</span><b>" +
     total +
     " Tetes Hujan</b></div>";
   stories.forEach((q, i) => {
+    if (q.hidden) return;
     const done = complete(i),
       current = i === activeQuest,
       n = stages[i];

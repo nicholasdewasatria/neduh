@@ -638,6 +638,7 @@ function mapOpen() {
     let mark = -1,
       nearest = 4.5;
     badges.forEach(({ x, z }, i) => {
+      if (stories[i]?.hidden) return;
       if (i === activeQuest) [x, z] = objective();
       const d = Math.hypot(mx - x, mz - z);
       if (d < nearest) {

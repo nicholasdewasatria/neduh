@@ -76,7 +76,7 @@ function badgeFrame() {
     !mounted && eventMode === 2 && !startMenu.open && !stall.open && !rest;
   if (show && !hintSeen) {
     hintSeen = true;
-    say("Cari !  ?  ✦ untuk misi. Ikon motor oranye menandai EDAN.", 3200);
+    say("Ikon motor oranye menandai EDAN. Misi opsional ada di ? dan ✦.", 3200);
     try {
       localStorage.setItem("neduh.hint", "yes");
     } catch {}
@@ -84,7 +84,10 @@ function badgeFrame() {
   badges.forEach(({ x, z, sprite, circle }, i) => {
     const d = Math.hypot(player.x - x, player.y - z);
     sprite.visible = circle.visible =
-      show && d < 36 && !(i < 3 && (complete(i) || activeQuest >= 0));
+      show &&
+      !stories[i]?.hidden &&
+      d < 36 &&
+      !(i < 3 && (complete(i) || activeQuest >= 0));
     if (!sprite.visible) return;
     sprite.position.set(x, elevation(z) + 2.32 + 0.12 * Math.sin(t * 2 + i), z);
     sprite.scale.setScalar(fps ? clamp(d * 0.084, 0.66, 1.55) : 2);
@@ -95,6 +98,7 @@ function badgeFrame() {
 function badgeMap(c, big) {
   const r = big ? 4.25 : 2.8;
   badges.forEach(({ x, z, plate }, i) => {
+    if (stories[i]?.hidden) return;
     if (i < 3 && i === activeQuest) [x, z] = objective();
     c.drawImage(
       i < 3 && complete(i) ? checked.plate : plate,
@@ -109,7 +113,10 @@ function badgePrompt() {
   if (activeQuest >= 0 || rest) return -1;
   return badges.findIndex(
     ({ x, z }, i) =>
-      i < 3 && !complete(i) && Math.hypot(player.x - x, player.y - z) < 1.85,
+      i < 3 &&
+      !stories[i].hidden &&
+      !complete(i) &&
+      Math.hypot(player.x - x, player.y - z) < 1.85,
   );
 }
 function showStory(i) {

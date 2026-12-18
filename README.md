@@ -66,7 +66,8 @@ Pemandangan dibagi per ruas dan dilepas saat sudah jauh. Mode sentuh membatasi p
 
 Di edisi 3D, pilih **Menu > Jurnal misi > Mulai misi**. Ikuti rute, lalu ketuk aksi atau tekan E. Ketuk petunjuk di layar untuk membuka jurnal, melanjutkan navigasi, atau menjeda misi. Progres disimpan di browser setiap selesai satu tahap.
 
-- **Satu Payung Berdua** memberi 30 Tetes Hujan dan payung Merah delima. Temani Nara ke stasiun dengan payung terbuka.
+Misi bersifat opsional. Untuk berkendara bebas, pilih **EDAN → Naik EDAN → Naik motor**. Progres dan hadiah misi lama tetap tersimpan saat misi tersebut disembunyikan.
+
 - **Kucing Pembawa Bintang** memberi 100 tetes dan payung Pendar mint. Ikuti kucing dan pulangkan bintang.
 - **Kereta 00:00** memberi 100 tetes dan payung Biru tengah malam. Periksa mesin tiket, tunggu di bangku Peron 1, lalu ambil cap saat pintu kereta biru terbuka. Waktu tengah malam hanya berlaku selama adegan di stasiun.
 
