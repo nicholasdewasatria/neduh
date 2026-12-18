@@ -35,6 +35,17 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 
 - Buka **Menu > Payung** untuk membuka atau menutup payung di ketiga sudut pandang. Pilihan tersimpan di perangkat. Saat berteduh di area beratap, payung disimpan sementara dan suara tetesan pada payung berhenti.
 
+## EDAN dan Keliling Jogja
+
+Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk **Naik EDAN** lalu pilih berkendara bebas, Santai, atau Midnight Challenge. Setiap putaran dimulai di dekat Tugu. Misi jalan kaki dijeda saat mengambil motor dan dapat dilanjutkan lewat jurnal.
+
+- Tahan **Gas**, geser sisi kiri untuk berbelok, dan gunakan **Rem** untuk berhenti. Tahan rem saat berhenti untuk mundur. Di desktop gunakan WASD atau panah, C untuk kamera dan E untuk turun.
+- Lewati 14 gerbang. Perlambat di Stasiun Tugu, UII dan titik pulang. Mode Santai tanpa batas waktu. Midnight Challenge berdurasi lima menit. Pilih **Turun** untuk membatalkan putaran.
+- Gerbang bernilai 100 poin. Bonus paket 250 poin jika diantar dalam 55 detik atau dalam mode Santai. Kunang-kunang memberi 500 poin. Benturan mengurangi 50 poin dan putaran bersih memberi bonus 500.
+- Di sisi barat Tugu saat jam permainan menunjukkan 00:00, ikuti pengendara biru ke tiga gerbang Jalan yang Hilang untuk bonus 300 poin. Kembali ke angkringan untuk menyelesaikan putaran.
+- Finish membuka penyimpanan titik parkir di browser. Raih 1.500 poin untuk Jaket riding di Karakter, 2.000 untuk cat merah, putaran bersih untuk helm retro, dan ketiga gerbang rahasia untuk Midnight Purple. Lengkapi semuanya dan tamatkan tantangan waktu untuk Golden Edition. Pilih warna dan helm dari Garasi EDAN di bawah pilihan mode.
+- Tanda seru, tanda tanya dan bintang di jalan atau peta membuka detail misi. Tanda centang di peta menunjukkan misi selesai.
+
 ## Jurnal misi
 
 Di edisi 3D, pilih **Menu > Jurnal misi > Mulai misi**. Ikuti rute, lalu ketuk aksi atau tekan E. Ketuk petunjuk di layar untuk membuka jurnal, melanjutkan navigasi, atau menjeda misi. Progres disimpan di browser setiap selesai satu tahap.

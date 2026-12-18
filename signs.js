@@ -15,7 +15,25 @@ function makeBadge(x, z, symbol, color) {
   c.fillStyle = color;
   c.font = "bold 55px monospace";
   c.textAlign = "center";
-  c.fillText(symbol, 48, 59);
+  if (symbol === "E") {
+    for (const x of [27, 69]) {
+      c.beginPath();
+      c.arc(x, 49, 10, 0, 2 * Math.PI);
+      c.stroke();
+    }
+    c.beginPath();
+    c.moveTo(27, 49);
+    c.lineTo(38, 34);
+    c.lineTo(54, 34);
+    c.lineTo(44, 49);
+    c.closePath();
+    c.moveTo(69, 49);
+    c.lineTo(54, 23);
+    c.lineTo(45, 23);
+    c.moveTo(38, 34);
+    c.lineTo(26, 34);
+    c.stroke();
+  } else c.fillText(symbol, 48, 59);
   c.beginPath();
   c.moveTo(34, 79);
   c.lineTo(62, 79);
@@ -37,6 +55,7 @@ function makeBadge(x, z, symbol, color) {
     }),
   );
   circle.rotation.x = -Math.PI / 2;
+  circle.visible = sprite.visible = false;
   scene.add(circle, sprite);
   const item = { x, z, sprite, circle, plate };
   badges.push(item);
@@ -57,7 +76,7 @@ function badgeFrame() {
     !mounted && eventMode === 2 && !startMenu.open && !stall.open && !rest;
   if (show && !hintSeen) {
     hintSeen = true;
-    say("Cari tanda !  ?  ✦ untuk misi, atau buka Menu › Jurnal misi.", 3200);
+    say("Cari !  ?  ✦ untuk misi. Ikon motor oranye menandai EDAN.", 3200);
     try {
       localStorage.setItem("neduh.hint", "yes");
     } catch {}

@@ -460,13 +460,19 @@ function mapOpen() {
     const r = atlas.getBoundingClientRect();
     const mx = ((e.clientX - r.left) / r.width - 0.5) * 160;
     const mz = 26 + ((e.clientY - r.top) / r.height - 0.5) * 208;
-    const mark = badges.findIndex(({ x, z }, i) => {
+    let mark = -1,
+      nearest = 4.5;
+    badges.forEach(({ x, z }, i) => {
       if (i === activeQuest) [x, z] = objective();
-      return Math.hypot(mx - x, mz - z) < 4.5;
+      const d = Math.hypot(mx - x, mz - z);
+      if (d < nearest) {
+        nearest = d;
+        mark = i;
+      }
     });
     if (mark === 3) {
       panel.close();
-      route(bikePin.x, bikePin.z);
+      edanKey.click();
       return;
     }
     if (mark >= 0 && mark < 3) {

@@ -394,6 +394,7 @@ view.onpointermove = (e) => {
     n = Math.hypot(x, y);
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
+  if (mounted) stick[0] = clamp(x / 48, -1, 1);
   if (e.pointerType === "touch") {
     running = n >= 46;
     pad.classList.toggle("fast", running);
@@ -612,6 +613,7 @@ function frame(now) {
   }
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
   streetSound(mounted ? 0 : distance);
+  secretTick(dt);
   bikeFrame();
   paintSpecialTrain();
   platformFrame(dt);
@@ -626,8 +628,13 @@ function frame(now) {
   draw();
   switchAfterDraw();
   updateHUD(now);
-  const minutes =
-    midnight() && railActive
+  const minutes = runBike
+    ? runBike.index >= 13
+      ? 0
+      : runBike.index >= 11
+        ? 1439
+        : 1350 + Math.floor(runBike.index * 8)
+    : midnight() && railActive
       ? railTime < 6
         ? 1439
         : 0

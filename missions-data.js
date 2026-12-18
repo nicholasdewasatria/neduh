@@ -86,3 +86,23 @@ function saveJournal() {
 function dyeAvailable(i) {
   return i < 8 || complete(i - 8);
 }
+
+const recordBike = "neduh.edan.v1";
+let historyBike = { wins: 0, fast: 0, high: 0, clean: false };
+try {
+  Object.assign(historyBike, JSON.parse(localStorage.getItem(recordBike)));
+} catch {}
+function saveBike() {
+  try {
+    localStorage.setItem(recordBike, JSON.stringify(historyBike));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function wearable(key, i) {
+  return key === "top" && i === 7
+    ? historyBike.high >= 1500
+    : key !== "rain" || dyeAvailable(i);
+}

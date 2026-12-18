@@ -74,6 +74,13 @@ function createTraveler(look, studio = null) {
       piece(body, s * 0.123, 0.02, 0, 0.039, 0.52, 0.335, trim);
       piece(body, 0, 0.24 + s * 0.12, 0, 0.464, 0.045, 0.339, trim);
     }
+  if (top === 7) {
+    piece(body, 0, 0.055, 0, 0.475, 0.235, 0.344, 0x282839);
+    piece(body, 0, 0.39, 0, 0.473, 0.034, 0.35, 0xffb635);
+    piece(body, 0, 0, 0.176, 0.02, 0.54, 0.02, 0xd4dae7);
+    for (const side of [-1, 1])
+      piece(body, 0.245 * side, 0.404, 0, 0.159, 0.132, 0.36, ink);
+  }
   if (top === 5)
     for (const h of [0.265, 0.33])
       piece(body, 0, h, 0, 0.467, 0.035, 0.335, accent);

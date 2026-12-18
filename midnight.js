@@ -16,19 +16,6 @@ const circuit = [
   [-4.65, 16, "Kembalikan EDAN", true],
 ];
 let runBike = null;
-const recordBike = "neduh.edan.v1";
-let historyBike = { wins: 0, fast: 0, high: 0, clean: false };
-try {
-  Object.assign(historyBike, JSON.parse(localStorage.getItem(recordBike)));
-} catch {}
-function saveBike() {
-  try {
-    localStorage.setItem(recordBike, JSON.stringify(historyBike));
-    return true;
-  } catch {
-    return false;
-  }
-}
 const waypoint = makeBadge(0, 0, "⚑", "#66ffc0");
 badges.pop();
 waypoint.circle.scale.setScalar(2.36);
@@ -52,7 +39,7 @@ function displayTime(s) {
 function addRides() {
   const controls = document.createElement("div");
   controls.innerHTML =
-    '<h3>Keliling Jogja</h3><p>“Wis suwe ora tak ajak muter Jogja. Tulung diajak mlaku-mlaku sedhela.”</p><button id="casualRide">Santai <small>Tanpa batas waktu</small></button><button id="timedRide">Midnight Challenge <small>5 menit</small></button><p>Ikuti panah. Masuk lingkaran hijau, lalu rem di titik antar paket, UII dan garis akhir. Turun untuk mengakhiri perjalanan.</p><p id="bikeBest"></p>';
+    '<h3>Keliling Jogja</h3><p>“Wis suwe ora tak ajak muter Jogja. Tulung diajak mlaku-mlaku sedhela.”</p><button id="casualRide">Santai <small>Tanpa batas waktu</small></button><button id="timedRide">Midnight Challenge <small>5 menit</small></button><p>Bonus paket jika sampai dalam 55 detik di mode tantangan. Saat jam 00:00, cari pengendara biru di barat Tugu.</p><p>Ikuti panah. Masuk lingkaran hijau, lalu rem di titik antar paket, UII dan garis akhir. Turun untuk mengakhiri perjalanan.</p><p id="bikeBest"></p>';
   $("mount").after(controls);
   $("bikeBest").textContent =
     "Rekor " +
@@ -98,6 +85,13 @@ function rideMap(c) {
   for (let i = runBike.index; i < circuit.length; i++)
     c.lineTo(circuit[i][0], circuit[i][1]);
   c.stroke();
+  if (secret) {
+    c.strokeStyle = "#62beff";
+    c.beginPath();
+    c.moveTo(-7, 0);
+    c.lineTo(-34, 0);
+    c.stroke();
+  }
   const [x, z] = circuit[runBike.index];
   c.fillStyle = "#a6ffd1";
   c.fillRect(x - 2, z - 2, 4, 4);
@@ -165,6 +159,10 @@ function raceTick(dt) {
     r.points += 500;
     message = "Kunang-kunang emas · +600";
   }
+  if (r.index === 13) {
+    startSecret();
+    return;
+  }
   chime(true);
   if (r.index === circuit.length) return finishRide(true);
   say(message, 1450);
@@ -178,6 +176,7 @@ function finishRide(won) {
   if (won) {
     if (!r.hits) r.points += 500;
     historyBike.wins++;
+    historyBike.park = [bikePin.x, bikePin.z, bikeYaw];
     historyBike.high = Math.max(historyBike.high, r.points);
     if (!r.hits) historyBike.clean = true;
     if (r.timed && (!historyBike.fast || r.elapsed < historyBike.fast))
@@ -199,6 +198,20 @@ function finishRide(won) {
     " benturan" +
     (!r.hits && won ? " · Bonus bersih +500" : "") +
     (saveBike() ? "" : " · Gagal menyimpan rekor");
+  if (won) {
+    const unlock = document.createElement("p");
+    unlock.textContent =
+      "Hadiah aktif · " +
+      [
+        "Parkir permanen",
+        historyBike.clean && "Helm retro",
+        historyBike.high >= 1500 && "Jaket riding",
+        ...paints.slice(1).map(([name, , , ok]) => ok() && name),
+      ]
+        .filter(Boolean)
+        .join(" · ");
+    $("rideSummary").after(unlock);
+  }
   $("againBike").onclick = () => startCircuit(r.timed);
   $("returnWalk").onclick = () => panel.close();
   panel.showModal();

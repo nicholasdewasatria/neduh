@@ -102,3 +102,22 @@
   top: 44%;
   bottom: auto;
 }
+
+#garage i {
+  display: inline-block;
+  height: 14px;
+  width: 14px;
+  margin-right: 7px;
+  border-radius: 4px;
+  border: 1px solid #c9d9f6;
+}
+#garage button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#garage button {
+  font-size: 14px;
+}
+#garage small {
+  font-size: 12px;
+}

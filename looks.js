@@ -16,6 +16,7 @@ const optionsLook = {
     "Jas hujan",
     "Sweater",
     "Batik",
+    "Jaket riding",
   ],
   bottom: ["Jeans", "Kargo", "Celana pendek", "Chino", "Rok panjang"],
   shoe: ["Sneakers", "Boots", "Sandal", "Sepatu sekolah"],
@@ -53,10 +54,7 @@ function cleanLook(value) {
   for (const [key, items] of Object.entries(choicesLook)) {
     const i = value?.[key];
     result[key] =
-      Number.isInteger(i) &&
-      i >= 0 &&
-      i < items.length &&
-      (key !== "rain" || dyeAvailable(i))
+      Number.isInteger(i) && i >= 0 && i < items.length && wearable(key, i)
         ? i
         : 0;
   }

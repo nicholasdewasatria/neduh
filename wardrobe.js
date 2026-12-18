@@ -157,9 +157,7 @@ $("saveLook").onclick = () => {
 };
 $("shuffleLook").onclick = () => {
   for (const [key, values] of Object.entries(choicesLook)) {
-    const ids = values
-      .map((_, i) => i)
-      .filter((i) => key !== "rain" || dyeAvailable(i));
+    const ids = values.map((_, i) => i).filter((i) => wearable(key, i));
     draftLook[key] = ids[Math.floor(Math.random() * ids.length)];
   }
   rebuildLook();
@@ -220,7 +218,9 @@ function listFields() {
       const select = document.createElement("select");
       select.id = "style-" + key;
       label.htmlFor = select.id;
-      optionsLook[key].forEach((name, i) => select.add(new Option(name, i)));
+      optionsLook[key].forEach((name, i) => {
+        if (wearable(key, i)) select.add(new Option(name, i));
+      });
       select.value = draftLook[key];
       select.onchange = () => {
         draftLook[key] = +select.value;

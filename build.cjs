@@ -90,7 +90,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("edan.js") +
           "\n" +
-          read("midnight.js")
+          read("midnight.js") +
+          "\n" +
+          read("edan-rewards.js")
         : source,
       resolveDir: process.cwd(),
     },

@@ -31,8 +31,7 @@ let bikeYaw = 0,
   gas = false,
   brake = false,
   rollBike = 0,
-  leanBike = 0,
-  paintBike = 0;
+  leanBike = 0;
 const blackBike = 0x191b24,
   edgeBike = 0x464855,
   metalBike = 0xa4aab6;
@@ -204,6 +203,26 @@ function buildByson() {
   return { helmet, spray, tireGroups, chassis, body, paint };
 }
 const byson = buildByson();
+// Soft pools on wet asphalt without dynamic lights or shadow maps.
+const roadLight = new T.Group();
+scene.add(roadLight);
+const lightTex = tex;
+for (const front of [true, false]) {
+  const patch = new T.Mesh(
+    new T.PlaneGeometry(front ? 3.4 : 0.85, front ? 5.5 : 1.7),
+    new T.MeshBasicMaterial({
+      map: lightTex,
+      color: front ? 0xffdc90 : 0xff1d26,
+      transparent: true,
+      depthWrite: false,
+      opacity: front ? 0.24 : 0.49,
+      blending: T.AdditiveBlending,
+    }),
+  );
+  patch.rotation.x = -Math.PI / 2;
+  patch.position.set(0, 0.026, front ? 3.65 : -1.46);
+  roadLight.add(patch);
+}
 addEventListener("blur", () => {
   gas = brake = false;
   speedBike = 0;
@@ -242,6 +261,7 @@ function rideMenu() {
     '<p>Yamaha Byson FI 2016 · Black Fighter<br>AB 5033 UY</p><button id="mount">Naik motor</button><p>Tahan Gas dan geser sisi kiri untuk berbelok. Tahan Rem saat berhenti untuk mundur. Di komputer gunakan WASD atau panah, C untuk kamera, E untuk turun.</p>';
   $("mount").onclick = mountBike;
   addRides();
+  garage();
   panel.showModal();
   panel.scrollTop = 0;
 }
@@ -257,6 +277,7 @@ function mountBike() {
   player.x = bikePin.x;
   player.y = bikePin.z;
   speedBike = 0;
+  player.phase = 0;
   gas = brake = false;
   heading = bikeYaw;
   perspective(true, false, false, true);
@@ -277,6 +298,11 @@ function parkBike() {
         false;
   }
   pauseWalk();
+  hideSecret();
+  if (historyBike.wins) {
+    historyBike.park = [bikePin.x, bikePin.z, bikeYaw];
+    saveBike();
+  }
   mounted = gas = brake = false;
   speedBike = leanBike = 0;
   game.classList.remove("riding");
@@ -325,7 +351,27 @@ function drive(dt) {
     const d = (speedBike * dt) / steps,
       x = player.x + Math.sin(bikeYaw) * d,
       z = player.y + Math.cos(bikeYaw) * d;
-    if (!free(x, z)) {
+    const obstacle = traffic.find(
+      ({ mesh }) =>
+        mesh.visible &&
+        Math.abs(mesh.position.x - x) < 0.84 &&
+        Math.abs(mesh.position.z - z) < 0.84,
+    );
+    if (obstacle) {
+      bikeBump();
+      const side = obstacle.vertical ? "x" : "z";
+      const offset = (side === "x" ? x : z) - obstacle.mesh.position[side];
+      const moveAside = (offset < 0 ? -1 : 1) * (0.86 - Math.abs(offset));
+      const dx = side === "x" ? moveAside : 0,
+        dz = side === "z" ? moveAside : 0;
+      if (free(x + dx, z + dz)) {
+        player.x = bikePin.x = x + dx;
+        player.y = bikePin.z = z + dz;
+        speedBike *= 0.7;
+        continue;
+      }
+    }
+    if (!free(x, z) || obstacle) {
       bikeBump();
       speedBike = 0;
       break;
@@ -372,6 +418,7 @@ function bikeFrame() {
   bike.visible =
     eventMode === 2 &&
     Math.hypot(player.x - bikePin.x, player.y - bikePin.z) < 48;
+  roadLight.visible = mounted;
   if (!bike.visible) return;
   bike.position.set(
     bikePin.x,
@@ -379,7 +426,10 @@ function bikeFrame() {
     bikePin.z,
   );
   bike.rotation.set(0, bikeYaw, leanBike, "YXZ");
-  byson.helmet.visible = mounted && third;
+  roadLight.position.copy(bike.position);
+  roadLight.rotation.y = bikeYaw;
+  byson.helmet.visible = mounted && third && followDistance > 1.18;
+  byson.helmet.position.z = -0.14;
   byson.chassis.position.y = mounted ? 0.012 * Math.sin(rollBike * 2) : 0;
   for (const wheel of byson.tireGroups) wheel.rotation.x = rollBike;
   byson.spray.visible = mounted && third && Math.abs(speedBike) > 1;
