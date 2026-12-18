@@ -113,6 +113,7 @@ function streetFrame() {
       z = vertical ? d * s : -d * (2.58 + bend);
     const ahead = d * (vertical ? player.y - z : player.x - x);
     const pedestrian =
+      !mounted &&
       ahead > 0 &&
       ahead < 5.8 &&
       Math.abs(vertical ? player.x - x : player.y - z) < 1.7;

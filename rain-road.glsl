@@ -61,6 +61,7 @@ void main(){
   if(p.y < -163.){
     float side=abs(p.x-road.x);
     float verge=smoothstep(road.y-.15,road.y,side);
+    if(abs(p.y+1400.)<4.&&p.x>road.x&&p.x<road.x+35.)verge=0.;
     float stripe=abs(side-road.y+.48);
     float mark=1.-smoothstep(.045,.1+min(.3,dist*.005),stripe);
     if(mod(-p.y,6.)<2.8)mark+=1.-smoothstep(.04,.1,side);
@@ -72,5 +73,18 @@ void main(){
    if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
   }
   if(street&&haze>0.)c=mix(c,vec3(.412,.498,.62),smoothstep(6.,fogRange,dist)*min(1.,haze*3.));
+  if(p.y>124.){
+    float side=abs(p.x);
+    if(p.y<360.){
+      float w=(p.y>198.&&p.y<262.)?15.:6.;
+      if(side>w)c=vec3(.065,.16,.125)*(.74+.4*pool);
+      if(abs(side-w+.28)<.075)c=vec3(.51,.48,.38);
+    }else{
+      float surf=p.y-398.+sin(tick*.9+pool*.65)*1.55+pool*.65;
+      c=mix(c,vec3(.33,.255,.21)*(.86+.3*pool),.78);
+      if(surf>0.)c=vec3(.04,.13,.22)+wave*.09+light*.38+vec3(.31,.33,.4)*pow(max(0.,cos(surf*1.26+wave*2.2+tick*1.2)),12.);
+      if(abs(surf)<.36)c+=vec3(.46,.53,.6);
+    }
+  }
   gl_FragColor=vec4(c,1.);
 }

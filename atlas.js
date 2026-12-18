@@ -333,9 +333,31 @@ spots.push(
   [9, -2234, "Gardu Pandang", "Duduk melihat kota", "Lampu Jogja di kejauhan."],
   [0, -2257, "Pos Merapi", "Lihat Merapi", "Merapi terlihat di antara kabut."],
 );
+spots.push([
+  -135,
+  -60,
+  "Fotokopi",
+  "Tanya penjaga",
+  "Flashdisk mahasiswa ada di meja kasir.",
+]);
+spots.push(
+  [0, 164, "Titik Nol KM", "Lihat fasad", "Lampu gedung memantul di jalan."],
+  [
+    0,
+    230,
+    "Alun-alun Kidul",
+    "Lewati beringin",
+    "Kamu berjalan di antara dua beringin.",
+  ],
+  [0, 392, "Parangtritis", "Duduk di pasir", "Suara ombak di kejauhan."],
+);
 let northPage = 0;
 function mapCenter() {
-  return northPage === 0 ? 26 : -89 - 290 * (northPage - 1);
+  return northPage === -1
+    ? 258
+    : northPage === 0
+      ? 26
+      : -89 - 290 * (northPage - 1);
 }
 const mapPages = Math.ceil((northEnd - 245) / 290) + 2;
 // East-facing landmarks are viewed from the opposite curb, looking west.
@@ -359,6 +381,11 @@ tours.push(
   ["Telaga Putri", 5, -2132, -1.57, -0.13, "#8bdaff"],
   ["Gardu", 9, -2234, -1.57, -0.18, "#ffcd70"],
 );
+tours.push(
+  ["Nol KM", 0, 164, -Math.PI / 2, 0.16, "#ffda99"],
+  ["Alkid", 0, 216, Math.PI, 0.12, "#8feaaf"],
+  ["Pantai", 0, 392, Math.PI, -0.14, "#a0deff"],
+);
 const tourLabels = [
   [28, -36],
   [0, -10],
@@ -372,6 +399,9 @@ const tourLabels = [
   [0, -1596],
   [0, -2132],
   [0, -2234],
+  [0, 164],
+  [0, 216],
+  [0, 392],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -529,7 +559,10 @@ let lastMap = -1;
 function updateGuide() {
   const active = eventMode === 2;
   switchView.hidden = !active;
-  const hideMap = !active || (!path.length && !runBike) || rest;
+  const hideMap =
+    !active ||
+    (!path.length && !runBike && !(mounted && edge(player.x, player.y))) ||
+    rest;
   if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
@@ -552,9 +585,12 @@ function updateGuide() {
   if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
 }
 function mapOpen() {
-  northPage = edge(player.x, player.y)
-    ? Math.max(1, 1 + Math.round((-player.y - 89) / 290))
-    : 0;
+  northPage =
+    player.y > 123
+      ? -1
+      : edge(player.x, player.y)
+        ? Math.max(1, 1 + Math.round((-player.y - 89) / 290))
+        : 0;
   if (mounted) return;
   if (eventMode !== 2 || rest) return;
   pauseWalk();
@@ -563,7 +599,7 @@ function mapOpen() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<button id="mapZone">Peta utara</button><div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
+    '<button id="southZone">Selatan · Pantai</button><button id="mapZone">Peta utara</button><div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
   tours.forEach(([label, , , , , color], i) => {
     const b = document.createElement("button");
     b.textContent = label;
@@ -572,9 +608,14 @@ function mapOpen() {
     $("tourKeys").append(b);
   });
   const atlas = $("atlas");
+  $("southZone").onclick = () => {
+    northPage = northPage === -1 ? 0 : -1;
+    labelMap();
+    paintMap(atlas.getContext("2d"), true);
+  };
   const labelMap = () =>
     ($("mapZone").textContent =
-      northPage === mapPages - 1
+      northPage === -1 || northPage === mapPages - 1
         ? "Lihat pusat kota"
         : northPage
           ? "Lebih utara ↑ · " + (northPage + 1) + "/" + (mapPages - 1)

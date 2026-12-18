@@ -837,10 +837,10 @@ const floorMat = new T.ShaderMaterial({
 });
 const floor = new T.Mesh(roadSurface(), floorMat);
 function roadSurface() {
-  const length = Math.ceil((northEnd + 380) / 4) * 4;
+  const length = Math.ceil((northEnd + 730) / 4) * 4;
   const geo = new T.PlaneGeometry(540, length, 3, length / 4);
   geo.rotateX(-Math.PI / 2);
-  geo.translate(0, 0, 210 - length / 2);
+  geo.translate(0, 0, 560 - length / 2);
   const p = geo.attributes.position,
     line = [];
   for (let i = 0; i < p.count; i++) {
@@ -911,13 +911,47 @@ const drizzle = Array.from({ length: 900 }, () => [
   rand() * 24,
   rand() * 52 - 26,
 ]);
+let renderBudget = 720000,
+  perfStart = 0,
+  perfCount = 0;
+function adaptPhone(now) {
+  if (
+    !touch ||
+    rest ||
+    panel.open ||
+    drawer.open ||
+    startMenu.open ||
+    document.hidden ||
+    low ||
+    !fps
+  ) {
+    perfStart = now;
+    perfCount = 0;
+    return;
+  }
+  perfCount++;
+  if (now - perfStart < 3800) return;
+  const measured = (perfCount * 1000) / (now - perfStart);
+  perfStart = now;
+  perfCount = 0;
+  const next = clamp(
+    renderBudget + (measured < 24 ? -90000 : measured > 28 ? 45000 : 0),
+    450000,
+    720000,
+  );
+  if (renderBudget !== next) {
+    renderBudget = next;
+    resize();
+    mirrorTick = -1;
+  }
+}
 function resize() {
   W = game.clientWidth;
   H = game.clientHeight;
   ratio = Math.min(
     devicePixelRatio,
     1.5,
-    Math.sqrt((low ? 360000 : touch ? 720000 : 1460000) / (W * H)),
+    Math.sqrt((low ? 360000 : touch ? renderBudget : 1460000) / (W * H)),
   );
   renderer.setSize(Math.floor(W * ratio), Math.floor(H * ratio), false);
   const fraction = low ? 0.32 : touch ? 0.44 : 0.54;
@@ -1066,6 +1100,12 @@ function move(dt) {
   const len = speed * dt;
   if (auto) {
     let [x, y] = path.at(-1);
+    if (fps && edge(player.x, player.y) && !lookDrag && path.length > 6) {
+      const [u, w] = path.at(-7);
+      const diff = Math.atan2(player.x - u, player.y - w) - aim;
+      aim +=
+        Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 3));
+    }
     dx = x - player.x;
     dy = y - player.y;
     if (Math.hypot(dx, dy) <= len) {

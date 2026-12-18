@@ -103,6 +103,17 @@
   bottom: auto;
 }
 
+#ride-mountain,
+#ride-fog {
+  color: #9ceddc;
+}
+#entries details {
+  padding: 14px 10px;
+  color: #ffd78d;
+}
+#entries summary {
+  cursor: pointer;
+}
 #garage i {
   display: inline-block;
   height: 14px;

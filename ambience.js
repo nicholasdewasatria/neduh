@@ -77,7 +77,8 @@ function streetSound(distance) {
   if (!ac) return;
   if (windLevel)
     windLevel.gain.setTargetAtTime(
-      clamp((-player.y - 166) / 560, 0, 1) * 1.1 +
+      clamp((player.y - 340) / 48, 0, 1) * (1.4 + Math.sin(t * 0.9) * 0.48) +
+        clamp((-player.y - 166) / 560, 0, 1) * 1.1 +
         Math.max(0, 1 - Math.abs(player.y + 438) / 24) * 1.6,
       ac.currentTime,
       0.35,

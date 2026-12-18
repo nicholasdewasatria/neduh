@@ -1,6 +1,18 @@
 // A plaza overlooking the valley, with warm street lights beyond the railing.
+sector(ridge(-1400) + 20, -1400, () => {
+  const y = elevation(-1400);
+  for (let j = 0; j < 6; j++)
+    for (const s of [-1, 1]) {
+      const x = ridge(-1400) + 8 + 5 * j;
+      box(x, y - 0.7, -1400 + s * 3, 0.16, 1.8, 0.16, 0x328bfd);
+      box(x, y + 1.1, -1400 + s * 3, 0.4, 0.4, 0.4, cyan);
+    }
+});
+streetBoard("FOTOKOPI", -132, -60, -1.57);
+batch();
 const mistBand = new T.Fog(0x697f9e, 9, 58);
 function summitWeather() {
+  leafFrame();
   const z = player.y;
   const rising = clamp((-z - 680) / 440, 0, 1);
   const clearing = clamp((-z - 2040) / 150, 0, 1);

@@ -189,9 +189,18 @@ function interact(skipBadge = false) {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
   if (railAction(near, fresh)) return;
-  if (["Telaga Putri", "Gardu Pandang", "Pos Pinus"].includes(spots[near][2])) {
+  if (
+    ["Telaga Putri", "Gardu Pandang", "Pos Pinus", "Parangtritis"].includes(
+      spots[near][2],
+    )
+  ) {
     if (fps) {
-      aim = near >= 0 && player.y < -2000 ? -Math.PI / 2 : 0;
+      aim =
+        player.y > 360
+          ? Math.PI
+          : near >= 0 && player.y < -2000
+            ? -Math.PI / 2
+            : 0;
       pitch = player.y < -2000 ? -0.18 : 0;
     }
     relax();
@@ -620,6 +629,7 @@ function frame(now) {
       move(dt);
   }
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
+  rideProgress(distance);
   streetSound(mounted ? 0 : distance);
   secretTick(dt);
   bikeFrame();
@@ -636,17 +646,22 @@ function frame(now) {
   draw();
   switchAfterDraw();
   updateHUD(now);
-  const minutes = runBike
-    ? runBike.index >= 13
-      ? 0
-      : runBike.index >= 11
-        ? 1439
-        : 1350 + Math.floor(runBike.index * 8)
-    : midnight() && railActive
-      ? railTime < 6
-        ? 1439
-        : 0
-      : (1350 + Math.floor(t / 60)) % 1440;
+  adaptPhone(now);
+  const minutes = runBike?.id
+    ? runBike.id === "fog"
+      ? 60 + Math.min(119, Math.floor(runBike.elapsed / 6))
+      : (1350 + Math.floor(runBike.elapsed / 2)) % 1440
+    : runBike
+      ? runBike.index >= 13
+        ? 0
+        : runBike.index >= 11
+          ? 1439
+          : 1350 + Math.floor(runBike.index * 8)
+      : midnight() && railActive
+        ? railTime < 6
+          ? 1439
+          : 0
+        : (1350 + Math.floor(t / 60)) % 1440;
   clock.textContent =
     String(Math.floor(minutes / 60)).padStart(2, "0") +
     ":" +

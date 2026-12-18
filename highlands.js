@@ -48,6 +48,27 @@ function cabin(x, z, paint) {
     box(x, h + 1, z + s * 5.02, 5, 1.6, 0.1, gold);
   }
 }
+const driftLeaves = new T.InstancedMesh(cube, material, 18);
+driftLeaves.frustumCulled = false;
+cityGroup.add(driftLeaves);
+function leafFrame() {
+  driftLeaves.visible = player.y < -185 && player.y > -2080 && fps;
+  if (!driftLeaves.visible) return;
+  for (let i = 0; i < 18; i++) {
+    const z = player.y + ((i * 8.33 + player.y + 12000) % 30) - 15;
+    const age = (t * 0.18 + i * 0.57) % 1;
+    m.makeRotationY(i + t).scale(v(0.13, 0.024, 0.08));
+    m.setPosition(
+      ridge(z) + Math.sin(i * 47) * 6 + Math.sin(i + t * 2) * 0.83,
+      elevation(z) + 6 * (1 - age),
+      z,
+    );
+    driftLeaves.setMatrixAt(i, m);
+  }
+  driftLeaves.instanceMatrix.needsUpdate = true;
+}
+for (let i = 0; i < 18; i++)
+  driftLeaves.setColorAt(i, new T.Color(i % 2 ? 0x95af52 : 0xc58232));
 for (let start = 168; start < northEnd; start += 48) {
   sector(
     ridge(-start - 24),
@@ -59,6 +80,7 @@ for (let start = 168; start < northEnd; start += 48) {
           y = elevation(z),
           w = roadWidth(z);
         for (const s of [-1, 1]) {
+          if (Math.abs(i - 1400) < 8 && s === 1) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (i >= 2200 || (s === 1 && i >= 2100)) continue;
           if (

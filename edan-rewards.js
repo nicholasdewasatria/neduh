@@ -81,7 +81,7 @@ function garage() {
 function restorePark() {
   const p = historyBike.park;
   if (
-    historyBike.wins &&
+    (historyBike.wins || historyBike.medals?.parked) &&
     Array.isArray(p) &&
     p.length === 3 &&
     p.every(Number.isFinite) &&

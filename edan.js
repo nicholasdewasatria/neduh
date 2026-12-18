@@ -5,6 +5,15 @@ const edanKey = action(
   "EDAN",
   () => {
     if (bikeNear() && activeQuest < 0) return rideMenu();
+    if (
+      Math.hypot(player.x - bikePin.x, player.y - bikePin.z) > 95 &&
+      confirm("EDAN jauh. Panggil motor ke sini?")
+    ) {
+      bikePin.x = player.x;
+      bikePin.z = player.y;
+      bikeYaw = angle + Math.PI;
+      return rideMenu();
+    }
     if (activeQuest >= 0) {
       activeQuest = -1;
       saveJournal();
@@ -261,6 +270,7 @@ function rideMenu() {
     '<p>Yamaha Byson FI 2016 · Black Fighter<br>AB 5033 UY</p><button id="mount">Naik motor</button><p>Tahan Gas dan geser sisi kiri untuk berbelok. Tahan Rem saat berhenti untuk mundur. Di komputer gunakan WASD atau panah, C untuk kamera, E untuk turun.</p>';
   $("mount").onclick = mountBike;
   addRides();
+  journeyMenu();
   garage();
   panel.showModal();
   panel.scrollTop = 0;
@@ -290,6 +300,8 @@ function parkBike() {
   if (!mounted) return;
   if (runBike) {
     if (!confirm("Akhiri putaran ini dan turun dari EDAN?")) return;
+    guideRider.visible = false;
+    waypoint.circle.rotation.x = -Math.PI / 2;
     runBike = null;
     rideInfo.hidden = true;
     waypoint.circle.visible =
@@ -299,7 +311,8 @@ function parkBike() {
   }
   pauseWalk();
   hideSecret();
-  if (historyBike.wins) {
+  if (player.y < -800) unlockRide("parked");
+  if (historyBike.wins || player.y < -800) {
     historyBike.park = [bikePin.x, bikePin.z, bikeYaw];
     saveBike();
   }

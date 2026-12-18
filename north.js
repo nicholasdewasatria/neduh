@@ -1,6 +1,16 @@
 // Keep the existing city grid and open three streets through its old perimeter.
 const northEnd = 2260;
 function northFree(x, z) {
+  if (z > 123) {
+    if (z > 396) return false;
+    if (z > 360) return Math.abs(x) < 18;
+    if (z > 197 && z < 262)
+      return (
+        Math.abs(x) < 15 &&
+        !(Math.abs(Math.abs(x) - 6) < 1.7 && Math.abs(z - 230) < 1.7)
+      );
+    return Math.abs(x) < 6.2;
+  }
   if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
   if (z < -166) return highRoad(x, z);
   if (Math.abs(z + 154) < 9 && x >= -148) return true;
@@ -11,9 +21,12 @@ function northFree(x, z) {
   return x >= -132 && x <= -105 && z >= -146 && z <= -132;
 }
 function highRoad(x, z) {
+  if (Math.abs(z + 1400) < 4 && x >= ridge(-1400) && x < ridge(-1400) + 34)
+    return true;
   return Math.abs(x - ridge(z)) < roadWidth(z);
 }
 function northRegion(x, z) {
+  if (z > 123) return z < 198 ? 19 : z < 266 ? 20 : 21;
   if (z < -2190) return 18;
   if (z < -2050) return 17;
   if (z < -796) return 16;
@@ -27,6 +40,8 @@ function northRegion(x, z) {
 function northMap(c) {
   c.strokeStyle = "#5c9489";
   c.lineWidth = 10;
+  c.fillStyle = "#417674";
+  c.fillRect(ridge(-1400), -1404, 34, 8);
   c.beginPath();
   const center = c === mini ? player.y : mapCenter();
   for (
@@ -36,6 +51,13 @@ function northMap(c) {
   )
     c.lineTo(ridge(z), z);
   c.stroke();
+  c.fillStyle = "#536b8b";
+  c.fillRect(-6, 123, 12, 272);
+  c.fillRect(-15, 198, 30, 64);
+  c.fillStyle = "#b5926d";
+  c.fillRect(-18, 360, 36, 36);
+  c.fillStyle = "#337fa5";
+  c.fillRect(-62, 396, 124, 37);
   c.fillStyle = "#536b8b";
   for (const [x, z, w, d] of [
     [-147, -161, 14, 168],
@@ -54,14 +76,16 @@ function sector(x, z, build, r = 35) {
 function streamNorth() {
   for (const p of northParts) {
     const d = Math.hypot(player.x - p.x, player.y - p.z) - p.r;
-    if (d < 100 && !p.mesh) {
+    if (d < (player.y < -810 ? 72 : 100) && !p.mesh) {
       const pending = data;
       data = [];
       p.build();
       p.mesh = batch();
       data = pending;
     }
-    if (p.mesh) p.mesh.visible = d < (low ? 62 : 86);
+    if (p.mesh)
+      p.mesh.visible =
+        d < (player.y < -810 && player.y > -2040 && fps ? 48 : low ? 62 : 86);
     if (d > 156 && p.mesh) {
       cityGroup.remove(p.mesh);
       p.mesh.dispose();

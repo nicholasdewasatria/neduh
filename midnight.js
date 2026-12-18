@@ -73,6 +73,7 @@ function bikeBump() {
   runBike.hitAt = t;
   runBike.hits++;
   runBike.points -= 50;
+  if (runBike.id === "coffee") runBike.coffee -= 18;
   say("Benturan · −50", 900);
 }
 function rideMap(c) {
@@ -82,8 +83,20 @@ function rideMap(c) {
   c.lineWidth = 1.3;
   c.beginPath();
   c.moveTo(player.x, player.y);
-  for (let i = runBike.index; i < circuit.length; i++)
-    c.lineTo(circuit[i][0], circuit[i][1]);
+  const gates = runBike.gates || circuit;
+  if (
+    runBike.id &&
+    player.y < -165 &&
+    Math.abs(player.y - gates[runBike.index][1]) > 18
+  ) {
+    const side = Math.sign(gates[runBike.index][1] - player.y);
+    for (let i = 1; i < 60; i += 3) {
+      const z = player.y + side * i;
+      c.lineTo(ridge(z), z);
+    }
+  } else
+    for (let i = runBike.index; i < gates.length; i++)
+      c.lineTo(gates[i][0], gates[i][1]);
   c.stroke();
   if (secret) {
     c.strokeStyle = "#62beff";
@@ -92,7 +105,7 @@ function rideMap(c) {
     c.lineTo(-34, 0);
     c.stroke();
   }
-  const [x, z] = circuit[runBike.index];
+  const [x, z] = gates[runBike.index];
   c.fillStyle = "#a6ffd1";
   c.fillRect(x - 2, z - 2, 4, 4);
   c.restore();
@@ -100,6 +113,7 @@ function rideMap(c) {
 function raceTick(dt) {
   const r = runBike;
   if (!r) return;
+  if (r.id) return journeyTick(dt);
   r.elapsed += dt;
   if (r.timed && r.elapsed >= 300) return finishRide(false);
   const [x, z, label, stop] = circuit[r.index],

@@ -70,20 +70,34 @@ function free(x, z) {
   );
 }
 const cols = 226,
-  rows = northEnd + 126,
+  rows = northEnd + 400,
   cells = cols * rows;
 const wx = (k) => (k % cols) - 152,
   wz = (k) => Math.floor(k / cols) - northEnd - 1;
-const grid = Uint8Array.from({ length: cells }, (_, k) =>
-  Number(free(wx(k), wz(k))),
-);
-const back = new Int32Array(cells),
-  frontier = new Int32Array(cells);
+// The mountain is one narrow winding road. Only sample cells near its centre.
+const grid = new Uint8Array(cells);
+let openCells = 0;
+for (let row = 0; row < rows; row++) {
+  const z = wz(row * cols);
+  const left = z < -166 ? Math.floor(ridge(z) - roadWidth(z)) : -149;
+  const right =
+    z < -166
+      ? Math.ceil(ridge(z) + roadWidth(z) + (Math.abs(z + 1400) < 4 ? 38 : 0))
+      : 71;
+  for (let x = left; x <= right; x++)
+    if (free(x, z)) {
+      grid[row * cols + x + 152] = 1;
+      openCells++;
+    }
+}
+// Store a one-step offset to the parent, not a full map index.
+const back = new Int16Array(cells),
+  frontier = new Int32Array(openCells + 1);
 function route(x, z) {
   const start =
     Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
-  back.fill(-1);
-  back[start] = start;
+  back.fill(0);
+  back[start] = 1;
   frontier[0] = start;
   let count = 1,
     best = Infinity,
@@ -99,15 +113,15 @@ function route(x, z) {
     for (let dx = -1; dx <= 1; dx++)
       for (let dy = -1; dy <= 1; dy++) {
         let j = k + dx + dy * cols;
-        if (!grid[j] || back[j] >= 0) continue;
+        if (!grid[j] || back[j] !== 0) continue;
         if (dx && dy && (!grid[k + dx] || !grid[k + dy * cols])) continue;
-        back[j] = k;
+        back[j] = k - j;
         frontier[count++] = j;
       }
   }
   path = [];
   while (target !== start) {
     path.push([wx(target), wz(target)]);
-    target = back[target];
+    target += back[target];
   }
 }

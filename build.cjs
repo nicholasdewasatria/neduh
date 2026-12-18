@@ -52,6 +52,8 @@ for (const name of ["2.5D", "3D"]) {
                 "\n" +
                 read("summit.js") +
                 "\n" +
+                read("coast.js") +
+                "\n" +
                 read("nav.js"),
             )
         : "",
@@ -102,7 +104,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("midnight.js") +
           "\n" +
-          read("edan-rewards.js")
+          read("edan-rewards.js") +
+          "\n" +
+          read("journeys.js")
         : source,
       resolveDir: process.cwd(),
     },

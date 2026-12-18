@@ -46,6 +46,22 @@ Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk 
 - Finish membuka penyimpanan titik parkir di browser. Raih 1.500 poin untuk Jaket riding di Karakter, 2.000 untuk cat merah, putaran bersih untuk helm retro, dan ketiga gerbang rahasia untuk Midnight Purple. Lengkapi semuanya dan tamatkan tantangan waktu untuk Golden Edition. Pilih warna dan helm dari Garasi EDAN di bawah pilihan mode.
 - Tanda seru, tanda tanya dan bintang di jalan atau peta membuka detail misi. Tanda centang di peta menunjukkan misi selesai.
 
+## Ekspansi utara dan selatan (3D)
+
+Buka **Menu → EDAN → Naik EDAN**. Pilih **Naik motor** untuk menjelajah bebas atau pilih perjalanan. Jika motor lebih dari 95 meter dari pemain, menu EDAN menawarkan untuk memanggilnya.
+
+- **Midnight Mountain Ride** melewati 25 gerbang dari Tugu ke Jalan Magelang, UTY Jombor, Ring Road, Jakal Atas, Pakem, Telaga Putri dan Gardu Pandang. Kurangi kecepatan di UTY dan gardu. Rute lewat UTY berupa putaran. Untuk perjalanan bebas yang lebih singkat, terus ke utara melewati UII.
+- **Deadline** memberi 90 detik untuk membawa flashdisk dari fotokopi ke kampus.
+- **Kopi Terakhir** mengantar kopi ke Vila Pinus. Benturan, pengereman keras dan menikung kencang mengurangi isinya.
+- **Di Balik Kabut** dimulai di Pos Pinus pukul 01.00 waktu game. Ikuti motor biru dan lampu di jalur samping.
+- **Turun Gunung** berakhir di Tugu. Satu benturan menggagalkan perjalanan.
+
+Lihat tujuh pencapaian, odometer dan rekor per rute di menu motor. Semuanya disimpan lokal di browser. Tombol Turun membatalkan perjalanan aktif. Mode santai dan tantangan kota lama tetap tersedia di bawah daftar perjalanan baru.
+
+Buka peta saat berjalan kaki. Pilih nama lokasi untuk berjalan otomatis atau lihat halaman peta utara dan selatan. Di sisi selatan, lewati pelataran Monas menuju Titik Nol KM, Alun-alun Kidul dan Parangtritis. Lokasi dan jarak dipadatkan untuk dunia fiksi Neduh. Gunakan aksi duduk di gardu, tepi telaga dan pantai untuk masuk mode idle.
+
+Pemandangan dibagi per ruas dan dilepas saat sudah jauh. Mode sentuh membatasi permainan ke 30 FPS dan menyesuaikan resolusi internal saat FPS turun. Hemat daya membatasi ke 20 FPS dan mode idle ke 15 FPS.
+
 ## Jurnal misi
 
 Di edisi 3D, pilih **Menu > Jurnal misi > Mulai misi**. Ikuti rute, lalu ketuk aksi atau tekan E. Ketuk petunjuk di layar untuk membuka jurnal, melanjutkan navigasi, atau menjeda misi. Progres disimpan di browser setiap selesai satu tahap.
