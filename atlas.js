@@ -394,6 +394,7 @@ function paintMap(c, big) {
       c.fillStyle = "#081730";
       c.fillText(label, cx, cz + 1.9);
     });
+  badgeMap(c, big);
   c.translate(player.x, player.y);
   c.rotate(-angle);
   c.beginPath();
@@ -457,6 +458,14 @@ function mapOpen() {
     const r = atlas.getBoundingClientRect();
     const mx = ((e.clientX - r.left) / r.width - 0.5) * 160;
     const mz = 26 + ((e.clientY - r.top) / r.height - 0.5) * 208;
+    const mark = badges.findIndex(({ x, z }, i) => {
+      if (i === activeQuest) [x, z] = objective();
+      return Math.hypot(mx - x, mz - z) < 4.5;
+    });
+    if (mark >= 0 && mark < 3) {
+      panel.close();
+      return showStory(mark);
+    }
     const dest = tourLabels.findIndex(
       ([x, z]) => Math.abs(x - mx) <= 22 && Math.abs(z - mz) <= 5,
     );

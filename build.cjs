@@ -15,7 +15,15 @@ for (const name of ["2.5D", "3D"]) {
     .replace("// WORLD", () =>
       is3
         ? read("world.js")
-            .replace("// TRAVELER", () => read("missions-data.js")+"\n"+read("looks.js")+"\n"+read("traveler.js"))
+            .replace(
+              "// TRAVELER",
+              () =>
+                read("missions-data.js") +
+                "\n" +
+                read("looks.js") +
+                "\n" +
+                read("traveler.js"),
+            )
             .replace("/*ROAD*/", () => read("rain-road.glsl"))
             .replace("// BLOCKS", () =>
               read("blocks.js").replace("// DISTRICTS", () =>
@@ -66,7 +74,22 @@ for (const name of ["2.5D", "3D"]) {
     )
     .replace("// EVENTS", () => read("events.js") + "\n" + read("round.js"));
   const code = require("esbuild").buildSync({
-    stdin: { contents: is3 ? source + "\n" + read("camera-menu.js") + "\n" + read("hud.js") + "\n" + read("wardrobe.js")+"\n"+read("missions.js") : source, resolveDir: process.cwd() },
+    stdin: {
+      contents: is3
+        ? source +
+          "\n" +
+          read("camera-menu.js") +
+          "\n" +
+          read("hud.js") +
+          "\n" +
+          read("wardrobe.js") +
+          "\n" +
+          read("missions.js") +
+          "\n" +
+          read("signs.js")
+        : source,
+      resolveDir: process.cwd(),
+    },
     bundle: true,
     minify: true,
     write: false,
@@ -81,7 +104,10 @@ for (const name of ["2.5D", "3D"]) {
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-180.png">`,
       )
-      .replace("/*MENU_STYLE*/", () => read("menu.css") + (is3 ? read("landing.css") : ""))
+      .replace(
+        "/*MENU_STYLE*/",
+        () => read("menu.css") + (is3 ? read("landing.css") : ""),
+      )
       .replace("<!--MENU-->", () =>
         read("menu.html")
           .replace(
@@ -96,7 +122,11 @@ for (const name of ["2.5D", "3D"]) {
           .replace("OTHER", is3 ? "2.5D" : "3D")
           .replace("ALT", is3 ? "./index.html" : "./3d.html"),
       )
-      .replace("/*HUD_STYLE*/", () => is3 ? read("hud.css")+read("wardrobe.css")+read("missions.css") : "")
+      .replace("/*HUD_STYLE*/", () =>
+        is3
+          ? read("hud.css") + read("wardrobe.css") + read("missions.css")
+          : "",
+      )
       .replace("/*GAME*/", () => code)
       .replace(
         "</html>",

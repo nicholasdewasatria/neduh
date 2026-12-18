@@ -142,6 +142,13 @@ function nearby() {
     if (use.textContent !== label) use.textContent = label;
     return;
   }
+  const badge = badgePrompt();
+  if (badge >= 0) {
+    use.hidden = false;
+    const msg = "Misi · " + stories[badge].title;
+    if (use.textContent !== msg) use.textContent = msg;
+    return;
+  }
   use.hidden = near < 0;
   if (near >= 0 && W <= 700 && H > W) {
     use.style.top = clamp(H * 0.27, 65, H - 118) + "px";
@@ -155,9 +162,11 @@ function nearby() {
     if (use.textContent !== msg) use.textContent = msg;
   }
 }
-function interact() {
+function interact(skipBadge = false) {
   if (eventMode !== 2) return eventAction();
   if (taskAction()) return;
+  const badge = badgePrompt();
+  if (skipBadge !== true && badge >= 0) return showStory(badge);
   if (near < 0) return;
   if (!railReady(near)) return;
   const fresh = !found.has(near);
@@ -591,6 +600,7 @@ function frame(now) {
   paintSpecialTrain();
   platformFrame(dt);
   taskFrame(dt, distance);
+  badgeFrame();
   camera(dt);
   animateTraveler(dt, distance);
   tickRound();
