@@ -136,6 +136,12 @@ function nearby() {
       best = d;
     }
   });
+  if (taskPrompt) {
+    use.hidden = false;
+    const label = (touch ? "" : "E · ") + taskPrompt;
+    if (use.textContent !== label) use.textContent = label;
+    return;
+  }
   use.hidden = near < 0;
   if (near >= 0 && W <= 700 && H > W) {
     use.style.top = clamp(H * 0.27, 65, H - 118) + "px";
@@ -151,6 +157,7 @@ function nearby() {
 }
 function interact() {
   if (eventMode !== 2) return eventAction();
+  if (taskAction()) return;
   if (near < 0) return;
   if (!railReady(near)) return;
   const fresh = !found.has(near);
@@ -581,7 +588,9 @@ function frame(now) {
   }
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
   streetSound(distance);
+  paintSpecialTrain();
   platformFrame(dt);
+  taskFrame(dt, distance);
   camera(dt);
   animateTraveler(dt, distance);
   tickRound();
@@ -591,7 +600,12 @@ function frame(now) {
   draw();
   switchAfterDraw();
   updateHUD(now);
-  const minutes = (1350 + Math.floor(t / 60)) % 1440;
+  const minutes =
+    midnight() && railActive
+      ? railTime < 6
+        ? 1439
+        : 0
+      : (1350 + Math.floor(t / 60)) % 1440;
   clock.textContent =
     String(Math.floor(minutes / 60)).padStart(2, "0") +
     ":" +

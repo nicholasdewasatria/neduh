@@ -46,12 +46,19 @@ const dyes = {
     0xa589ff,
   ],
 };
+dyes.rain.push(...stories.map((q) => q.color));
 const choicesLook = { ...optionsLook, ...dyes };
 function cleanLook(value) {
   const result = {};
   for (const [key, items] of Object.entries(choicesLook)) {
     const i = value?.[key];
-    result[key] = Number.isInteger(i) && i >= 0 && i < items.length ? i : 0;
+    result[key] =
+      Number.isInteger(i) &&
+      i >= 0 &&
+      i < items.length &&
+      (key !== "rain" || dyeAvailable(i))
+        ? i
+        : 0;
   }
   return result;
 }

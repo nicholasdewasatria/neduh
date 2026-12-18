@@ -35,6 +35,16 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 
 - Buka **Menu > Payung** untuk membuka atau menutup payung di ketiga sudut pandang. Pilihan tersimpan di perangkat. Saat berteduh di area beratap, payung disimpan sementara dan suara tetesan pada payung berhenti.
 
+## Jurnal misi
+
+Di edisi 3D, pilih **Menu > Jurnal misi > Mulai misi**. Ikuti rute, lalu ketuk aksi atau tekan E. Ketuk petunjuk di layar untuk membuka jurnal, melanjutkan navigasi, atau menjeda misi. Progres disimpan di browser setiap selesai satu tahap.
+
+- **Satu Payung Berdua** memberi 30 Tetes Hujan dan payung Merah delima. Temani Nara ke stasiun dengan payung terbuka.
+- **Kucing Pembawa Bintang** memberi 100 tetes dan payung Pendar mint. Ikuti kucing dan pulangkan bintang.
+- **Kereta 00:00** memberi 100 tetes dan payung Biru tengah malam. Periksa mesin tiket, tunggu di bangku Peron 1, lalu ambil cap saat pintu kereta biru terbuka. Waktu tengah malam hanya berlaku selama adegan di stasiun.
+
+Pakai warna hadiah dari jurnal atau **Karakter > Payung**. Jumlah tetes dihitung dari misi yang sudah selesai, satu kali per misi.
+
 ## Karakter 3D
 
 Buka **Menu > Karakter** saat menjelajah. Geser karakter atau gunakan tombol putar untuk melihat semua sisi. Pilih rambut dan warna kulit di **Kepala**, pakaian di **Outfit**, sepatu dan aksesori di **Detail**, serta warna kanopi di **Payung**. Preview payung tetap bisa dilihat ketika payung sedang dinonaktifkan.

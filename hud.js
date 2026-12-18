@@ -25,6 +25,12 @@ function action(id, label, fn, shape) {
   };
   return b;
 }
+const journalKeyButton = action(
+  "questKey",
+  "Jurnal misi",
+  journal,
+  "M3 2H21V22H3ZM6 5V19H18V5ZM8 8H16V10H8ZM8 13H14V15H8Z",
+);
 const mapKey = action(
   "mapKey",
   "Peta kota",
@@ -95,7 +101,7 @@ action(
 );
 drawerButton.onclick = () => {
   pauseWalk();
-  mapKey.hidden = eventMode !== 2;
+  mapKey.hidden = journalKeyButton.hidden = eventMode !== 2;
   $("lookKey").hidden = sprint;
   drawer.showModal();
   drawer.scrollTop = 0;
@@ -144,6 +150,7 @@ function updateHUD(now) {
     lookDrag ||
     path.length ||
     sprint ||
+    (activeQuest >= 0 && eventMode === 2) ||
     keys.w ||
     keys.a ||
     keys.s ||

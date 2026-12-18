@@ -1,0 +1,77 @@
+#taskChip {
+  position: absolute;
+  top: max(78px, calc(env(safe-area-inset-top) + 64px));
+  right: max(12px, env(safe-area-inset-right));
+  color: #ffde90;
+  background: #091126dd;
+  max-width: calc(100vw - 116px);
+  font-size: 13px;
+  min-height: 38px;
+  line-height: 1.35;
+  padding: 5px 10px;
+}
+#game.seated #taskChip,
+#game.idle #taskChip {
+  display: none;
+}
+.taleTotal,
+.taleCard h3,
+.prize {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.taleTotal {
+  font: 14px pixel;
+  color: #cfd9f5;
+  margin: 13px 0;
+}
+.taleTotal b {
+  font-weight: 400;
+  color: #80e1ff;
+}
+.taleCard {
+  margin: 10px 0;
+  background: #111b36;
+  border: 1px solid #32456e;
+  padding: 13px;
+  border-radius: 13px;
+}
+.taleCard h3 {
+  margin: 0;
+  color: #ffdc98;
+  font: 17px/1.4 pixel;
+}
+.taleCard small {
+  white-space: nowrap;
+}
+.taleCard p {
+  font: 14px/1.4 system-ui;
+  margin: 8px 0;
+}
+.prize {
+  justify-content: flex-start;
+  color: #ffe8c0;
+  font: 13px/1.5 system-ui;
+}
+.prize i {
+  height: 13px;
+  width: 13px;
+  border-radius: 4px;
+  flex: none;
+}
+.activeTale {
+  border-color: #ffcb69;
+}
+#entries .taleCard button {
+  justify-content: center;
+  font: 15px pixel;
+  margin: 10px 0 0;
+}
+#entries .taleCard button:first-of-type {
+  background: #ffcf70;
+  box-shadow: inset 0 -3px #d38f43;
+  color: #191b38;
+  border: 0;
+}

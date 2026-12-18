@@ -38,6 +38,7 @@ const namesDye = {
     "Sage",
     "Merah muda",
     "Ungu",
+    ...stories.map((q) => q.prize),
   ],
   hairColor: [
     "Hitam",
@@ -155,8 +156,12 @@ $("saveLook").onclick = () => {
   );
 };
 $("shuffleLook").onclick = () => {
-  for (const [key, values] of Object.entries(choicesLook))
-    draftLook[key] = Math.floor(Math.random() * values.length);
+  for (const [key, values] of Object.entries(choicesLook)) {
+    const ids = values
+      .map((_, i) => i)
+      .filter((i) => key !== "rain" || dyeAvailable(i));
+    draftLook[key] = ids[Math.floor(Math.random() * ids.length)];
+  }
   rebuildLook();
   listFields();
 };
@@ -228,6 +233,7 @@ function listFields() {
       colors.setAttribute("role", "group");
       colors.setAttribute("aria-label", fieldNames[key]);
       dyes[key].forEach((col, i) => {
+        if (key === "rain" && !dyeAvailable(i)) return;
         const chip = document.createElement("button");
         chip.title = namesDye[key]?.[i] || "Kulit " + (i + 1);
         chip.setAttribute("aria-label", chip.title);

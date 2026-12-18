@@ -375,7 +375,7 @@ function displayDeparture() {
   c.textAlign = "center";
   c.fillStyle = "#94e2dc";
   c.font = "bold 36px monospace";
-  c.fillText("1   •   KA NEDUH", 256, 43);
+  c.fillText(midnight() ? "1   •   KA 00:00" : "1   •   KA NEDUH", 256, 43);
   c.fillStyle = "#ffca53";
   c.font = "bold 49px monospace";
   c.fillText(status.toUpperCase(), 256, 103, 485);
