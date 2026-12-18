@@ -374,6 +374,10 @@ view.onpointerdown = (e) => {
     relax();
     return;
   }
+  if (game.classList.contains("cleanRide")) {
+    rideDisplay(false);
+    return;
+  }
   if (beginTouch(e)) return;
   if (fps && (e.pointerType === "mouse" || e.offsetX > W * 0.42)) {
     view.setPointerCapture(e.pointerId);
@@ -410,6 +414,7 @@ view.onpointermove = (e) => {
   let x = e.offsetX - pointer.x,
     y = e.offsetY - pointer.y,
     n = Math.hypot(x, y);
+  if (n > 8 && mounted && (cruise || cinemaAt !== null)) exitCruise();
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
   if (mounted) stick[0] = clamp(x / 48, -1, 1);
@@ -429,6 +434,7 @@ view.onpointerup = (e) => {
   finishTouch(e);
   if (lookDrag?.id === e.pointerId) {
     lookDrag = null;
+    if (cruise || cinemaAt !== null) rideLookUntil = t + 1.85;
     return;
   }
   if (pointer?.id !== e.pointerId) return;
@@ -469,6 +475,25 @@ onkeydown = (e) => {
     return;
   let k = e.key.toLowerCase();
   keys[k] = true;
+  if (
+    mounted &&
+    (cruise || cinemaAt !== null) &&
+    [
+      "w",
+      "a",
+      "s",
+      "d",
+      "arrowup",
+      "arrowdown",
+      "arrowleft",
+      "arrowright",
+    ].includes(k)
+  )
+    exitCruise();
+  if (mounted && k === "escape") {
+    exitCruise();
+    return;
+  }
   if (e.repeat) return;
   if (mounted && k === "h") $("toot").click();
   if (mounted && !["e", "c", "m", "f"].includes(k)) return;

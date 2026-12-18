@@ -46,6 +46,15 @@ Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk 
 - Finish membuka penyimpanan titik parkir di browser. Raih 1.500 poin untuk Jaket riding di Karakter, 2.000 untuk cat merah, putaran bersih untuk helm retro, dan ketiga gerbang rahasia untuk Midnight Purple. Lengkapi semuanya dan tamatkan tantangan waktu untuk Golden Edition. Pilih warna dan helm dari Garasi EDAN di bawah pilihan mode.
 - Tanda seru, tanda tanya dan bintang di jalan atau peta membuka detail misi. Tanda centang di peta menunjukkan misi selesai.
 
+## Living Roads dan Auto Ride
+
+Pilih **Menu → EDAN → Naik EDAN → Auto Ride**. Pilih tujuan, Santai atau Normal, dan kamera First Person atau Third Person. Tekan **Mulai Auto Ride**. Perjalanan dimulai di Tugu atau dilanjutkan jika motor sudah di ruas Jakal yang searah dan masih cukup jauh dari tujuan. EDAN melambat di tikungan dan mengikuti arus kendaraan. Motor berhenti di tujuan dan kendali kembali ke pemain.
+
+- Geser di sisi kanan untuk melihat sekitar. Gas, rem, joystick, WASD atau panah langsung mengembalikan kendali manual. Saat HUD disembunyikan, ketuk layar untuk menampilkan kontrol.
+- Ketuk **•••** untuk sein, lampu jauh, klakson dan melihat belakang. Tahan **Belakang** atau B untuk melihat ke belakang. H membunyikan klakson saat audio aktif. Tekan C untuk mengganti kamera. Saat berhenti di luar misi, pilih **Sinematik** untuk memutar kamera.
+- Ketika berkendara manual tanpa misi, perlambat di dekat warung atau kejadian opsional lalu ketuk tombol yang muncul. Ketuk layar untuk kembali dari tempat duduk. Foto terakhir dari fotografer malam bisa dilihat di menu EDAN. Isi bensin bersifat opsional.
+- Menginap di Vila Pinus mengatur jam bebas ke 01.00. Ikuti kupu-kupu di jalan samping hutan sebelum pukul 03.00 untuk menemukan Warung Bulan.
+
 ## Ekspansi utara dan selatan (3D)
 
 Buka **Menu → EDAN → Naik EDAN**. Pilih **Naik motor** untuk menjelajah bebas atau pilih perjalanan. Jika motor lebih dari 95 meter dari pemain, menu EDAN menawarkan untuk memanggilnya.

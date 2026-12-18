@@ -145,6 +145,8 @@ const encounterGroup = new T.Group();
 cityGroup.add(encounterGroup);
 const roadsideCat = starCat.clone();
 roadsideCat.visible = true;
+for (const i of [0, 1, 3, 7, roadsideCat.count - 1])
+  roadsideCat.setColorAt(i, new T.Color(0xfff4eb));
 const roadGuest = roadsidePeople[0].clone();
 roadGuest.visible = true;
 const guestBike = fleet[2].mesh.clone();
@@ -246,7 +248,7 @@ function roadsideTick(dt) {
       (u !== -1400 || nightMinutes() < 180),
   );
   roadsideTarget = close ? encounter : stop;
-  roadsideAction.hidden = !roadsideTarget;
+  roadsideAction.hidden = !roadsideTarget || !!cruise || cinemaAt !== null;
   if (!roadsideTarget) return;
   const label = close ? incidents[encounter.i][0] : stop[2];
   const text =

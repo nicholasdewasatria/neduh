@@ -511,10 +511,13 @@ function followPlayer(dt) {
     }
   }
   const before = followDistance;
-  followDistance = Math.min(
-    clearance,
-    followDistance + (clearance - followDistance) * (1 - Math.exp(-dt * 7)),
-  );
+  // Ease both directions on the motorcycle so a lamp post does not snap the view.
+  const reach = mounted ? Math.max(1.75, clearance) : clearance;
+  const next =
+    followDistance +
+    (reach - followDistance) *
+      (1 - Math.exp(-dt * (reach < followDistance ? 10 : 6)));
+  followDistance = mounted ? next : Math.min(clearance, next);
   if (Math.abs(before - followDistance) > 0.001) mirrorTick = -1;
   const viewPitch = clamp(pitch, -1.15, 0.37);
   const orbit = clamp(0.236 - viewPitch, 0.04, 1.35);

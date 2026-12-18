@@ -114,7 +114,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("handlebar.js") +
           "\n" +
-          read("night-road.js")
+          read("night-road.js") +
+          "\n" +
+          read("cruise.js")
         : source,
       resolveDir: process.cwd(),
     },

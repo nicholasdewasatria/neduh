@@ -116,7 +116,7 @@ function streetFrame() {
       z = vertical ? d * s : -d * (2.58 + bend);
     const ahead = d * (vertical ? player.y - z : player.x - x);
     const pedestrian =
-      !mounted &&
+      (!mounted || !!cruise) &&
       ahead > 0 &&
       ahead < 5.8 &&
       Math.abs(vertical ? player.x - x : player.y - z) < 1.7;
@@ -128,12 +128,18 @@ function streetFrame() {
         other.s > -16.8 &&
         other.s < 12,
     );
-    const stop = axis !== vertical || phase >= 9 || blocked;
+    const stop =
+      axis !== vertical ||
+      phase >= 9 ||
+      blocked ||
+      (cruise && !vertical && Math.abs(player.y) < 16);
     const gap = -17.2 - s;
-    let target = pedestrian ? 0 : 9 - bend * 0.88;
+    let target = pedestrian && (!cruise || vertical) ? 0 : 9 - bend * 0.88;
     if (stop && gap >= 0) target = Math.min(target, Math.sqrt(24 * gap));
     car.speed += clamp(target - car.speed, -18 * dt, 5 * dt);
     car.s += stop && gap >= 0 ? Math.min(gap, dt * car.speed) : dt * car.speed;
+    if (cruise && vertical && d < 0 && s < -player.y && -player.y - s < 12)
+      car.s = Math.min(car.s, Math.max(s, -player.y - 7));
     const limit = vertical ? 68 : 88;
     if (car.s > limit) car.s -= limit * 2;
     mesh.visible =

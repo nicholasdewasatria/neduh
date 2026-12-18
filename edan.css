@@ -1,3 +1,84 @@
+#cruiseOptions {
+  border: 1px solid #267977;
+  background: #112433;
+  border-radius: 13px;
+  margin: 10px 0;
+  padding: 13px;
+}
+#cruiseOptions summary {
+  font: 16px pixel;
+  color: #91ffcf;
+}
+#cruiseOptions summary span {
+  float: right;
+  font-size: 12px;
+  color: #ffce87;
+}
+#cruiseOptions label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ddd;
+  margin: 12px 0;
+  font-size: 14px;
+  gap: 8px;
+}
+#cruiseOptions select {
+  min-height: 40px;
+  font-size: 14px;
+  max-width: 62%;
+  color: #fff;
+  border-radius: 8px;
+  border: 1px solid #506173;
+  background: #101c31;
+  padding: 6px;
+}
+#cruiseOptions input {
+  width: 20px;
+  height: 20px;
+  accent-color: #8bf2c2;
+}
+#cruiseOptions #startCruise {
+  justify-content: center;
+  background: #a1f6cd;
+  color: #0d2334;
+}
+#quietHUD {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(86px, calc(env(safe-area-inset-top) + 78px));
+  background: #080f28d9;
+  border: 1px solid #94cbda66;
+  border-radius: 14px;
+  padding: 9px;
+  font: 12px pixel;
+  white-space: nowrap;
+  z-index: 3;
+}
+#game.cleanRide
+  > :is(
+    header,
+    footer,
+    #guide,
+    #quietHUD,
+    #roadsideAction,
+    #spin,
+    #bikeHud,
+    #rate,
+    #note,
+    #use,
+    #info,
+    #stamp,
+    #pad,
+    #playlist,
+    #taskChip,
+    #drawerButton
+  ) {
+  display: none !important;
+}
+#game.cruising #roadsideAction {
+  display: none;
+}
 #roadsideAction {
   position: absolute;
   bottom: 24%;
@@ -27,6 +108,9 @@
   padding: 0 8px;
   font-size: 12px;
   touch-action: none;
+}
+#game:has(#toolRow:not([hidden])) :is(#quietHUD, #kmh, #roadsideAction) {
+  visibility: hidden;
 }
 #toolRow:not([hidden]) {
   display: flex;

@@ -102,9 +102,12 @@ function convoyFrame(dt) {
       (behind || (gap >= -6 && gap <= 0)) &&
       mounted &&
       Math.abs(speedBike) < car.cruise - 1;
+    if (cruise && d < 0 && behind && gap > 4) car.passing = true;
+    if (!mounted || gap < -9 || gap > 22) car.passing = false;
     car.lateral =
       (car.lateral || 0) +
-      ((overtake ? 2.85 : 0) - (car.lateral || 0)) * (1 - Math.exp(-3 * dt));
+      ((overtake || car.passing ? 2.85 : 0) - (car.lateral || 0)) *
+        (1 - Math.exp(-3 * dt));
     car.origin += dt * d * car.cruise;
     const range = player.y < -800 ? 510 : 264;
     if (Math.abs(player.y - car.origin) > range * 0.55 && player.y < -12)
@@ -145,6 +148,10 @@ const roadsidePeople = Array.from({ length: 8 }, (_, i) => {
   mesh.visible = false;
   return mesh;
 });
+const parkedCourier = fleet.at(-1).mesh.clone();
+parkedCourier.position.set(-6.19, 0.04, -109);
+parkedCourier.rotation.y = Math.PI / 2;
+cityGroup.add(parkedCourier);
 const pedestrianSites = [
   [0, -36, 1],
   [-117, -138, 1],
@@ -152,6 +159,7 @@ const pedestrianSites = [
   ...wayside,
 ];
 function footTraffic() {
+  parkedCourier.visible = Math.hypot(player.x + 6.19, player.y + 109) < 39;
   let i = 0;
   for (const [base, z, s] of pedestrianSites) {
     if (

@@ -236,6 +236,7 @@ addEventListener("blur", () => {
   gas = brake = false;
   speedBike = 0;
 });
+let touchBrakeUntil = 0;
 const bikeHud = document.createElement("div");
 bikeHud.id = "bikeHud";
 bikeHud.innerHTML =
@@ -249,6 +250,8 @@ for (const id of ["gas", "brake"]) {
     b.classList.toggle("pressed", value);
   };
   b.onpointerdown = (e) => {
+    if (cruise || cinemaAt !== null) exitCruise();
+    if (id === "brake" && speedBike > 2) touchBrakeUntil = t + 0.115;
     b.setPointerCapture(e.pointerId);
     set(true);
   };
@@ -272,6 +275,7 @@ function rideMenu() {
   addRides();
   journeyMenu();
   album();
+  cruiseMenu();
   garage();
   panel.showModal();
   panel.scrollTop = 0;
@@ -298,6 +302,7 @@ function mountBike() {
   wakeHUD();
 }
 function parkBike() {
+  exitCruise();
   if (!mounted) return;
   if (runBike) {
     if (!confirm("Akhiri putaran ini dan turun dari EDAN?")) return;
@@ -341,6 +346,7 @@ function grade(z) {
   return (elevation(z - 1) - elevation(z + 1)) / 2;
 }
 function drive(dt) {
+  if (ambientDrive(dt)) return;
   const steer = clamp(
     (keys.a || keys.arrowleft ? 1 : 0) -
       (keys.d || keys.arrowright ? 1 : 0) -
@@ -349,7 +355,7 @@ function drive(dt) {
     1,
   );
   const throttle = gas || keys.w || keys.arrowup,
-    slow = brake || keys.s || keys.arrowdown;
+    slow = brake || t < touchBrakeUntil || keys.s || keys.arrowdown;
   speedBike = slow
     ? Math.max(-2, speedBike - dt * (speedBike > 0 ? 10 : 2))
     : throttle
