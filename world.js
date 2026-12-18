@@ -826,6 +826,7 @@ const floorMat = new T.ShaderMaterial({
     tex: { value: mirror.texture },
     haze: { value: 0 },
     fogRange: { value: 148 },
+    wetness: { value: 0.78 },
     street: { value: false },
     tick: { value: 0 },
     sz: { value: new T.Vector2() },
@@ -1006,6 +1007,7 @@ function camera(dt) {
     else if (rest && railMemory.get(near) === platformSpots[2])
       focus.set(-32, 1.39, 39);
     else if (rest && near === 35) focus.set(7.01, 1.16, 49.8);
+    else if (seatView) focus.set(seatView.x, 1.39, seatView.z);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov + rideFov;
@@ -1013,7 +1015,7 @@ function camera(dt) {
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");
     if (third && !fixedSeat()) followPlayer(dt);
-    eye.position.y += elevation(player.y);
+    eye.position.y += elevation(seatView?.z ?? player.y);
     eye.rotation.x += grade(player.y) * Math.cos(angle) * 0.8;
     if (mounted) {
       eye.rotation.z = camBank;
@@ -1168,13 +1170,13 @@ function spotHit(mx, my) {
 const horizon = new T.Mesh(
   new T.SphereGeometry(118, 24, 12),
   new T.ShaderMaterial({
-    uniforms: { haze: { value: 0 } },
+    uniforms: { lightning: { value: 0 }, haze: { value: 0 } },
     side: T.BackSide,
     depthWrite: false,
     vertexShader:
       "varying float up;void main(){up=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader:
-      "uniform float haze;varying float up;void main(){gl_FragColor=vec4(mix(mix(vec3(.135,.19,.43),vec3(.412,.498,.62),haze),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up))),1.);}",
+      "uniform float haze,lightning;varying float up;void main(){gl_FragColor=vec4(mix(mix(vec3(.135,.19,.43),vec3(.412,.498,.62),haze),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up)))+lightning*(1.-abs(up)),1.);}",
   }),
 );
 scene.add(horizon);
@@ -1208,14 +1210,24 @@ function draw() {
     0,
     railZ,
   );
-  let count = low ? 300 : 900;
+  let count = Math.round(
+    (low ? 270 : touch ? 540 : 780) * Math.min(1.15, roadRain),
+  );
+  rain.material.opacity = 0.27 + 0.105 * roadRain;
   rainGeo.setDrawRange(0, 2 * count);
   for (let i = 0; i < count; i++) {
     let [x, y, z] = drizzle[i];
     y = 24 - ((t * 16 + y) % 24);
     x += focus.x + y * 0.11;
     z += focus.z;
-    if (y < 5.12 && sheltered(x, z)) y = -1;
+    if (
+      y < 5.12 &&
+      (sheltered(x, z) ||
+        (seatView &&
+          Math.abs(x - seatView.x) < 2.3 &&
+          Math.abs(z - seatView.z) < 2.3))
+    )
+      y = -1;
     let offset = 6 * i;
     y += elevation(player.y);
     rainArray[offset] = x;

@@ -6,6 +6,7 @@ try {
 function carryingUmbrella() {
   return (
     !mounted &&
+    !seatView &&
     umbrellaEnabled &&
     !stall.open &&
     (eventMode !== 2 || !sheltered(player.x, player.y))

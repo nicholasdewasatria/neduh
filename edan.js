@@ -271,6 +271,7 @@ function rideMenu() {
   $("mount").onclick = mountBike;
   addRides();
   journeyMenu();
+  album();
   garage();
   panel.showModal();
   panel.scrollTop = 0;

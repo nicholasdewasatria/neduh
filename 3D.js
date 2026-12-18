@@ -343,6 +343,7 @@ settings.onclick = () => menu(true);
 $("close").onclick = () => panel.close();
 function relax() {
   rest = !rest;
+  if (!rest) leaveBooth();
   pauseWalk();
   game.classList.toggle("idle", rest);
   say(
@@ -630,6 +631,8 @@ function frame(now) {
       move(dt);
   }
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
+  weatherTick(dt);
+  roadsideTick(dt);
   rideProgress(distance);
   streetSound(mounted ? 0 : distance);
   secretTick(dt);
@@ -646,6 +649,7 @@ function frame(now) {
   pulse();
   nearby();
   draw();
+  saveNightShot();
   switchAfterDraw();
   updateHUD(now);
   adaptPhone(now);
@@ -663,7 +667,7 @@ function frame(now) {
         ? railTime < 6
           ? 1439
           : 0
-        : (1350 + Math.floor(t / 60)) % 1440;
+        : nightMinutes();
   clock.textContent =
     String(Math.floor(minutes / 60)).padStart(2, "0") +
     ":" +

@@ -2,7 +2,7 @@ uniform sampler2D tex;
 uniform vec2 sz;
 uniform float tick;
 uniform bool street;
-uniform float haze, fogRange;
+uniform float haze, fogRange, wetness;
 varying vec3 pos;
 varying vec2 road;
 float hash(vec2 p){
@@ -41,7 +41,7 @@ void main(){
   ref+=(texture2D(tex,st+dy*2.).rgb+texture2D(tex,st-dy*2.).rgb)*.10;
   vec3 base=vec3(.040,.05,.115)+pool*.028;
   vec3 light=sqrt(max(ref-.009,vec3(0.)));
-  vec3 c=base+light*(.55+.32*pool+.09*wave)*mix(.35,1.,fade);
+  vec3 c=base+light*(.39+.205*wetness+.32*pool+.09*wave)*mix(.35,1.,fade);
   c+=vec3(.46,.21,.04)*exp(-.54*length(abs(p)-6.55));
   c+=vec3(.38,.13,.01)*exp(-1.55*abs(length(p)-4.55));
   // Long glints in the shallows, aligned with the island and lanterns.
@@ -53,7 +53,7 @@ void main(){
     float streak=(.38+.62*wave+.13*fine)*(1.-smoothstep(4.,24.,length(p)));
     c+=vec3(.76,.35,.025)*streak*(strip+lamps);
   }
-  c+=vec3(.33,.45,.62)*ripple*fade;
+  c+=vec3(.33,.45,.62)*ripple*fade*wetness;
   if(p.x>6.&&p.x<14.&&p.y>=30.&&p.y<72.){
     vec2 seam=fract(p*vec2(1.25,1.9));
     c=(c*1.12+vec3(.17,.135,.126)+vec3(.31,.17,.035)*wave*exp(-abs(p.x-10.75)*1.5))*mix(.71,1.,step(.026,min(seam.x,seam.y)));
@@ -68,7 +68,11 @@ void main(){
     float lightPool=exp(-.22*length(vec2(p.x-road.x+(mod(-p.y+12.,48.)<24.?road.y:-road.y),mod(p.y+12.,24.)-12.)));
     c=mix(c,vec3(.055,.16,.145)*(.6+pool*.6),verge)+vec3(.98,.65,.27)*lightPool*.82+vec3(.47,.43,.36)*mark;
   }
-  if(p.y < -2090.){
+  if(abs(p.y+1400.)<18.&&p.x>63.){
+ float shore=length((p-vec2(74.,-1400.))/vec2(10.,16.));
+ if(shore<1.)c=vec3(.03,.16,.19)+light*.55+wave*.09+ripple*.46;
+ }
+ if(p.y < -2090.){
    float pond=length((p-vec2(21.,-2132.))/vec2(13.,19.));
    if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
   }
