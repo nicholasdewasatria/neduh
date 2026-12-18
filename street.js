@@ -81,6 +81,8 @@ let trafficTime = 0,
 function streetFrame() {
   const dt = Math.min(0.09, t - trafficTime);
   trafficTime = t;
+  convoyFrame(dt);
+  footTraffic();
   const cycle = t % 28;
   const axis = cycle >= 14,
     phase = cycle % 14;
@@ -97,6 +99,7 @@ function streetFrame() {
     signals.instanceColor.needsUpdate = true;
   }
   for (const car of traffic) {
+    if (car.highway) continue;
     const { direction: d, mesh, s, vertical = false } = car;
     if (car.ring) {
       car.s += dt * 10;
@@ -119,6 +122,7 @@ function streetFrame() {
       Math.abs(vertical ? player.x - x : player.y - z) < 1.7;
     const blocked = traffic.some(
       (other) =>
+        !other.highway &&
         !other.ring &&
         !!other.vertical !== vertical &&
         other.s > -16.8 &&

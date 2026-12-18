@@ -317,6 +317,10 @@ function parkBike() {
     saveBike();
   }
   mounted = gas = brake = false;
+  rearView = false;
+  blinkSide = 0;
+  $("toolRow").hidden = true;
+  $("extrasBike").setAttribute("aria-expanded", "false");
   speedBike = leanBike = 0;
   game.classList.remove("riding");
   for (const side of [-1, 1]) {
@@ -363,7 +367,7 @@ function drive(dt) {
   leanBike +=
     (-steer * Math.min(0.24, Math.abs(speedBike) * 0.03) - leanBike) *
     (1 - Math.exp(-dt * 8));
-  if (!lookDrag)
+  if (!lookDrag && !rearView && !keys.b)
     aim +=
       Math.atan2(
         Math.sin(bikeYaw + Math.PI - aim),
@@ -414,6 +418,8 @@ function updateEngine() {
       motorVoice.osc.stop();
       motorVoice.osc.disconnect();
       motorVoice.out.disconnect();
+      motorVoice.echo.disconnect();
+      motorVoice.wall.disconnect();
       motorVoice = null;
     }
     return;
@@ -425,12 +431,22 @@ function updateEngine() {
     out.gain.value = 0;
     osc.connect(out).connect(ac.destination);
     osc.start();
-    motorVoice = { osc, out };
+    const echo = ac.createDelay(0.5),
+      wall = ac.createGain();
+    echo.delayTime.value = 0.125;
+    wall.gain.value = 0;
+    out.connect(echo).connect(wall).connect(ac.destination);
+    motorVoice = { osc, out, echo, wall };
   }
   motorVoice.osc.frequency.setTargetAtTime(
-    43 + Math.abs(speedBike) * 5 + Math.sin(t * 24),
+    42 + previousGear * 5 + (Math.abs(speedBike) % 3.4) * 11 + Math.sin(t * 24),
     ac.currentTime,
     0.065,
+  );
+  motorVoice.wall.gain.setTargetAtTime(
+    Math.abs(player.y + 154) < 10 && Math.abs(player.x + 76) < 23 ? 0.5 : 0,
+    ac.currentTime,
+    0.1,
   );
   motorVoice.out.gain.setTargetAtTime(
     ((0.016 + 0.002 * Math.abs(speedBike)) * vol.value) / 60,
@@ -473,7 +489,10 @@ function bikeFrame() {
     byson.spray.instanceMatrix.needsUpdate = true;
   }
   if (mounted) {
-    const speed = Math.round(Math.abs(speedBike) * 3.6) + " km/h";
+    const speed =
+      (third ? "" : "G" + (previousGear + 1) + " · ") +
+      Math.round(Math.abs(speedBike) * 3.6) +
+      " km/h";
     if ($("kmh").textContent !== speed) $("kmh").textContent = speed;
     updateEngine();
   }

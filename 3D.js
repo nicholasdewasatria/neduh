@@ -469,6 +469,7 @@ onkeydown = (e) => {
   let k = e.key.toLowerCase();
   keys[k] = true;
   if (e.repeat) return;
+  if (mounted && k === "h") $("toot").click();
   if (mounted && !["e", "c", "m", "f"].includes(k)) return;
   if (k === "f") full.click();
   if (k === "0") return resetView();
@@ -632,6 +633,7 @@ function frame(now) {
   rideProgress(distance);
   streetSound(mounted ? 0 : distance);
   secretTick(dt);
+  roadControls(dt);
   bikeFrame();
   paintSpecialTrain();
   platformFrame(dt);

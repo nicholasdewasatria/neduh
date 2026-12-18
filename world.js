@@ -994,7 +994,7 @@ function camera(dt) {
       48,
       86 + portraitExtra,
     );
-    if (eye.aspect !== W / H || eye.fov !== fov) mirrorTick = -1;
+    if (eye.aspect !== W / H || eye.fov !== fov + rideFov) mirrorTick = -1;
     if (shopping) {
       if (porch) focus.set(5.55, 2.12, -14);
       else focus.set(13, 2.05, -14.36);
@@ -1008,13 +1008,21 @@ function camera(dt) {
     else if (rest && near === 35) focus.set(7.01, 1.16, 49.8);
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
-    eye.fov = fov;
+    eye.fov = fov + rideFov;
     eye.position.copy(focus);
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");
     if (third && !fixedSeat()) followPlayer(dt);
     eye.position.y += elevation(player.y);
     eye.rotation.x += grade(player.y) * Math.cos(angle) * 0.8;
+    if (mounted) {
+      eye.rotation.z = camBank;
+      eye.position.y += Math.sin(rollBike * 0.93) * 0.003;
+      if (rearView || keys.b) {
+        eye.position.set(player.x, elevation(player.y) + 1.72, player.y);
+        eye.rotation.set(-0.1, bikeYaw, 0, "YXZ");
+      }
+    }
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     cutaway.value.z = 0;
