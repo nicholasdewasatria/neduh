@@ -824,6 +824,8 @@ const mirror = new T.WebGLRenderTarget(512, 256);
 const floorMat = new T.ShaderMaterial({
   uniforms: {
     tex: { value: mirror.texture },
+    haze: { value: 0 },
+    fogRange: { value: 148 },
     street: { value: false },
     tick: { value: 0 },
     sz: { value: new T.Vector2() },
@@ -836,14 +838,20 @@ const floorMat = new T.ShaderMaterial({
 const floor = new T.Mesh(roadSurface(), floorMat);
 function roadSurface() {
   const length = Math.ceil((northEnd + 380) / 4) * 4;
-  const geo = new T.PlaneGeometry(540, length, 1, length / 4);
+  const geo = new T.PlaneGeometry(540, length, 3, length / 4);
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0, 210 - length / 2);
   const p = geo.attributes.position,
     line = [];
   for (let i = 0; i < p.count; i++) {
     const z = p.getZ(i);
-    p.setY(i, elevation(z));
+    const col = i % 4;
+    if (col === 1) p.setX(i, 12.5);
+    if (col === 2) p.setX(i, 36);
+    p.setY(
+      i,
+      elevation(z) - (col >= 2 ? 15 * clamp((-z - 2160) / 36, 0, 1) : 0),
+    );
     line.push(ridge(z), roadWidth(z));
   }
   geo.setAttribute("lane", new T.Float32BufferAttribute(line, 2));
@@ -971,6 +979,8 @@ function camera(dt) {
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");
     if (third && !fixedSeat()) followPlayer(dt);
+    eye.position.y += elevation(player.y);
+    eye.rotation.x += grade(player.y) * Math.cos(angle) * 0.8;
     eye.updateProjectionMatrix();
     eye.updateMatrixWorld();
     cutaway.value.z = 0;
@@ -998,7 +1008,7 @@ function camera(dt) {
       : 7.6;
   const target = v(
     player.x - Math.sin(angle) * d,
-    eventMode === 2 ? 2.35 + 1.2 * plazaView : 3.1,
+    eventMode === 2 ? elevation(player.y) + 2.35 + 1.2 * plazaView : 3.1,
     player.y - Math.cos(angle) * d,
   );
   focus.lerp(target, focus.distanceTo(target) > 4 ? 1 : 1 - Math.exp(-dt * 12));
@@ -1016,7 +1026,7 @@ function camera(dt) {
   cam.updateMatrixWorld();
   glow.position.copy(cam.position).sub(focus).normalize().multiplyScalar(0.74);
   glow.material.size = (view.height * 3.2) / h;
-  heroScreen.set(player.x, 1.1, player.y).project(cam);
+  heroScreen.set(player.x, elevation(player.y) + 1.1, player.y).project(cam);
   cutaway.value.set(
     (heroScreen.x + 1) * view.width * 0.5,
     (heroScreen.y + 1) * view.height * 0.5,
@@ -1027,7 +1037,8 @@ function camera(dt) {
 function groundPoint(x, y) {
   let pt = v((x / W) * 2 - 1, 1 - (y / H) * 2, 0).unproject(cam),
     dir = cam.getWorldDirection(v());
-  pt.addScaledVector(dir, -pt.y / dir.y);
+  for (let i = 0; i < 3; i++)
+    pt.addScaledVector(dir, (elevation(pt.z) - pt.y) / dir.y);
   return [pt.x, pt.z];
 }
 function move(dt) {
@@ -1109,17 +1120,19 @@ function spotHit(mx, my) {
 const horizon = new T.Mesh(
   new T.SphereGeometry(118, 24, 12),
   new T.ShaderMaterial({
+    uniforms: { haze: { value: 0 } },
     side: T.BackSide,
     depthWrite: false,
     vertexShader:
       "varying float up;void main(){up=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader:
-      "varying float up;void main(){gl_FragColor=vec4(mix(vec3(.135,.19,.43),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up))),1.);}",
+      "uniform float haze;varying float up;void main(){gl_FragColor=vec4(mix(mix(vec3(.135,.19,.43),vec3(.412,.498,.62),haze),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up))),1.);}",
   }),
 );
 scene.add(horizon);
 let mirrorTick = -1;
 function draw() {
+  summitWeather();
   eventFrame();
   streetFrame();
   sparkleFrame();
@@ -1138,7 +1151,7 @@ function draw() {
   ring.visible = !!path.length;
   if (path.length) {
     let [x, z] = path[0];
-    ring.position.set(x, 0.32, z);
+    ring.position.set(x, elevation(z) + 0.32, z);
   }
 
   pedestrianFrame();
@@ -1156,6 +1169,7 @@ function draw() {
     z += focus.z;
     if (y < 5.12 && sheltered(x, z)) y = -1;
     let offset = 6 * i;
+    y += elevation(player.y);
     rainArray[offset] = x;
     rainArray[offset + 1] = y;
     rainArray[offset + 2] = z;
@@ -1177,11 +1191,13 @@ function draw() {
     const starVisible = starCharm.visible;
     starCharm.visible = false;
     wisps.visible = false;
+    cityGroup.position.y = 2 * elevation(player.y);
     cityGroup.scale.y = -1;
     renderer.setRenderTarget(mirror);
     renderer.render(scene, cam);
     wisps.visible = showWisps;
     starCharm.visible = starVisible;
+    cityGroup.position.y = 0;
     cityGroup.scale.y = 1;
     renderer.setRenderTarget(null);
     floor.visible = rain.visible = glow.visible = true;

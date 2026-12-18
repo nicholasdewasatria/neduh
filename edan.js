@@ -319,6 +319,9 @@ function parkBike() {
   mirrorTick = -1;
   wakeHUD();
 }
+function grade(z) {
+  return (elevation(z - 1) - elevation(z + 1)) / 2;
+}
 function drive(dt) {
   const steer = clamp(
     (keys.a || keys.arrowleft ? 1 : 0) -
@@ -334,6 +337,14 @@ function drive(dt) {
     : throttle
       ? Math.min(12, speedBike + dt * 5)
       : Math.sign(speedBike) * Math.max(0, Math.abs(speedBike) - dt * 3);
+  if (!slow && speedBike >= 0 && player.y < -800) {
+    const gravity = grade(player.y) * Math.cos(bikeYaw);
+    speedBike = clamp(
+      speedBike + dt * (18 * gravity + (!throttle && gravity > 0 ? 2.74 : 0)),
+      0,
+      12 + Math.min(0, gravity * 21),
+    );
+  }
   bikeYaw += steer * dt * 2.15 * (speedBike < 0 ? -1 : 1);
   heading = bikeYaw;
   leanBike +=
@@ -422,12 +433,12 @@ function bikeFrame() {
   if (!bike.visible) return;
   bike.position.set(
     bikePin.x,
-    onPavement(bikePin.x, bikePin.z) ? 0.22 : 0.024,
+    elevation(bikePin.z) + (onPavement(bikePin.x, bikePin.z) ? 0.22 : 0.024),
     bikePin.z,
   );
-  bike.rotation.set(0, bikeYaw, leanBike, "YXZ");
+  bike.rotation.set(grade(bikePin.z), bikeYaw, leanBike, "XYZ");
   roadLight.position.copy(bike.position);
-  roadLight.rotation.y = bikeYaw;
+  roadLight.rotation.set(grade(bikePin.z), bikeYaw, 0);
   byson.helmet.visible = mounted && third && followDistance > 1.18;
   byson.helmet.position.z = -0.14;
   byson.chassis.position.y = mounted ? 0.012 * Math.sin(rollBike * 2) : 0;

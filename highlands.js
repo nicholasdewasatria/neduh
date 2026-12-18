@@ -1,5 +1,13 @@
 // Terrain, map, steering and checkpoint placement use the same centre line.
 function ridge(z) {
+  if (z < -800) {
+    const u = -z - 800;
+    return (
+      (26 * Math.sin(u / 78) + 8 * Math.sin(u / 30)) *
+      clamp(u / 75, 0, 1) *
+      clamp((1280 - u) / 72, 0, 1)
+    );
+  }
   const d = Math.max(0, -z - 176);
   return (
     (12 * Math.sin(d / 52) + 5 * Math.sin(d / 24)) *
@@ -8,13 +16,15 @@ function ridge(z) {
   );
 }
 function elevation(z) {
-  return 0;
+  const u = clamp(-z - 800, 0, 1280);
+  return u * 0.084 + 1.65 * Math.sin((u * Math.PI) / 80);
 }
 function roadWidth(z) {
+  if (z < -2200) return 11.5;
   return z <= -674 && z >= -790 ? 9 : 5.8;
 }
 function pine(x, y, z, i) {
-  const h = 5 + Math.abs(i % 4);
+  const h = (z < -800 ? 8 : 5) + Math.abs(i % 4);
   box(x, y - 0.45, z, 0.58, h + 0.5, 0.66, 0x423242);
   const shades = [0x1e564b, 0x1f4541, 0x266050, 0x23474a];
   const c = shades[Math.abs(i) % 4];
@@ -50,6 +60,16 @@ for (let start = 168; start < northEnd; start += 48) {
           w = roadWidth(z);
         for (const s of [-1, 1]) {
           const index = i / 6 + (s === 1 ? 7 : 0);
+          if (i >= 2200 || (s === 1 && i >= 2100)) continue;
+          if (
+            i > 800 &&
+            [996, 1296, 1596, 1860, 2112].some((d) => Math.abs(i - d) < 14)
+          )
+            continue;
+          if (i > 800 && index % 3 === 0) {
+            box(x + s * 5.92, y - 0.23, z, 0.19, 1, 0.19, cream);
+            box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
+          }
           if (i >= 666 && i < 796) {
             if (i % 18 === 0) cabin(16 * s, z, s > 0 ? slate : 0x785350);
             continue;

@@ -1,5 +1,5 @@
 // Keep the existing city grid and open three streets through its old perimeter.
-const northEnd = 788;
+const northEnd = 2260;
 function northFree(x, z) {
   if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
   if (z < -166) return highRoad(x, z);
@@ -14,6 +14,9 @@ function highRoad(x, z) {
   return Math.abs(x - ridge(z)) < roadWidth(z);
 }
 function northRegion(x, z) {
+  if (z < -2190) return 18;
+  if (z < -2050) return 17;
+  if (z < -796) return 16;
   if (z < -665) return 15;
   if (z < -166) return 14;
   if (x < -71 && z > -119) return 10;

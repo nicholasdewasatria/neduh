@@ -189,6 +189,14 @@ function interact(skipBadge = false) {
     localStorage.setItem("neduh.3d", JSON.stringify([...found]));
   } catch {}
   if (railAction(near, fresh)) return;
+  if (["Telaga Putri", "Gardu Pandang", "Pos Pinus"].includes(spots[near][2])) {
+    if (fps) {
+      aim = near >= 0 && player.y < -2000 ? -Math.PI / 2 : 0;
+      pitch = player.y < -2000 ? -0.18 : 0;
+    }
+    relax();
+    return;
+  }
   if (near === 35) {
     if (fps) {
       aim = 2.82;

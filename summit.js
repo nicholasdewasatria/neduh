@@ -1,0 +1,97 @@
+// A plaza overlooking the valley, with warm street lights beyond the railing.
+const mistBand = new T.Fog(0x697f9e, 9, 58);
+function summitWeather() {
+  const z = player.y;
+  const rising = clamp((-z - 680) / 440, 0, 1);
+  const clearing = clamp((-z - 2040) / 150, 0, 1);
+  const mist = rising * (1 - 0.73 * clearing);
+  const range = 148 - mist * (102 + Math.sin(t * 0.17) * 6);
+  scene.fog = rising > 0 ? mistBand : null;
+  mistBand.near = (fps ? 6 : 100) + (1 - rising) * 65;
+  mistBand.far = (fps ? 0 : 100) + range;
+  horizon.material.uniforms.haze.value = mist;
+  floorMat.uniforms.haze.value = mist;
+  floorMat.uniforms.fogRange.value = range;
+}
+for (const [z, side] of [
+  [-996, 1],
+  [-1296, -1],
+  [-1596, 1],
+  [-1860, -1],
+  [-2112, -1],
+]) {
+  sector(ridge(z), z, () => {
+    const x = ridge(z) + side * 13;
+    cabin(x, z, 0x81554c);
+    box(x, elevation(z) + 3.05, z, 14, 0.24, 9, 0x864938);
+    for (const s of [-1, 1])
+      box(x - side * 6, elevation(z) - 0.5, z + s * 4, 0.24, 3.65, 0.24, cream);
+  });
+}
+sector(0, -2140, () => {
+  const h = elevation(-2140);
+  // Rings of reeds frame the water, leaving its reflection to the road shader.
+  for (let k = 0; k < 44; k++) {
+    const a = (k * Math.PI) / 22,
+      x = 21 + 13 * Math.cos(a),
+      z = -2132 + 19 * Math.sin(a);
+    box(x, h, z, 1.7, 0.36 + (k % 3) * 0.15, 2.6, 0x435362);
+    if (k % 6 === 0) lantern(x, z, h);
+  }
+  for (let i = 0; i < 12; i++) pine(37 + (i % 3), h, -2110 - i * 4, i);
+});
+sector(0, -2240, () => {
+  const h = elevation(-2240);
+  for (let i = -6; i <= 6; i++) {
+    if (i !== 0) box(12, h, -2234 + i * 3, 0.18, 1, 0.18, 0x906547);
+    if (i % 3 === 0 && i !== 0) lantern(12, -2234 + i * 3, h);
+  }
+  box(12, h + 0.86, -2234, 0.24, 0.15, 36, cream);
+  box(8, h + 0.47, -2234, 1, 0.22, 3, 0xab6846);
+  box(7.55, h + 0.52, -2234, 0.15, 0.7, 3, 0x814637);
+  for (const s of [-1, 1]) box(8, h, -2234 + s, 0.66, 0.48, 0.3, ink);
+  for (let i = 0; i < 112; i++) {
+    const x = 37 + ((i * 19) % 47),
+      z = -2234 + Math.sin(i * 132.41) * 47;
+    const height = 3 + ((i * 11) % 8);
+    box(x, h - 15, z, 2.5, height, 2.7, 0x1d2846);
+    for (let k = 0; k < height; k += 2)
+      box(
+        x - 1.32,
+        h - 15 + k + 0.44,
+        z,
+        0.17,
+        0.32,
+        1.67,
+        i % 4 ? gold : cyan,
+      );
+    box(x, h - 15 + height, z, 0.24, 0.33, 0.24, i % 3 ? lamp : pink);
+  }
+  for (let i = 0; i < 13; i++)
+    box(-14, h, -2214 - i * 4, 6, 3 + Math.cos(i) * 1.2, 4.1, 0x244d46);
+  for (let i = 0; i < 16; i++)
+    box(
+      -5,
+      h + i * 1.94,
+      -2314,
+      75 - i * 4.5,
+      2,
+      31 - i * 1.6,
+      i < 13 ? 0x243753 : 0x5d697d,
+    );
+  box(0, h, -2261, 28, 1, 0.43, slate);
+  for (let i = -3; i <= 3; i++)
+    box(i * 4, h + 1, -2261, 0.52, 0.36, 0.44, gold);
+});
+for (const [name, x, z, a] of [
+  ["VILA PINUS", ridge(-1596) + 6, -1596, -1.4],
+  ["TELAGA PUTRI", 6, -2120, -0.6],
+  ["JADAH TEMPE", -7, -2112, 1.25],
+  ["GARDU PANDANG", 11, -2220, -0.7],
+]) {
+  const first = data.length;
+  streetBoard(name, x, z, a);
+  cityGroup.children.at(-1).position.y += elevation(z);
+  for (let i = first; i < data.length; i++) data[i][1] += elevation(z);
+}
+batch();

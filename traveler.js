@@ -417,10 +417,15 @@ function createTraveler(look, studio = null) {
     umbrella.rotation.x = -0.065 - body.rotation.x + 0.018 * Math.sin(t * 2);
     mesh.count = open ? parts.length : closedCount;
     if (studio) mesh.position.set(0, 0, 0);
-    else mesh.position.set(player.x, ground, player.y);
+    else mesh.position.set(player.x, elevation(player.y) + ground, player.y);
     mesh.scale.setScalar(studio || eventMode === 2 ? 1 : 1.5);
     if (studio) shade.position.set(0, 0, 0);
-    else shade.position.set(player.x, level + 0.012, player.y);
+    else
+      shade.position.set(
+        player.x,
+        elevation(player.y) + level + 0.012,
+        player.y,
+      );
     if (!studio && mounted) {
       root.rotation.y = bikeYaw;
       root.position.y = 0.125;
@@ -460,7 +465,12 @@ let followDistance = 3.8,
   lastZ = NaN,
   lastYaw = NaN;
 function fixedSeat() {
-  return rest && (near === 35 || railMemory.get(near) === platformSpots[2]);
+  return (
+    rest &&
+    (player.y < -900 ||
+      near === 35 ||
+      railMemory.get(near) === platformSpots[2])
+  );
 }
 function followPlayer(dt) {
   const x = player.x,

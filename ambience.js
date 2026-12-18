@@ -1,5 +1,6 @@
 // Generate reusable clips once, with no audio requests or per-drop nodes.
-let canopyGain,
+let windLevel,
+  canopyGain,
   stepGain,
   footClips,
   underCanopy = false,
@@ -26,6 +27,25 @@ function makeAmbience() {
       }
     }
   });
+  const breeze = ac.createBufferSource();
+  breeze.buffer = clip(6, (samples) => {
+    let air = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const sec = i / rate;
+      air += 0.068 * (Math.random() * 2 - 1 - air);
+      const chirp =
+        Math.pow(Math.max(0, Math.sin(Math.PI * sec)), 8) *
+        Math.max(0, Math.sin(Math.PI * 26 * sec));
+      samples[i] =
+        air * (0.6 + 0.28 * Math.sin(Math.PI * sec)) +
+        0.011 * chirp * Math.sin(2 * Math.PI * 3340 * sec);
+    }
+  });
+  windLevel = ac.createGain();
+  windLevel.gain.value = 0;
+  breeze.loop = true;
+  breeze.connect(windLevel).connect(rainBus);
+  breeze.start();
   const source = ac.createBufferSource();
   source.buffer = patter;
   source.loop = true;
@@ -55,8 +75,14 @@ function makeAmbience() {
 }
 function streetSound(distance) {
   if (!ac) return;
-  const covered =
-    carryingUmbrella();
+  if (windLevel)
+    windLevel.gain.setTargetAtTime(
+      clamp((-player.y - 166) / 560, 0, 1) * 1.1 +
+        Math.max(0, 1 - Math.abs(player.y + 438) / 24) * 1.6,
+      ac.currentTime,
+      0.35,
+    );
+  const covered = carryingUmbrella();
   if (covered !== underCanopy) {
     canopyGain.gain.setTargetAtTime(covered ? 1.42 : 0, ac.currentTime, 0.12);
     underCanopy = covered;

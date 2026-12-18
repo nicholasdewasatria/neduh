@@ -2,6 +2,7 @@ uniform sampler2D tex;
 uniform vec2 sz;
 uniform float tick;
 uniform bool street;
+uniform float haze, fogRange;
 varying vec3 pos;
 varying vec2 road;
 float hash(vec2 p){
@@ -66,5 +67,10 @@ void main(){
     float lightPool=exp(-.22*length(vec2(p.x-road.x+(mod(-p.y+12.,48.)<24.?road.y:-road.y),mod(p.y+12.,24.)-12.)));
     c=mix(c,vec3(.055,.16,.145)*(.6+pool*.6),verge)+vec3(.98,.65,.27)*lightPool*.82+vec3(.47,.43,.36)*mark;
   }
+  if(p.y < -2090.){
+   float pond=length((p-vec2(21.,-2132.))/vec2(13.,19.));
+   if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
+  }
+  if(street&&haze>0.)c=mix(c,vec3(.412,.498,.62),smoothstep(6.,fogRange,dist)*min(1.,haze*3.));
   gl_FragColor=vec4(c,1.);
 }

@@ -86,9 +86,9 @@ function badgeFrame() {
     sprite.visible = circle.visible =
       show && d < 36 && !(i < 3 && (complete(i) || activeQuest >= 0));
     if (!sprite.visible) return;
-    sprite.position.set(x, 2.32 + 0.12 * Math.sin(t * 2 + i), z);
+    sprite.position.set(x, elevation(z) + 2.32 + 0.12 * Math.sin(t * 2 + i), z);
     sprite.scale.setScalar(fps ? clamp(d * 0.084, 0.66, 1.55) : 2);
-    circle.position.set(x, onPavement(x, z) ? 0.31 : 0.056, z);
+    circle.position.set(x, elevation(z) + (onPavement(x, z) ? 0.31 : 0.056), z);
     circle.material.opacity = 0.66 + 0.21 * Math.sin(t * 3 + i);
   });
 }

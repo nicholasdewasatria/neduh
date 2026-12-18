@@ -50,6 +50,8 @@ for (const name of ["2.5D", "3D"]) {
                 "\n" +
                 read("highlands.js") +
                 "\n" +
+                read("summit.js") +
+                "\n" +
                 read("nav.js"),
             )
         : "",

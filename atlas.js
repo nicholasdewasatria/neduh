@@ -301,6 +301,38 @@ spots.push(
     "Salak pondoh dibungkus untuk perjalanan.",
   ],
 );
+spots.push(
+  [
+    Math.round(ridge(-996)) + 4,
+    -996,
+    "Pos Pinus",
+    "Istirahat",
+    "Suara hujan teredam pohon pinus.",
+  ],
+  [
+    Math.round(ridge(-1596)) + 4,
+    -1596,
+    "Vila Pinus",
+    "Ketuk pintu",
+    "Penjaga vila membukakan pintu.",
+  ],
+  [
+    -5,
+    -2112,
+    "Jadah tempe",
+    "Pesan jadah",
+    "Jadah hangat dibalut daun pisang.",
+  ],
+  [
+    5,
+    -2132,
+    "Telaga Putri",
+    "Duduk di tepi telaga",
+    "Hujan membentuk lingkaran di air.",
+  ],
+  [9, -2234, "Gardu Pandang", "Duduk melihat kota", "Lampu Jogja di kejauhan."],
+  [0, -2257, "Pos Merapi", "Lihat Merapi", "Merapi terlihat di antara kabut."],
+);
 let northPage = 0;
 function mapCenter() {
   return northPage === 0 ? 26 : -89 - 290 * (northPage - 1);
@@ -322,6 +354,11 @@ tours.push(
   ["Jakal Atas", Math.round(ridge(-310)), -310, 0, 0, "#8dfccc"],
   ["Pakem", 0, -703, 0, 0, "#f7dd90"],
 );
+tours.push(
+  ["Vila Pinus", Math.round(ridge(-1596)) + 4, -1596, -1.57, 0.08, "#e7bcfa"],
+  ["Telaga Putri", 5, -2132, -1.57, -0.13, "#8bdaff"],
+  ["Gardu", 9, -2234, -1.57, -0.18, "#ffcd70"],
+);
 const tourLabels = [
   [28, -36],
   [0, -10],
@@ -332,6 +369,9 @@ const tourLabels = [
   [-140, -169],
   [0, -310],
   [0, -703],
+  [0, -1596],
+  [0, -2132],
+  [0, -2234],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -503,7 +543,7 @@ function updateGuide() {
   spots.forEach(([x, z], i) => {
     if (found.has(i) || Math.hypot(player.x - x, player.y - z) > 34) return;
     m.makeRotationY(t);
-    m.setPosition(x, 1.32 + Math.sin(t * 2 + i) * 0.16, z);
+    m.setPosition(x, elevation(z) + 1.32 + Math.sin(t * 2 + i) * 0.16, z);
     beacons.setMatrixAt(n, m);
     beacons.setColorAt(n++, new T.Color(0xffce48));
   });

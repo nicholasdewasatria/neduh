@@ -15,6 +15,9 @@ const districts = [
   "Condongcatur",
   "Jakal Atas",
   "Pakem",
+  "Hutan Kaliurang",
+  "Telaga Putri",
+  "Gardu Pandang",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);
