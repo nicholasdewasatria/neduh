@@ -53,7 +53,8 @@ try {
   hintSeen = localStorage.getItem("neduh.hint") === "yes";
 } catch {}
 function badgeFrame() {
-  const show = eventMode === 2 && !startMenu.open && !stall.open && !rest;
+  const show =
+    !mounted && eventMode === 2 && !startMenu.open && !stall.open && !rest;
   if (show && !hintSeen) {
     hintSeen = true;
     say("Cari tanda !  ?  ✦ untuk misi, atau buka Menu › Jurnal misi.", 3200);

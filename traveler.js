@@ -5,6 +5,7 @@ try {
 } catch {}
 function carryingUmbrella() {
   return (
+    !mounted &&
     umbrellaEnabled &&
     !stall.open &&
     (eventMode !== 2 || !sheltered(player.x, player.y))
@@ -413,6 +414,22 @@ function createTraveler(look, studio = null) {
     mesh.scale.setScalar(studio || eventMode === 2 ? 1 : 1.5);
     if (studio) shade.position.set(0, 0, 0);
     else shade.position.set(player.x, level + 0.012, player.y);
+    if (!studio && mounted) {
+      root.rotation.y = bikeYaw;
+      root.position.y = 0.125;
+      root.position.z = -0.14 * Math.cos(bikeYaw);
+      root.position.x = -0.14 * Math.sin(bikeYaw);
+      body.rotation.set(0.28, 0, 0);
+      head.rotation.set(-0.26, 0, 0);
+      for (const { hip, knee, arm, elbow } of limbs) {
+        hip.rotation.x = -1.25;
+        knee.rotation.x = 1.69;
+        arm.rotation.x = -1.38;
+        elbow.rotation.x = -0.59;
+      }
+    } else {
+      root.position.x = root.position.z = 0;
+    }
     root.updateMatrixWorld();
     for (let i = 0; i < mesh.count; i++)
       mesh.setMatrixAt(i, m.multiplyMatrices(parts[i].matrixWorld, base[i]));

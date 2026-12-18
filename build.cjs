@@ -86,7 +86,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("missions.js") +
           "\n" +
-          read("signs.js")
+          read("signs.js") +
+          "\n" +
+          read("edan.js")
         : source,
       resolveDir: process.cwd(),
     },
@@ -124,7 +126,10 @@ for (const name of ["2.5D", "3D"]) {
       )
       .replace("/*HUD_STYLE*/", () =>
         is3
-          ? read("hud.css") + read("wardrobe.css") + read("missions.css")
+          ? read("hud.css") +
+            read("wardrobe.css") +
+            read("missions.css") +
+            read("edan.css")
           : "",
       )
       .replace("/*GAME*/", () => code)

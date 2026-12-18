@@ -437,6 +437,7 @@ function updateGuide() {
   if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
 }
 function mapOpen() {
+  if (mounted) return;
   if (eventMode !== 2 || rest) return;
   pauseWalk();
   options.hidden = true;
@@ -462,6 +463,11 @@ function mapOpen() {
       if (i === activeQuest) [x, z] = objective();
       return Math.hypot(mx - x, mz - z) < 4.5;
     });
+    if (mark === 3) {
+      panel.close();
+      route(bikePin.x, bikePin.z);
+      return;
+    }
     if (mark >= 0 && mark < 3) {
       panel.close();
       return showStory(mark);

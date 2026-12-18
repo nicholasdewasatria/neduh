@@ -126,6 +126,17 @@ try {
   found = new Set(JSON.parse(localStorage.getItem("neduh.3d") || "[]"));
 } catch {}
 function nearby() {
+  if (mounted) {
+    near = -1;
+    use.hidden = true;
+    return;
+  }
+  if (bikeNear() && activeQuest < 0) {
+    near = -1;
+    use.hidden = false;
+    if (use.textContent !== "Naik EDAN") use.textContent = "Naik EDAN";
+    return;
+  }
   if (eventMode !== 2) return eventNear();
   near = -1;
   let best = 2.05;
@@ -163,6 +174,8 @@ function nearby() {
   }
 }
 function interact(skipBadge = false) {
+  if (mounted) return parkBike();
+  if (bikeNear() && activeQuest < 0) return rideMenu();
   if (eventMode !== 2) return eventAction();
   if (taskAction()) return;
   const badge = badgePrompt();
@@ -232,6 +245,7 @@ use.onclick = interact;
 const fingers = new Map(),
   pad = $("pad");
 let pinch = null;
+let mounted = false;
 // WORLD
 function pauseWalk() {
   releaseStick();
@@ -437,6 +451,7 @@ onkeydown = (e) => {
   let k = e.key.toLowerCase();
   keys[k] = true;
   if (e.repeat) return;
+  if (mounted && !["e", "c", "m", "f"].includes(k)) return;
   if (k === "f") full.click();
   if (k === "0") return resetView();
   if (k === "i" || (rest && k === "escape")) relax();
@@ -596,7 +611,8 @@ function frame(now) {
       move(dt);
   }
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
-  streetSound(distance);
+  streetSound(mounted ? 0 : distance);
+  bikeFrame();
   paintSpecialTrain();
   platformFrame(dt);
   taskFrame(dt, distance);

@@ -46,7 +46,10 @@ function switchAfterDraw() {
       outgoing = layer;
     }
   }
-  perspective(!third, false, true, fps && !third);
+  if (mounted) {
+    perspective(true, false, true, !third);
+    pitch = third ? -0.23 : -0.19;
+  } else perspective(!third, false, true, fps && !third);
   zoom.value = 100;
   say(third ? "Third Person" : fps ? "First Person" : "Isometric", 1500);
 }

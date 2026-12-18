@@ -1,0 +1,59 @@
+#bikeHud,
+.riding #use,
+.riding #drawerButton,
+.riding #playlist,
+.riding #guide {
+  display: none !important;
+}
+.riding #bikeHud {
+  display: flex !important;
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(74px, env(safe-area-inset-right));
+  gap: 9px;
+  align-items: center;
+}
+.riding #place {
+  pointer-events: none;
+}
+#bikeHud button {
+  width: 62px;
+  height: 56px;
+  padding: 0;
+  font-size: 14px;
+}
+#bikeHud #gas {
+  order: 3;
+  background: #ffcd6c;
+  color: #191526;
+  box-shadow: inset 0 -4px #bb663b;
+}
+#bikeHud #brake {
+  order: 2;
+  color: #ff9788;
+}
+#bikeHud .pressed {
+  transform: scale(0.9);
+  border-color: white;
+}
+#bikeHud #park {
+  position: fixed;
+  left: 12px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  height: 45px;
+}
+#kmh {
+  position: absolute;
+  bottom: 66px;
+  right: 0;
+  background: #060b21dc;
+  padding: 7px 12px;
+  font: 14px pixel;
+  color: #fff0c1;
+  border-radius: 9px;
+}
+@media (max-width: 350px) {
+  #bikeHud button {
+    width: 50px;
+  }
+}

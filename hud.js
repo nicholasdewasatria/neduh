@@ -102,6 +102,7 @@ action(
 drawerButton.onclick = () => {
   pauseWalk();
   mapKey.hidden = journalKeyButton.hidden = eventMode !== 2;
+  edanKey.hidden = eventMode !== 2;
   $("lookKey").hidden = sprint;
   drawer.showModal();
   drawer.scrollTop = 0;
@@ -111,7 +112,8 @@ drawer.onclick = (e) => {
   if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left)
     drawer.close();
 };
-place.onclick = () => (eventMode === 2 ? mapOpen() : showVenues());
+place.onclick = () =>
+  mounted ? undefined : eventMode === 2 ? mapOpen() : showVenues();
 
 let frames = 0,
   sampleStart = performance.now(),
@@ -149,6 +151,7 @@ function updateHUD(now) {
     pointer ||
     lookDrag ||
     path.length ||
+    mounted ||
     sprint ||
     (activeQuest >= 0 && eventMode === 2) ||
     keys.w ||

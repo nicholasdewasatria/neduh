@@ -25,7 +25,12 @@ switchView.id = "lensBtn";
 switchView.title = "Ganti kamera (C)";
 switchView.setAttribute("aria-label", "Ganti kamera");
 $("spin").prepend(switchView);
-function perspective(enabled, spawn = false, keepMoving = false, follow = false) {
+function perspective(
+  enabled,
+  spawn = false,
+  keepMoving = false,
+  follow = false,
+) {
   if (!keepMoving) pauseWalk();
   fps = enabled;
   third = enabled && follow;
@@ -948,6 +953,7 @@ function camera(dt) {
     eye.aspect = W / H;
     eye.fov = fov;
     eye.position.copy(focus);
+    if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");
     if (third && !fixedSeat()) followPlayer(dt);
     eye.updateProjectionMatrix();
@@ -1011,6 +1017,7 @@ function groundPoint(x, y) {
 }
 // NAVIGATION
 function move(dt) {
+  if (mounted) return drive(dt);
   let u =
     +!!(keys.d || keys.arrowright) - !!(keys.a || keys.arrowleft) + stick[0];
   let z = +!!(keys.s || keys.arrowdown) - !!(keys.w || keys.arrowup) + stick[1];
