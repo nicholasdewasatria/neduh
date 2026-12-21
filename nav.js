@@ -118,6 +118,14 @@ function gridPath(x, z, mask, origin) {
   const start =
     origin ??
     Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
+  // Through traffic keeps left around Tugu, away from oncoming cars.
+  const crossing =
+    mask === laneGrid &&
+    wz(start) * z < 0 &&
+    Math.abs(wz(start)) >= 12 &&
+    Math.abs(z) >= 12
+      ? Math.sign(z)
+      : 0;
   back.fill(0);
   back[start] = 1;
   frontier[0] = start;
@@ -135,6 +143,13 @@ function gridPath(x, z, mask, origin) {
     for (const [dx, dy] of roadSteps) {
       let j = k + dx + dy * cols;
       if (!mask[j] || back[j] !== 0) continue;
+      if (
+        crossing &&
+        Math.abs(wz(j)) < 12 &&
+        Math.abs(wx(j)) < 15 &&
+        wx(j) * crossing < 1
+      )
+        continue;
       if (dx && dy && (!mask[k + dx] || !mask[k + dy * cols])) continue;
       back[j] = k - j;
       frontier[count++] = j;
@@ -152,6 +167,8 @@ function gridPath(x, z, mask, origin) {
 // Off-road destinations resolve to the nearest parking edge.
 const laneGrid = new Uint8Array(cells);
 function driveable(x, z) {
+  // Leave a metre for the smoothed turn around the square at Titik Nol.
+  if (Math.max(Math.abs(x), Math.abs(z - 104)) < 6) return false;
   if (z < -2190) return Math.abs(x) <= 8;
   if (z < -166)
     return (

@@ -324,8 +324,20 @@ function lessonText() {
   if (stageIs("exit")) return "Ikuti garis kuning di peta";
   if (stageIs("plate")) return "Byson hitam · AB 5033 UY";
   if (stageIs("pump")) {
+    const d = distanceTo(currentStep());
+    if (
+      d < 5.5 &&
+      Math.abs(speedBike) < 1 &&
+      (mounted ||
+        Math.hypot(bikePin.x - currentStep()[0], bikePin.z - currentStep()[1]) <
+          7)
+    )
+      return account.fuel >= 12
+        ? "Cek tangki untuk melanjutkan"
+        : "Pilih Isi bensin · tetap di motor";
     if (!mounted) return "Dekatkan EDAN ke pompa";
-    if (distanceTo(currentStep()) < 22)
+    if (d < 22 && Math.abs(speedBike) < 1) return "Maju ke penanda pompa";
+    if (d < 22)
       return touch ? "Tahan Rem hingga berhenti" : "Tahan S hingga berhenti";
     if (age < 5)
       return touch
@@ -339,7 +351,10 @@ function lessonText() {
   if (stageIs("alley")) return "Cari plang ungu di sisi kiri";
   if (stageIs("campus"))
     return mounted ? "Berhenti di depan gerbang" : "Masuk lewat gerbang kampus";
-  if (stageIs("drink")) return "Ketuk saldo untuk membuka ponsel";
+  if (stageIs("drink"))
+    return distanceTo(currentStep()) < 2.65
+      ? "Pilih minuman lalu camilan"
+      : "Ikuti arah ke kedai kopi";
   return "";
 }
 brief.onclick = bookMission;
@@ -402,7 +417,8 @@ function offerMission() {
     distanceTo(step) > (mounted ? 4.8 : 2.65)
   )
     return false;
-  if (stageIs("pump")) return false;
+  if (stageIs("pump") || (!mounted && stageIs("photo") && path.length))
+    return false;
   const action = mounted
     ? stageIs("campus")
       ? "Parkir & masuk UII"
@@ -574,22 +590,11 @@ function takeClue() {
 function saveClue() {
   if (shotKey === null) return;
   const shot = document.createElement("canvas");
-  shot.width = 180;
-  shot.height = 140;
-  const size = Math.min(view.width, view.height);
-  shot
-    .getContext("2d")
-    .drawImage(
-      view,
-      (view.width - size) / 2,
-      (view.height - size) / 2,
-      size,
-      size,
-      0,
-      0,
-      180,
-      140,
-    );
+  // Preserve the entire view, including tall landmarks on portrait displays.
+  const scale = 240 / Math.max(view.width, view.height);
+  shot.width = Math.max(1, Math.round(view.width * scale));
+  shot.height = Math.max(1, Math.round(view.height * scale));
+  shot.getContext("2d").drawImage(view, 0, 0, shot.width, shot.height);
   quest.photos[shotKey] = shot.toDataURL("image/jpeg", 0.68);
   shotKey = null;
   citySaveNow();

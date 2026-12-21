@@ -71,7 +71,7 @@ function guidedDrive(c, dt) {
       speed = Math.min(speed, Math.max(0, (gap - 2) * 1.3));
   }
   c.wait = speed < 0.1 ? (c.wait || 0) + dt : 0;
-  if (c.wait > 4) {
+  if (c.wait > 15) {
     exitCruise();
     speedBike = 0;
     say("Jalur terhalang · ambil kendali atau coba lagi");

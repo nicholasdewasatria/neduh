@@ -991,11 +991,13 @@ function camera(dt) {
     const portraitExtra =
       clamp((2 * Math.atan((0.8 * H) / W) * 180) / Math.PI - 77, 0, 43) *
       framing;
-    const fov = clamp(
-      ((portrait ? 77 + portraitExtra : 72) * 100) / zoom.value,
-      48,
-      86 + portraitExtra,
-    );
+    const fov = tableMode
+      ? clamp((2 * Math.atan((0.56 * H) / W) * 180) / Math.PI, 74, 106)
+      : clamp(
+          ((portrait ? 77 + portraitExtra : 72) * 100) / zoom.value,
+          48,
+          86 + portraitExtra,
+        );
     if (eye.aspect !== W / H || eye.fov !== fov + rideFov) mirrorTick = -1;
     if (shopping) {
       if (porch) focus.set(5.55, 2.12, -14);
@@ -1272,6 +1274,7 @@ function draw() {
     !third &&
     finaleAt === null &&
     !framingPhoto &&
+    shotKey === null &&
     !tableMode &&
     carryingUmbrella()
   )

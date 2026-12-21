@@ -409,7 +409,7 @@
   bottom: 8px;
   color: white;
 }
-#game.takingPhoto :is(#guide, #spin, footer, #note) {
+#game.takingPhoto :is(#guide, #spin, footer, #note, header, #brief) {
   visibility: hidden;
 }
 .shutter:after {
