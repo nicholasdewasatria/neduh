@@ -14,7 +14,7 @@ for (const name of ["2.5D", "3D"]) {
   const source = read(name + ".js")
     .replace("// WORLD", () =>
       is3
-        ? read("world.js")
+        ? (read("night-sky.js") + "\n" + read("world.js"))
             .replace(
               "// TRAVELER",
               () =>

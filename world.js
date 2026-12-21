@@ -80,6 +80,19 @@ const heroScreen = new T.Vector3(),
   cutaway = { value: new T.Vector4() };
 material.onBeforeCompile = (shader) => {
   shader.uniforms.cutaway = cutaway;
+  // Cool skylight and soft falloff at the base of each voxel. Keep light sources bright.
+  shader.vertexShader = shader.vertexShader.replace(
+    "#include <color_vertex>",
+    `
+    #include <color_vertex>
+    #ifdef USE_INSTANCING_COLOR
+      float lit=smoothstep(.55,.94,max(instanceColor.r,max(instanceColor.g,instanceColor.b)));
+      vec3 shade=mix(vec3(.56,.65,.94),vec3(.94,1.03,1.19),position.y+.5);
+      vColor.rgb*=mix(shade,vec3(1.1,1.05,1.),lit);
+    #endif
+  `,
+  );
+
   shader.fragmentShader =
     "uniform vec4 cutaway;\n" +
     shader.fragmentShader.replace(
@@ -908,9 +921,9 @@ const glow = new T.Points(
 );
 scene.add(glow);
 const drizzle = Array.from({ length: 900 }, () => [
-  rand() * 52 - 26,
+  rand() * 39 - 19.5,
   rand() * 24,
-  rand() * 52 - 26,
+  rand() * 39 - 19.5,
 ]);
 let renderBudget = 720000,
   perfStart = 0,
@@ -1177,19 +1190,33 @@ function spotHit(mx, my) {
 const horizon = new T.Mesh(
   new T.SphereGeometry(118, 24, 12),
   new T.ShaderMaterial({
-    uniforms: { lightning: { value: 0 }, haze: { value: 0 } },
+    uniforms: {
+      lightning: { value: 0 },
+      haze: { value: 0 },
+      panorama: { value: nightPanorama() },
+      urban: { value: 1 },
+    },
     side: T.BackSide,
     depthWrite: false,
     vertexShader:
-      "varying float up;void main(){up=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:
-      "uniform float haze,lightning;varying float up;void main(){gl_FragColor=vec4(mix(mix(vec3(.135,.19,.43),vec3(.412,.498,.62),haze),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up)))+lightning*(1.-abs(up)),1.);}",
+      "varying float up;varying vec2 coord;void main(){coord=uv;up=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `uniform float haze,lightning,urban;
+      varying float up; varying vec2 coord;uniform sampler2D panorama;
+      void main(){
+        vec3 city=texture2D(panorama,vec2(coord.x,.5+abs(coord.y-.5)*1.42)).rgb;
+        vec3 night=mix(vec3(.135,.19,.39),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up)));
+        vec3 sky=mix(night,city,urban*(1.-smoothstep(.65,1.,abs(up))));
+        sky=mix(sky,vec3(.412,.498,.62),haze*(1.-smoothstep(0.,.58,abs(up))));
+        gl_FragColor=vec4(sky+lightning*(1.-abs(up)),1.);
+      }`,
   }),
 );
 scene.add(horizon);
 let mirrorTick = -1;
 function draw() {
   summitWeather();
+  horizon.material.uniforms.urban.value =
+    clamp((player.y + 780) / 230, 0, 1) * clamp((358 - player.y) / 158, 0, 1);
   eventFrame();
   streetFrame();
   sparkleFrame();
@@ -1240,8 +1267,8 @@ function draw() {
     rainArray[offset] = x;
     rainArray[offset + 1] = y;
     rainArray[offset + 2] = z;
-    rainArray[offset + 3] = x + 0.056;
-    rainArray[offset + 4] = y + 0.51;
+    rainArray[offset + 3] = x + 0.039;
+    rainArray[offset + 4] = y + 0.355;
     rainArray[offset + 5] = z;
   }
   rainGeo.attributes.position.needsUpdate = true;
