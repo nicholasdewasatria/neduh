@@ -214,8 +214,8 @@ function roadsideTick(dt) {
     !startMenu.open &&
     !runBike &&
     activeQuest < 0;
-  if (!open || living) {
-    if (living && open) return;
+  if (living && !roadsideAction.hidden) return;
+  if (!open) {
     roadsideAction.hidden = true;
     if (encounter && (runBike || eventMode !== 2)) clearEncounter();
     return;

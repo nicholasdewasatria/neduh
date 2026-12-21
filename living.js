@@ -139,7 +139,7 @@ function livingFrame(dt, allowed) {
   e.def.frame?.(e, dt);
   if (!living) return;
   const d = Math.hypot(player.x - e.x, player.y - e.z);
-  if (d > 65) return dropLiving();
+  if (d > 65 || (e.def.when && !e.def.when())) return dropLiving();
   const y = elevation(e.z);
   livingRoot.position.set(e.x, y, e.z);
   livingMark.sprite.visible = livingMark.circle.visible = d < 46;
@@ -202,5 +202,191 @@ registerLiving(
   [
     [-4.7, -101],
     [10, -7],
+  ],
+);
+
+function livingPerson(n, x, y, z) {
+  const person = roadsidePeople[n].clone();
+  person.position.set(x, y, z);
+  person.visible = true;
+  person.rotation.y = -Math.PI / 2;
+  return person;
+}
+const stranded = livingPerson(1, 0.5, 0, 1.1),
+  brokenBike = guestBike.clone();
+brokenBike.rotation.y = Math.PI / 2;
+registerLiving(
+  {
+    id: "starter",
+    name: "Motor mogok",
+    hint: "Tugu dan jalur Jakal",
+    action: "Bantu pengendara",
+    spawn(e) {
+      livingRoot.add(stranded, brokenBike);
+      e.fault = Math.floor(Math.random() * 3);
+    },
+    frame() {
+      stranded.rotation.z = 0.1 * Math.sin(t * 3);
+    },
+    open(e) {
+      const clues = [
+        "Lampu terang, tetapi sakelar mesin masih OFF.",
+        "Bensin ada. Kabel busi terlepas saat melewati lubang.",
+        "Lampu redup dan aki lemah. Ada turunan kecil di depan.",
+      ];
+      cityPanel(
+        e.def.name,
+        "<p>" + clues[e.fault] + "</p><p id=livingReply role=status></p>",
+      );
+      ["Geser ke RUN", "Pasang kabel busi", "Bantu dorong"].forEach(
+        (label, i) =>
+          livingChoice(e, label, () => {
+            if (i !== e.fault) {
+              $("livingReply").textContent =
+                "Belum menyala. Coba periksa lagi.";
+              bikeTone(58, 0.16, 0.06);
+              return;
+            }
+            bikeTone(92, 0.8, 0.14);
+            historyBike.helped = (historyBike.helped || 0) + 1;
+            saveBike();
+            finishLiving(e, "Mesin menyala lagi", 25000);
+          }),
+      );
+    },
+  },
+  [
+    [-5.6, 14],
+    [ridge(-256) + 4, -256],
+    [ridge(-690) - 4, -690],
+    [ridge(-1260) + 4, -1260],
+  ],
+);
+const vendor = livingPerson(3, 0.64, 0, 0);
+box(0, 0.16, 0, 1.1, 0.73, 2.6, 0x874f39);
+box(0, 0.89, 0, 1.4, 0.1, 2.8, 0xe5ad68);
+for (const s of [-1, 1]) {
+  box(0, 0, s * 1.24, 0.09, 2.28, 0.09, 0x744135);
+  box(-0.4, 1.73, s * 1.05, 0.22, 0.32, 0.22, lamp);
+}
+box(0, 2.21, 0, 2.1, 0.17, 3.24, 0xb93739);
+for (let i = -3; i <= 3; i++)
+  box(-0.28, 1, i * 0.27, 0.42, 0.16, 0.19, i % 2 ? gold : cream);
+const cart = batch();
+cart.visible = false;
+registerLiving(
+  {
+    id: "cart",
+    name: "Angkringan tengah malam",
+    hint: "Tugu & Jakal · 00.00–02.59",
+    action: "Pesan di angkringan",
+    height: 3.05,
+    when: () => nightMinutes() < 180,
+    chance: () => 0.95,
+    spawn() {
+      livingRoot.add(cart, vendor);
+      cart.visible = true;
+    },
+    open(e) {
+      cityPanel(
+        "Angkringan tengah malam",
+        "<p>Pesanan terakhir sebelum gerobak pulang. Pilih satu untuk dibawa.</p>",
+      );
+      for (const [item, cost] of [
+        ["Nasi kucing", 4000],
+        ["Wedang jahe", 6000],
+        ["Sate usus", 3000],
+      ])
+        livingChoice(e, item + " · " + rupiah(cost), () => {
+          if (!payment(-cost, item)) {
+            panel.close();
+            return;
+          }
+          const souvenir = item + " · Angkringan tengah malam";
+          if (!account.bag.includes(souvenir)) account.bag.push(souvenir);
+          finishLiving(e, item + " masuk tas");
+        });
+    },
+  },
+  [
+    [5, -26],
+    [ridge(-431) + 4.8, -431],
+    [ridge(-1084) + 4.8, -1084],
+  ],
+);
+const singer = livingPerson(2, 0, 0.35, 0),
+  fans = [0, 1, 3].map((n, i) => livingPerson(n, -1.48, 0, i - 1));
+box(0, 0.03, 0, 2, 0.32, 4, ink);
+for (const s of [-1, 1]) {
+  box(0, 0.35, 1.63 * s, 0.74, 1.18, 0.65, slate);
+  box(-0.38, 0.56, 1.63 * s, 0.05, 0.44, 0.44, ink);
+  box(-0.4, 1.21, 1.63 * s, 0.06, 0.16, 0.42, s < 0 ? pink : cyan);
+}
+box(-0.54, 0.35, 0, 0.05, 1.25, 0.05, dark);
+box(-0.47, 1.57, 0, 0.21, 0.1, 0.1, cream);
+const gig = batch();
+gig.visible = false;
+const gigNotes = [293.66, 369.99, 440],
+  gigLabels = ["Do", "Mi", "Sol"];
+registerLiving(
+  {
+    id: "gig",
+    name: "Konser Malioboro",
+    action: "Ikut main musik",
+    hint: "Malioboro · 20.00–23.59",
+    height: 3,
+    when: () => nightMinutes() >= 1200,
+    chance: () => (roadRain > 0.9 ? 0.65 : 0.93),
+    spawn(e) {
+      livingRoot.add(gig, singer, ...fans);
+      gig.visible = true;
+      e.song = [0, 1, 2, 1, 0, 2, 1, 0];
+      e.beat = 0;
+      e.next = t;
+      e.seq = Array.from({ length: 3 }, () => Math.floor(Math.random() * 3));
+      e.played = 0;
+    },
+    frame(e) {
+      singer.position.y = 0.37 + 0.05 * Math.sin(t * 6);
+      fans.forEach((f, i) => {
+        f.rotation.y = Math.PI / 2;
+        f.rotation.z = 0.11 * Math.sin(t * 4 + i);
+      });
+      if (t >= e.next && Math.hypot(player.x - e.x, player.y - e.z) < 18) {
+        bikeTone(gigNotes[e.song[e.beat++ % 8]], 0.56, 0.038);
+        e.next = t + 0.46;
+      }
+    },
+    open(e) {
+      cityPanel(
+        e.def.name,
+        "<p>Ikuti tiga nada pemain musik.</p><p id=livingReply role=status></p>",
+      );
+      const show = () => {
+        $("livingReply").textContent = e.seq
+          .map((v, i) => (i < e.played ? "✓ " : "") + gigLabels[v])
+          .join(" → ");
+      };
+      show();
+      gigLabels.forEach((label, i) =>
+        livingChoice(e, label, () => {
+          bikeTone(gigNotes[i], 0.55, 0.11);
+          if (e.seq[e.played] !== i) {
+            e.played = 0;
+            show();
+            $("livingReply").textContent += " · Ulangi";
+            return;
+          }
+          if (++e.played === 3)
+            finishLiving(e, "Duet selesai · penonton bertepuk tangan", 35000);
+          else show();
+        }),
+      );
+      livingChoice(e, "Dengarkan saja", () => panel.close());
+    },
+  },
+  [
+    [5.8, 64],
+    [5.8, 88],
   ],
 );
