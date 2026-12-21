@@ -2,6 +2,10 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Suasana kota di edisi 3D
+
+Coba **Jalan kaki di Tugu** untuk melihat siluet kota dan pantulan kendaraan. Di Malioboro, ikuti deretan lampion di bawah atap pertokoan. Berkendara ke utara melewati ruko Jakal, kampus, dan hutan pinus. Dekorasi baru mengikuti pemuatan per ruas jalan. Mode Hemat daya mengurangi jumlah pejalan kaki dan jangkauan efek.
+
 ## v1.1 Living Jogja
 
 Jelajahi kota dengan berjalan kaki atau kendarai EDAN secara manual. Dekati bintang hijau di minimap, berhenti, lalu ketuk aksi atau tekan **E**. Ketuk saldo → **Living Jogja** untuk melihat petunjuk lokasi, progres penemuan, atau menonaktifkan kejadian. Progres disimpan di browser yang sama. Pilihan ini tidak mengubah misi utama.

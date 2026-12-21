@@ -65,7 +65,7 @@ function jakalBlock(z, s, i) {
       x - s * 2,
       3.85,
       z + 3,
-      names[i % 5],
+      z === -550 && s > 0 ? "ROTI" : names[i % 5],
       i % 2 ? 0xda3256 : 0x007d97,
       0.145,
     );
@@ -91,6 +91,12 @@ for (let start of [250, 350, 470, 530, 630]) {
     },
     31,
   );
+}
+// Add lamp halos to the existing glow buffer once, outside the streaming callbacks.
+for (let i = 192; i < 810; i += 24) {
+  if ((i >= 630 && i <= 666) || Math.abs(i - 600) < 9) continue;
+  const s = i % 48 ? 1 : -1;
+  shine(ridge(-i) + s * (roadWidth(-i) + 0.28), 4.44, -i, "#ffb75b", 2);
 }
 // Low understory to break up the flat ground between the pine trunks.
 for (let start = 800; start < 2070; start += 48) {

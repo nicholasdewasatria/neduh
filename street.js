@@ -42,7 +42,7 @@ function streetVehicle(direction, start, paint, bike = false) {
   const mesh = batch();
   if (bike) mesh.scale.set(1, 0.785, 0.92);
   else mesh.scale.set(1, 0.88, 1);
-  return { mesh, direction, s: start, speed: 0 };
+  return { mesh, direction, bike, s: start, speed: 0 };
 }
 const traffic = [
   { ...streetVehicle(1, -120, 0x1591a4), ring: true },
@@ -245,7 +245,8 @@ const bodyMatrix = new T.Matrix4(),
 function pedestrianFrame() {
   walkers.visible = eventMode === 2 && player.y > -780 && player.y < 110;
   if (!walkers.visible) return;
-  let slot = 0,
+  let actor = 0,
+    slot = 0,
     recolor = false;
   for (let i = 0; i < people.length; i++) {
     const p = people[i];
@@ -272,8 +273,8 @@ function pedestrianFrame() {
       Math.atan2(p.dx, p.dz) +
       (trip >= 1 ? Math.PI : 0) +
       (leg === 1 ? 0.75 * Math.sin(t + i) : 0);
-    const changed = walkerSlots[slot / people[0].end] !== i;
-    walkerSlots[slot / people[0].end] = i;
+    const changed = walkerSlots[actor] !== i;
+    walkerSlots[actor++] = i;
     bodyMatrix.makeRotationY(yaw);
     bodyMatrix.multiply(stepOffset.makeScale(p.scale, p.scale, p.scale));
     bodyMatrix.setPosition(x, height, z);
@@ -307,4 +308,101 @@ function pedestrianFrame() {
   walkers.count = slot;
   if (recolor) walkers.instanceColor.needsUpdate = true;
   walkers.instanceMatrix.needsUpdate = true;
+}
+
+// A single transparent draw for nearby headlights, brake reflections and contact shadows.
+// Draw only over the final road, never in its mirror texture.
+const pavementLight = new T.InstancedMesh(
+  new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+  new T.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+  }),
+  48,
+);
+pavementLight.frustumCulled = false;
+scene.add(pavementLight);
+const tailTint = new T.Color(0xfc1737),
+  frontTint = new T.Color(0xffdf9d),
+  shadowTint = new T.Color(0x060a1a);
+let footprint = 0;
+function roadPatch(x, y, z, yaw, width, depth, tint) {
+  const a = Math.cos(yaw),
+    b = Math.sin(yaw);
+  m.set(
+    a * width,
+    0,
+    b * depth,
+    x,
+    0,
+    1,
+    0,
+    y,
+    -b * width,
+    0,
+    a * depth,
+    z,
+    0,
+    0,
+    0,
+    1,
+  );
+  pavementLight.setMatrixAt(footprint, m);
+  pavementLight.setColorAt(footprint++, tint);
+}
+function lightTraffic() {
+  footprint = 0;
+  for (const car of traffic) {
+    if (!car.mesh.visible) continue;
+    const { x, y, z } = car.mesh.position;
+    const yaw = car.mesh.rotation.y,
+      dx = Math.cos(yaw),
+      dz = -Math.sin(yaw);
+    const distance = Math.hypot(x - player.x, z - player.y);
+    if (distance > (low ? 20 : 34)) continue;
+    if (!car.highway)
+      passBy = Math.max(
+        passBy,
+        (1 - distance / 15) * Math.min(1, (car.ring ? 9 : car.speed) / 8),
+      );
+    const small = car.bike,
+      half = small ? 0.92 : car.kind === "bus" ? 3.3 : 2;
+    roadPatch(
+      x,
+      y + 0.008,
+      z,
+      yaw,
+      half * 2.7,
+      small ? 1.45 : 2.85,
+      shadowTint,
+    );
+    if (!car.highway)
+      roadPatch(
+        x + dx * (half + 2.1),
+        y + 0.024,
+        z + dz * (half + 2.1),
+        yaw,
+        6.4,
+        small ? 1.65 : 3,
+        frontTint,
+      );
+    const rear = half + 0.57;
+    roadPatch(
+      x - dx * rear,
+      y + 0.021,
+      z - dz * rear,
+      yaw,
+      !car.highway && car.speed < 2 ? 3.9 : 2.75,
+      small ? 0.85 : 2.2,
+      tailTint,
+    );
+  }
+  pavementLight.count = footprint;
+  pavementLight.visible = footprint > 0;
+  if (footprint) {
+    pavementLight.instanceMatrix.needsUpdate = true;
+    pavementLight.instanceColor.needsUpdate = true;
+  }
 }

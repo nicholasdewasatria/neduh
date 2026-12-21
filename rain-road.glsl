@@ -29,17 +29,19 @@ void main(){
   if(street && dist<17.){
     vec2 cell=p*.78;
     float seed=hash(floor(cell));
-    float age=fract(tick*1.18+seed*31.);
+    float age=fract(tick*(.82+.61*seed)+seed*31.);
     vec2 center=.25+.5*vec2(seed,fract(seed*19.));
-    float delta=length(fract(cell)-center)-age*.24;
-    ripple=(1.-smoothstep(.002,.014,abs(delta)))*(1.-age);
+    float delta=length(fract(cell)-center)-age*(.16+.09*seed);
+    float ring=min(abs(delta),abs(delta+.041)+.007);
+    ripple=(1.-smoothstep(.001,.016,ring))*(1.-age)*smoothstep(0.,.06,age);
   }
   vec2 st=uv+fade*vec2(.002*(pool-.5),shift+ .018*ripple);
   vec2 dy=vec2(.001,.009+.012*pool);
   vec3 ref=texture2D(tex,st).rgb*.34;
   ref+=(texture2D(tex,st+dy).rgb+texture2D(tex,st-dy).rgb)*.23;
   ref+=(texture2D(tex,st+dy*2.).rgb+texture2D(tex,st-dy*2.).rgb)*.10;
-  vec3 base=vec3(.040,.05,.115)+pool*.028;
+  vec3 base=vec3(.035,.047,.109)+pool*.028;
+  base+=(hash(floor(p*64.))-.5)*.036*fade;
   vec3 light=sqrt(max(ref-.009,vec3(0.)));
   vec3 c=base+light*(.39+.205*wetness+.32*pool+.09*wave)*mix(.35,1.,fade);
   c+=vec3(.46,.21,.04)*exp(-.54*length(abs(p)-6.55));
@@ -53,7 +55,7 @@ void main(){
     float streak=(.38+.62*wave+.13*fine)*(1.-smoothstep(4.,24.,length(p)));
     c+=vec3(.76,.35,.025)*streak*(strip+lamps);
   }
-  c+=vec3(.33,.45,.62)*ripple*fade*wetness;
+  c+=vec3(.31,.45,.62)*ripple*fade*wetness;
   if(p.x>6.&&p.x<14.&&p.y>=30.&&p.y<72.){
     vec2 seam=fract(p*vec2(1.25,1.9));
     c=(c*1.12+vec3(.17,.135,.126)+vec3(.31,.17,.035)*wave*exp(-abs(p.x-10.75)*1.5))*mix(.71,1.,step(.026,min(seam.x,seam.y)));
@@ -62,11 +64,17 @@ void main(){
     float side=abs(p.x-road.x);
     float verge=smoothstep(road.y-.15,road.y,side);
     if(abs(p.y+1400.)<4.&&p.x>road.x&&p.x<road.x+35.)verge=0.;
+    bool shops=abs(p.y+270.)<25.||abs(p.y+370.)<25.||abs(p.y+520.)<55.||(p.x>0.&&abs(p.y+645.)<20.);
     float stripe=abs(side-road.y+.48);
     float mark=1.-smoothstep(.045,.1+min(.3,dist*.005),stripe);
     if(mod(-p.y,6.)<2.8)mark+=1.-smoothstep(.04,.1,side);
     float lightPool=exp(-.22*length(vec2(p.x-road.x+(mod(-p.y+12.,48.)<24.?road.y:-road.y),mod(p.y+12.,24.)-12.)));
     c=mix(c,vec3(.055,.16,.145)*(.6+pool*.6),verge)+vec3(.98,.65,.27)*lightPool*.82+vec3(.47,.43,.36)*mark;
+    if(shops && side>road.y && side<road.y+4.){
+      vec2 paving=fract(p*vec2(1.5,1.));
+      vec3 brick=vec3(.15,.14,.20)+.095*light+vec3(.31,.18,.07)*smoothstep(6.,10.,side)*(.46+.54*pool);
+      c=mix(brick*.76,brick,smoothstep(.0,.035,min(paving.x,paving.y)));
+    }
   }
   if(abs(p.y+1400.)<18.&&p.x>63.){
  float shore=length((p-vec2(74.,-1400.))/vec2(10.,16.));

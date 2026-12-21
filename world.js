@@ -1280,6 +1280,7 @@ function draw() {
     Math.abs(aim - angle) > 0.01
   ) {
     mirrorTick = Math.floor(t * 10);
+    pavementLight.visible = false;
     floor.visible = rain.visible = glow.visible = false;
     const showWisps = wisps.visible;
     const starVisible = starCharm.visible;
@@ -1296,6 +1297,7 @@ function draw() {
     renderer.setRenderTarget(null);
     floor.visible = rain.visible = glow.visible = true;
   }
+  lightTraffic();
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
