@@ -451,92 +451,121 @@ const firstCampusWall = solid.length,
   firstCampusLamp = lights.length;
 landmark(-15, campusZ, (g) => {
   g.position.z = campusOffset;
-  const gate = new T.PlaneGeometry(22, 1.62, 32, 1);
-  const pos = gate.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const bend = (pos.getX(i) / 11) ** 2;
-    pos.setZ(i, 1.16 * bend);
-    pos.setY(i, pos.getY(i) + 0.82 * bend);
+  // Both lips and end caps follow the fascia even at a grazing angle from Ring Road.
+  function bow(geometry) {
+    const p = geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) / 11.6;
+      p.setZ(i, p.getZ(i) + 1.32 * u * u);
+      p.setY(i, p.getY(i) + 0.94 * u * u);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
   }
   const face = document.createElement("canvas");
-  face.width = 1536;
-  face.height = 128;
+  face.width = 2048;
+  face.height = 144;
   const c = face.getContext("2d");
-  const gradient = c.createLinearGradient(0, 0, 0, 128);
-  gradient.addColorStop(0, "#d9d4d4");
-  gradient.addColorStop(0.52, "#fff1d6");
-  gradient.addColorStop(1, "#e5c7aa");
+  const gradient = c.createLinearGradient(0, 0, 0, 144);
+  gradient.addColorStop(0, "#bbc7d5");
+  gradient.addColorStop(0.16, "#edf2fa");
+  gradient.addColorStop(0.62, "#fff7df");
+  gradient.addColorStop(1, "#cec9bd");
   c.fillStyle = gradient;
-  c.fillRect(0, 0, 1536, 128);
-  c.fillStyle = "#192e85";
-  c.font = "bold 86px Arial";
+  c.fillRect(0, 0, 2048, 144);
   c.textAlign = "center";
-  c.shadowColor = "#805f51";
-  c.shadowOffsetY = 4;
-  c.fillText("UNIVERSITAS ISLAM INDONESIA", 768, 94, 1140);
-  c.shadowOffsetY = 0;
-  for (const a of [123, 1413]) {
-    c.fillStyle = "#152c7e";
+  c.font = "bold 96px Arial";
+  const name = "UNIVERSITAS ISLAM INDONESIA";
+  c.save();
+  c.translate(1024, 104);
+  c.scale(1630 / c.measureText(name).width, 1);
+  c.fillStyle = "#aa9881";
+  c.fillText(name, 3, 6);
+  c.fillStyle = "#132453";
+  c.fillText(name, 1, 3);
+  c.fillStyle = "#144589";
+  c.fillText(name, 0, 0);
+  c.restore();
+  for (const a of [132, 1916]) {
+    c.fillStyle = "#102870";
+    c.strokeStyle = "#e9ba42";
+    c.lineWidth = 3;
     c.beginPath();
-    c.roundRect(a - 40, 10, 80, 108, 11);
+    c.roundRect(a - 45, 9, 90, 126, 10);
     c.fill();
-    c.strokeStyle = "#ffca33";
-    c.lineWidth = 5;
     c.stroke();
-    for (let j = -1; j <= 1; j++) {
+    c.fillStyle = "#fbd24a";
+    c.beginPath();
+    c.arc(a, 48, 31, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = "#132974";
+    c.lineWidth = 4;
+    for (const side of [-1, 1]) {
       c.beginPath();
-      c.moveTo(a + 9 * j, 94);
-      c.lineTo(a + j * 9, 65);
-      c.lineTo(a + 24 * j, 46);
-      c.lineTo(a + j * 18, 34);
+      c.moveTo(a + side * 6, 27);
+      c.lineTo(a + side * 18, 41);
+      c.lineTo(a + side * 5, 54);
+      c.lineTo(a + side * 5, 80);
       c.stroke();
+      c.fillRect(a + side * 12 - 3, 65, 6, 39);
     }
-    c.fillStyle = "#ffd447";
-    c.fillRect(a - 10, 26, 20, 18);
+    c.fillRect(a - 3, 25, 6, 79);
+    c.font = "bold 16px Arial";
+    c.fillText("UII", a, 125);
   }
   const map = new T.CanvasTexture(face);
   map.colorSpace = T.SRGBColorSpace;
-  const front = new T.Mesh(gate, new T.MeshBasicMaterial({ map }));
-  front.position.set(-7.1, 6.16, -36);
-  front.rotation.y = Math.PI / 2;
-  g.add(front);
-  const back = new T.Mesh(
-    gate,
-    new T.MeshBasicMaterial({ color: 0xcabbb9, side: T.BackSide }),
+  map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const front = new T.Mesh(
+    bow(new T.PlaneGeometry(23.2, 1.68, 40, 1)),
+    new T.MeshBasicMaterial({ map }),
   );
-  back.position.copy(front.position);
-  back.rotation.y = Math.PI / 2;
-  g.add(back);
-  for (let j = -11; j <= 11; j++) {
-    const b = (j / 11) ** 2;
-    box(-7.48 + 1.16 * b, 5.24 + 0.82 * b, -36 - j, 0.68, 0.14, 1.01, 0xc6aa91);
-    box(-7.48 + 1.16 * b, 6.9 + 0.82 * b, -36 - j, 0.68, 0.12, 1.01, 0xd7d4dd);
-  }
-  for (const a of [-1, 1]) {
-    const z = -36 + a * 9.32;
-    box(-6.6, 0.19, z, 1.31, 5.95, 1.32, cream);
-    barrier(-6.6, z, 1.75, 1.75);
-    for (let j = 0; j < 15; j++) {
-      const d = Math.sin(3.6 * j);
+  const backing = new T.Mesh(
+    bow(new T.BoxGeometry(23.2, 1.73, 0.84, 40, 1, 1)),
+    new T.MeshBasicMaterial({ color: 0xada9a3 }),
+  );
+  front.position.set(-7.48, 6.32, -36);
+  backing.position.set(-7.92, 6.32, -36);
+  front.rotation.y = backing.rotation.y = Math.PI / 2;
+  g.add(front, backing);
+  for (let a of [-1, 1]) {
+    const z = -36 + a * 9.35;
+    box(-7.05, 0, z, 1.24, 6.24, 1.3, 0xe5ddd0);
+    barrier(-7.05, z, 1.92, 1.92);
+    box(-7.05, 0.06, z, 1.83, 0.63, 1.94, slate);
+    box(-7.05, 0.69, z, 1.94, 0.12, 2, cream);
+    box(-6.36, 0.8, z, 0.58, 4.88, 1.31, 0x205237);
+    for (let j = 0; j < 18; j++) {
+      const u = Math.sin(3.7 * j),
+        v = Math.cos(2.5 * j);
       box(
-        -6.35 + 0.45 * Math.cos(2 * j),
-        0.21 + j * 0.355,
-        z + d * 0.52,
-        1,
-        1.05,
-        1.18,
-        [0x184930, 0x367437, 0x638b26][j % 3],
+        -6.92 + 0.46 * v,
+        0.74 + j * 0.265,
+        z + u * 0.64,
+        0.94,
+        0.86,
+        1.04,
+        [0x183f34, 0x2a633f, 0x467332, 0x355534][j % 4],
       );
-      box(
-        -5.72,
-        0.82 + j * 0.341,
-        z + d * 0.67,
-        0.2,
-        0.22,
-        0.21,
-        j % 2 ? 0xf5618a : 0xeb9b4b,
-      );
+      for (let k = 0; k < 3; k++) {
+        const petal =
+          a > 0
+            ? [0xe94625, 0xf89839, 0xf45927]
+            : [0xf063a6, 0xec3e91, 0xffb3d9];
+        box(
+          -6.015 + 0.054 * v,
+          0.98 + j * 0.255 + 0.11 * k,
+          z + 0.66 * u + 0.15 * (k - 1),
+          0.15,
+          0.14,
+          0.16,
+          petal[k],
+        );
+      }
     }
+    box(-6.06, 0.17, z, 0.25, 0.18, 1.3, lamp);
+    shine(-5.92, 0.59, z, "#ffb052", 1.5);
+    shine(-6.4, 6.15, z, "#fff0bd", 1.2);
     for (let j = 0; j < 6; j++) {
       const x = -12.7 - j * 4.46;
       box(x, 0.2, z, 0.57, 5, 0.59, 0x47322b);
