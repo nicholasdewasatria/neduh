@@ -20,9 +20,9 @@ const chapters = [
   [
     "EDAN",
     [
-      [-4, 29, "Temukan kunci", "plate"],
-      [-4, 29, "Naik EDAN", "ride"],
-      [-32, -160, "Isi bensin di SPBU", "pump"],
+      [-5.8, 29, "Temukan kunci", "plate"],
+      [-5.8, 29, "Naik EDAN", "ride"],
+      [-32, -160, "Isi bensin di SPBU Ring Road", "pump"],
     ],
   ],
   [
@@ -43,7 +43,7 @@ const chapters = [
   [
     "UII Jakal Atas",
     [
-      [-4, -650, "Parkir di gerbang UII", "campus"],
+      [-4, -650, "Masuk gerbang UII", "campus"],
       [-17, -657, "Baca denah selasar", "plan"],
       [-35, -647, "Ambil KTM", "card"],
     ],
@@ -139,7 +139,7 @@ function startCampaign() {
     -23,
     37,
     0.4,
-    -4,
+    -5.8,
     29,
     Math.PI,
     false,
@@ -154,6 +154,7 @@ function startCampaign() {
   if (ride) mountBike();
   else exitCruise();
   if (!quest.started) {
+    if (!account.checks && account.fuel === 10) account.fuel = 2.4;
     railActive = true;
     railTime = 17;
     quest.started = true;
@@ -173,6 +174,8 @@ function syncGoal() {
     ? [...step.slice(0, 3), quest.chapter >= 6 ? "?" : "!"]
     : null;
   setGPS(missionPin);
+  lessonStart = t;
+  game.classList.toggle("onboarding", introActive());
   brief.hidden = !missionPin;
   if (step)
     brief.innerHTML =
@@ -294,6 +297,45 @@ function bookMission() {
     entries.append(line);
   }
 }
+
+let lessonStart = 0;
+function introActive() {
+  return (
+    campaign && (quest.chapter === 0 || (quest.chapter === 1 && quest.step < 2))
+  );
+}
+function lessonText() {
+  if (!currentStep() || account.tips === false) return "";
+  const age = t - lessonStart;
+  if (stageIs("ticket"))
+    return touch
+      ? "Geser kanan layar untuk melihat sekitar"
+      : "Seret mouse untuk melihat sekitar";
+  if (stageIs("case"))
+    return touch
+      ? "Geser sisi kiri untuk berjalan"
+      : "Berjalan dengan WASD · E untuk aksi";
+  if (stageIs("exit")) return "Ikuti garis kuning di peta";
+  if (stageIs("plate")) return "Byson hitam · AB 5033 UY";
+  if (stageIs("pump")) {
+    if (!mounted) return "Dekatkan EDAN ke pompa";
+    if (distanceTo(currentStep()) < 22)
+      return touch ? "Tahan Rem hingga berhenti" : "Tahan S hingga berhenti";
+    if (age < 5)
+      return touch
+        ? "Tahan Gas · geser kiri layar untuk belok"
+        : "W untuk gas · A dan D untuk belok";
+    if (age < 12)
+      return touch
+        ? "Rem untuk berhenti · tahan untuk mundur"
+        : "S untuk rem · tahan untuk mundur";
+  }
+  if (stageIs("alley")) return "Cari plang ungu di sisi kiri";
+  if (stageIs("campus"))
+    return mounted ? "Berhenti di depan gerbang" : "Masuk lewat gerbang kampus";
+  if (stageIs("drink")) return "Ketuk saldo untuk membuka ponsel";
+  return "";
+}
 brief.onclick = bookMission;
 function clueBook() {
   cityPanel(
@@ -327,6 +369,13 @@ function missionTick(show) {
     mysteryPin.circle.visible =
       false;
   if (!visible || rideQuiet) return;
+  let tip = brief.querySelector("small");
+  if (!tip) {
+    tip = document.createElement("small");
+    brief.append(tip);
+  }
+  const msg = lessonText();
+  if (tip.textContent !== msg) tip.textContent = msg;
   const d = distanceTo(step),
     [x, z] = step;
   if (d < 55) {
@@ -346,10 +395,23 @@ function offerMission() {
   )
     return false;
   if (stageIs("pump")) return false;
-  cityPrompt(mounted ? "Turun · " + step[2] : step[2], () => {
+  const action = mounted
+    ? stageIs("campus")
+      ? "Parkir & masuk UII"
+      : "Parkir & turun"
+    : step[2];
+  cityPrompt(action, () => {
     if (mounted) {
       parkBike();
       cityAction.hidden = true;
+      if (
+        stageIs("campus") ||
+        stageIs("alley") ||
+        stageIs("trail") ||
+        stageIs("forest")
+      )
+        performStep(step[3]);
+      else if (distanceTo(step) > 2.6) route(...step);
       return;
     }
     if (currentStep() === step && distanceTo(step) < 3) performStep(step[3]);
@@ -386,7 +448,7 @@ function performStep(kind) {
       );
       break;
     case "ride":
-      bikePin.x = -4;
+      bikePin.x = -5.8;
       bikePin.z = 29;
       bikeYaw = Math.PI;
       mountBike();
@@ -417,7 +479,11 @@ function performStep(kind) {
       );
       break;
     case "campus":
-      advance("Tiket parkir UII");
+      advance(
+        Math.hypot(bikePin.x + 4, bikePin.z + 650) < 6
+          ? "Tiket parkir UII"
+          : "Akses pejalan kaki UII",
+      );
       break;
     case "plan":
       quiz(

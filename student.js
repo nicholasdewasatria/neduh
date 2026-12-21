@@ -86,6 +86,18 @@ landmark(ridge(-506) - 14, -506, (g) => {
     "#632f87",
     "#fff2f4",
   );
+  printBoard(
+    g,
+    x - 14.76,
+    1.94,
+    z,
+    Math.PI / 2,
+    0.85,
+    0.38,
+    "07",
+    "#352342",
+    "#ffda86",
+  );
   box(x - 6, 0, z - 2.8, 0.14, 2, 0.14, white);
 });
 for (const [x, z, n] of pumps.slice(0, 3)) {

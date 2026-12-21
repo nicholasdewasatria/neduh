@@ -87,6 +87,7 @@ function badgeFrame() {
       show &&
       !stories[i]?.hidden &&
       d < 36 &&
+      (!introActive() || (i === 3 && quest.chapter > 0)) &&
       !(i < 3 && (complete(i) || activeQuest >= 0));
     if (!sprite.visible) return;
     sprite.position.set(x, elevation(z) + 2.32 + 0.12 * Math.sin(t * 2 + i), z);
@@ -110,6 +111,7 @@ function badgeMap(c, big) {
   });
 }
 function badgePrompt() {
+  if (introActive()) return -1;
   if (activeQuest >= 0 || rest) return -1;
   return badges.findIndex(
     ({ x, z }, i) =>

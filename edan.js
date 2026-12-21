@@ -346,6 +346,7 @@ function parkBike() {
 function grade(z) {
   return (elevation(z - 1) - elevation(z + 1)) / 2;
 }
+let brakingSince = null;
 function drive(dt) {
   if (!casualRideMode && !account.fuel) {
     speedBike = 0;
@@ -362,8 +363,14 @@ function drive(dt) {
   );
   const throttle = gas || keys.w || keys.arrowup,
     slow = brake || t < touchBrakeUntil || keys.s || keys.arrowdown;
+  if (!slow || speedBike > 0) brakingSince = null;
+  else brakingSince ??= t;
   speedBike = slow
-    ? Math.max(-2, speedBike - dt * (speedBike > 0 ? 10 : 2))
+    ? speedBike > 0
+      ? Math.max(0, speedBike - dt * 10)
+      : t - brakingSince < 0.38
+        ? 0
+        : Math.max(-2, speedBike - dt * 2)
     : throttle
       ? Math.min(12, speedBike + dt * 5)
       : Math.sign(speedBike) * Math.max(0, Math.abs(speedBike) - dt * 3);
@@ -375,7 +382,11 @@ function drive(dt) {
       12 + Math.min(0, gravity * 21),
     );
   }
-  bikeYaw += steer * dt * 2.15 * (speedBike < 0 ? -1 : 1);
+  bikeYaw +=
+    steer *
+    dt *
+    (runBike ? 2.15 : 2.15 - 0.065 * Math.abs(speedBike)) *
+    (speedBike < 0 ? -1 : 1);
   heading = bikeYaw;
   leanBike +=
     (-steer * Math.min(0.24, Math.abs(speedBike) * 0.03) - leanBike) *

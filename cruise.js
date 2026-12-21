@@ -3,7 +3,7 @@ const rideDestinations = [
   ["Gardu Pandang", 2234, 5.6],
   ["Telaga Putri", 2132, 3.9],
   ["Vila Pinus", 1596, 3.7],
-  ["Warung susu", 996, 3.6],
+  ["Pos Pinus", 996, 3.6],
   ["Pasar Pakem", 738, -4.8],
   ["Warmindo", 324, 3.8],
   ["Kopi Jakal", 81, 3.6],

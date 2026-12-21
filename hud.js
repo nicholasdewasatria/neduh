@@ -103,7 +103,8 @@ action(
 drawerButton.onclick = () => {
   pauseWalk();
   mapKey.hidden = journalKeyButton.hidden = eventMode !== 2;
-  edanKey.hidden = eventMode !== 2;
+  edanKey.hidden = eventMode !== 2 || introActive();
+  journalKeyButton.hidden ||= introActive();
   $("lookKey").hidden = sprint;
   drawer.showModal();
   drawer.scrollTop = 0;

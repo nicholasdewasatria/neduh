@@ -39,7 +39,7 @@ const gps_points = [
   ...studentStops.map((p, i) => [...p, ["⌂", "☕", "A"][i]]),
   ...pumps.map((p) => [...p, "F"]),
   [0, -738, "Pasar Pakem", "P"],
-  [ridge(-996) + 3, -996, "Susu jahe", "S"],
+  [ridge(-996) + 3, -996, "Pos Pinus", "S"],
   [5, -2132, "Telaga Putri", "T"],
   [9, -2234, "Gardu Pandang", "▲"],
   [0, 392, "Pantai", "≈"],
@@ -110,9 +110,10 @@ function radarTick() {
 }
 function mapPins() {
   const list = gps_points.slice();
-  if (!mounted) list.push([bikePin.x, bikePin.z, "EDAN", "E"]);
+  if (!mounted && !introActive())
+    list.push([bikePin.x, bikePin.z, "EDAN", "E"]);
   badges.slice(0, 3).forEach(({ x, z }, i) => {
-    if (!stories[i].hidden) {
+    if (!introActive() && !stories[i].hidden) {
       if (i === activeQuest) [x, z] = objective();
       list.push([x, z, stories[i].title, "★"]);
     }
@@ -145,10 +146,10 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
     }
     c.lineJoin = "round";
     c.lineCap = "round";
-    c.strokeStyle = "#412176";
+    c.strokeStyle = destination === missionPin ? "#724021" : "#412176";
     c.lineWidth = 11 / k;
     c.stroke();
-    c.strokeStyle = "#bf96ff";
+    c.strokeStyle = destination === missionPin ? "#ffd263" : "#bf96ff";
     c.lineWidth = 7 / k;
     c.stroke();
   }

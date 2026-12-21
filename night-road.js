@@ -44,7 +44,7 @@ const nightStops = [
   [ridge(-525) + 4, -525, "Warung sawah", "Pesan jagung bakar"],
   [-7, -684, "Bengkel EDAN", "Modifikasi EDAN"],
   [7, -702, "SPBU Pakem", "Isi bensin"],
-  [ridge(-996) + 4, -996, "Warung susu", "Pesan susu jahe"],
+  [ridge(-996) + 4, -996, "Pos Pinus", "Pesan susu jahe"],
   [ridge(-1596) + 4, -1596, "Vila Pinus", "Menginap sampai pukul 01.00"],
   [-4, -2112, "Jadah tempe", "Pesan jadah hangat"],
   [9, -2234, "Gardu Pandang", "Duduk melihat kota"],

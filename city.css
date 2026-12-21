@@ -232,3 +232,14 @@
     font-size: 12px;
   }
 }
+
+#brief small:not(:empty) {
+  display: block;
+  font: 500 12px/1.35 system-ui;
+  color: #bde8ff;
+  margin-top: 4px;
+}
+#game:has(#cityAction:not([hidden])) #park,
+#game.onboarding :is(#roadsideAction, #railTicket) {
+  display: none;
+}

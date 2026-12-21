@@ -126,6 +126,11 @@ try {
   found = new Set(JSON.parse(localStorage.getItem("neduh.3d") || "[]"));
 } catch {}
 function nearby() {
+  if (introActive()) {
+    near = -1;
+    use.hidden = true;
+    return;
+  }
   if (mounted) {
     near = -1;
     use.hidden = true;
@@ -175,6 +180,7 @@ function nearby() {
 }
 function interact(skipBadge = false) {
   if (!cityAction.hidden) return cityAction.click();
+  if (introActive()) return;
   if (mounted) return parkBike();
   if (bikeNear() && activeQuest < 0) return rideMenu();
   if (eventMode !== 2) return eventAction();

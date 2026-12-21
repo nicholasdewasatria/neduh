@@ -96,7 +96,7 @@ function cityPhone() {
   if (!runBike) cityChoice("Misi utama", bookMission, true);
   if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike, true);
   cityChoice("Peta & GPS", mapOpen);
-  if (!runBike) cityChoice("Misi tambahan", jobBoard);
+  if (!runBike) !introActive() && cityChoice("Misi tambahan", jobBoard);
   cityChoice("Petunjuk & foto", clueBook);
   if (quest.chapter === 8)
     cityChoice("Free Roam · waktu & hujan", freeSettings);
@@ -124,7 +124,7 @@ function cityPhone() {
       panel.close();
       openLook();
     });
-  if (!mounted) cityChoice("Jurnal sampingan", journal);
+  if (!mounted && !introActive()) cityChoice("Jurnal sampingan", journal);
 }
 function escapeCity(val) {
   return String(val).replaceAll("&", "&amp;").replaceAll("<", "&lt;");
