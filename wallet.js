@@ -97,6 +97,7 @@ function cityPhone() {
   if (!runBike) cityChoice("Misi utama", bookMission, true);
   if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike, true);
   cityChoice("Peta & GPS", mapOpen);
+  if (!casualRideMode) cityChoice("Living Jogja · Kejadian", livingBook);
   cityChoice(
     account.tips === false ? "Aktifkan bantuan" : "Matikan bantuan",
     toggleAssist,

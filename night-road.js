@@ -200,6 +200,12 @@ function clearEncounter() {
   encounterWait = 45 + Math.random() * 45;
 }
 function roadsideTick(dt) {
+  const allowed = livingAllowed();
+  if (!allowed && encounter) {
+    clearEncounter();
+    roadsideTarget = null;
+  }
+  livingFrame(dt, allowed);
   const open =
     eventMode === 2 &&
     !rest &&
@@ -208,13 +214,16 @@ function roadsideTick(dt) {
     !startMenu.open &&
     !runBike &&
     activeQuest < 0;
-  if (!open) {
+  if (!open || living) {
+    if (living && open) return;
     roadsideAction.hidden = true;
     if (encounter && (runBike || eventMode !== 2)) clearEncounter();
     return;
   }
   const z = player.y;
   if (
+    allowed &&
+    !living &&
     mounted &&
     !encounter &&
     Math.abs(speedBike) > 1 &&
@@ -284,6 +293,7 @@ function saveNightShot() {
   if (!saveBike()) say("Penyimpanan foto penuh");
 }
 roadsideAction.onclick = () => {
+  if (living && roadsideTarget === living) return livingAction();
   if (!roadsideTarget) return;
   if (Math.abs(speedBike) > 2) {
     say("Rem dulu untuk berhenti", 1100);
