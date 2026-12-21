@@ -21,7 +21,7 @@ function northFree(x, z) {
   return x >= -132 && x <= -105 && z >= -146 && z <= -132;
 }
 function highRoad(x, z) {
-  if (Math.abs(z + 650) < 9 && x >= -36 && x < -4)
+  if (Math.abs(z - campusZ) < 9 && x >= -36 && x < -4)
     return !solid.some(
       ([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d,
     );
@@ -36,9 +36,10 @@ function northRegion(x, z) {
   if (z < -2190) return 18;
   if (z < -2050) return 17;
   if (z < -796) return 16;
-  if (Math.abs(z + 650) < 14) return 9;
+  if (Math.abs(z - campusZ) < 14) return 9;
   if (z < -665) return 15;
-  if (z < -166) return 14;
+  if (z < campusZ) return 14;
+  if (z < -166) return 22;
   if (x < -71 && z > -119) return 10;
   if (x < -96) return 11;
   if (x > 29) return 13;
@@ -48,6 +49,11 @@ function northMap(c) {
   c.strokeStyle = "#5c9489";
   c.lineWidth = 10;
   c.fillStyle = "#417674";
+  c.fillRect(-45, campusZ - 11, 40, 22);
+  c.fillStyle = "#77798d";
+  c.fillRect(-37, campusZ - 8, 34, 16);
+  c.fillStyle = "#417674";
+  c.fillRect(-35, campusZ - 1, 25, 2);
   c.fillRect(ridge(-1400), -1404, 34, 8);
   c.beginPath();
   const center = c === mini ? player.y : mapCenter();

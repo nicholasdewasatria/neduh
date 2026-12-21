@@ -227,19 +227,25 @@ spots.push(
 spots.push(
   [
     -5,
-    -650,
+    campusZ,
     "Gerbang UII",
     "Pandang bulevar",
     "Dari balik pohon, kubah keemasan tampak samar.",
   ],
   [
     -17,
-    -657,
+    campusZ - 7,
     "Selasar Jakal",
     "Berteduh sebentar",
     "Hujan mengetuk atap selasar.",
   ],
-  [-35, -647, "Masjid Ulil Albab", "Amati kubah", "Tenang sekali malam ini."],
+  [
+    -35,
+    campusZ + 3,
+    "Masjid Ulil Albab",
+    "Amati kubah",
+    "Tenang sekali malam ini.",
+  ],
 );
 for (const spot of platformSpots) {
   railMemory.set(spots.length, spot);
@@ -371,7 +377,7 @@ function mapCenter() {
 const mapPages = Math.ceil((northEnd - 245) / 290) + 2;
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
-  ["UII Jakal", 5, -650, Math.PI / 2, 0.105, "#91cbff"],
+  ["UII Jakal", 5, campusZ, Math.PI / 2, 0.105, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
@@ -396,7 +402,7 @@ tours.push(
   ["Pantai", 0, 392, Math.PI, -0.14, "#a0deff"],
 );
 const tourLabels = [
-  [28, -650],
+  [28, campusZ],
   [0, -10],
   [-27, 31],
   [18, 64],

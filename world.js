@@ -994,7 +994,7 @@ function camera(dt) {
           0,
           1 -
             Math.min(
-              Math.hypot(player.x - 5, player.y + 650),
+              Math.hypot(player.x - 5, player.y - campusZ),
               Math.hypot(player.x - 5, player.y - 35),
               Math.hypot(player.x - 9, player.y - 47),
             ) /

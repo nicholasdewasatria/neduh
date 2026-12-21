@@ -35,7 +35,7 @@ const gps_points = [
   [9, 47, "Malioboro", "M"],
   [0, 164, "Titik Nol KM", "0"],
   [-117, -138, "UTY", "U"],
-  [-5, -650, "UII", "U"],
+  [-5, campusZ, "UII", "U"],
   ...studentStops.map((p, i) => [...p, ["⌂", "☕", "A"][i]]),
   ...pumps.map((p) => [...p, "F"]),
   [0, -738, "Pasar Pakem", "P"],

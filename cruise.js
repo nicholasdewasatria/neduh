@@ -7,7 +7,7 @@ const rideDestinations = [
   ["Pasar Pakem", 738, -4.8],
   ["Warmindo", 324, 3.8],
   ["Kopi Jakal", 81, 3.6],
-  ["UII Jakal", 650, -3.8],
+  ["UII Jakal", -campusZ, -3.8],
   ["Kostan Ungu", 506, -3.8],
   ["Ayam Rempah", 578, 3.8],
   ["Kopi & Roti", 548, 3.8],
@@ -124,7 +124,7 @@ function startCruise(i, pace, follow) {
   cruise = {
     name,
     end,
-    side: end > 2100 || [548, 578, 650, 506].includes(end) ? side : -3.85,
+    side: end > 2100 || [548, 578, -campusZ, 506].includes(end) ? side : -3.85,
     start,
     pace,
     d: start,

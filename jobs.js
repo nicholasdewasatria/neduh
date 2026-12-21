@@ -9,14 +9,14 @@ const errands = [
     "Helm tertukar",
     [
       [...homeStop.slice(0, 2), "Cek label helm"],
-      [-5, -650, "Tukar helm UII"],
+      [-5, campusZ, "Tukar helm UII"],
     ],
   ],
   [
     "Antar kopi",
     [
       [...coffeeStop.slice(0, 2), "Ambil kopi"],
-      [-5, -650, "Antar pesanan"],
+      [-5, campusZ, "Antar pesanan"],
     ],
     70,
   ],
@@ -54,9 +54,9 @@ const errands = [
   [
     "Jelajah kampus",
     [
-      [-4, -650, "Periksa gerbang"],
-      [-17, -657, "Cek selasar"],
-      [-35, -647, "Cari kubah"],
+      [-4, campusZ, "Periksa gerbang"],
+      [-17, campusZ - 7, "Cek selasar"],
+      [-35, campusZ + 3, "Cari kubah"],
     ],
   ],
   [

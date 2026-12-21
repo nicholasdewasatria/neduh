@@ -13,10 +13,10 @@ const viaUTY = [
 ];
 const pass = (dist, label, stop = false) => [ridge(-dist), -dist, label, stop];
 const climb = [
+  pass(-campusZ, "UII"),
   pass(244, "Jakal Atas"),
   pass(324, "Warung kopi"),
   pass(438, "Jembatan"),
-  pass(650, "UII"),
   pass(684, "Pakem"),
   pass(738, "Pasar"),
   pass(824, "Mulai menanjak"),
@@ -52,7 +52,7 @@ const routesNorth = {
       [-6.8, -4, "Lewati Tugu"],
       [-2, -9, "Ke UII"],
       [-2, -36, "Jakal Bawah"],
-      [0, -154, "Jakal Atas"],
+      [0, -154, "Ring Road"],
       ...climb.slice(0, 11),
       [ridge(-1596) + 4, -1596, "Serahkan kopi", true],
     ],

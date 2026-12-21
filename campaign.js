@@ -41,11 +41,11 @@ const chapters = [
     ],
   ],
   [
-    "UII Jakal Atas",
+    "UII Jakal",
     [
-      [-4, -650, "Masuk gerbang UII", "campus"],
-      [-17, -657, "Baca denah selasar", "plan"],
-      [-35, -647, "Ambil KTM", "card"],
+      [-4, campusZ, "Masuk gerbang UII", "campus"],
+      [-17, campusZ - 7, "Baca denah selasar", "plan"],
+      [-35, campusZ + 3, "Ambil KTM", "card"],
     ],
   ],
   [
@@ -112,6 +112,7 @@ missionStart.onclick = () => {
 };
 function checkpoint() {
   if (!campaign || eventMode !== 2 || runBike || activeQuest >= 0) return;
+  quest.campusZ = campusZ;
   quest.position = [
     player.x,
     player.y,
@@ -127,7 +128,19 @@ window.addEventListener("pagehide", checkpoint);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) checkpoint();
 });
+// Bring saves made inside the previous campus along with the new boulevard.
+function migrateCampusSave() {
+  const pos = quest.position;
+  if (!pos || quest.campusZ === campusZ) return;
+  const old = quest.campusZ ?? -650;
+  if (Math.abs(pos[1] - old) < 10 && (pos[0] < -5.8 || quest.chapter === 4)) {
+    pos[1] += campusZ - old;
+    if (Math.abs(pos[4] - old) < 15) pos[4] += campusZ - old;
+  }
+  quest.campusZ = campusZ;
+}
 function startCampaign() {
+  migrateCampusSave();
   panel.close();
   if (mounted) parkBike();
   casualRideMode = false;
@@ -503,7 +516,7 @@ function performStep(kind) {
       break;
     case "campus":
       advance(
-        Math.hypot(bikePin.x + 4, bikePin.z + 650) < 6
+        Math.hypot(bikePin.x + 4, bikePin.z - campusZ) < 6
           ? "Tiket parkir UII"
           : "Akses pejalan kaki UII",
       );

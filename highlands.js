@@ -11,7 +11,7 @@ function ridge(z) {
   const d = Math.max(0, -z - 176);
   return (
     (12 * Math.sin(d / 52) + 5 * Math.sin(d / 24)) *
-    clamp(d / 50, 0, 1) *
+    clamp((d - 28) / 38, 0, 1) *
     clamp((484 - d) / 65, 0, 1)
   );
 }
@@ -88,7 +88,12 @@ for (let start = 168; start < northEnd; start += 48) {
               [228, 324, 525, 612, 834].some((u) => Math.abs(i - u) < 9))
           )
             continue;
-          if ((i >= 630 && i <= 666) || Math.abs(i - 600) < 9) continue;
+          if (
+            Math.abs(i + campusZ) < 18 ||
+            (s < 0 && i <= 174) ||
+            Math.abs(i - 600) < 9
+          )
+            continue;
           if (Math.abs(i - 1400) < 8 && s === 1) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (i >= 2200 || (s === 1 && i >= 2100)) continue;
@@ -148,7 +153,7 @@ for (const x of [0, 52])
         );
   });
 for (const [name, x, z, a] of [
-  ["PAKEM   ↑", 5.3, -184, -0.55],
+  ["← UII     ↑ KALIURANG", 5.3, -169, -0.55],
   ["MIE  &  KOPI", ridge(-324) + 7, -324, -1.4],
   ["BENGKEL EDAN", -10, -684, 1.36],
   ["SPBU PAKEM", 10, -702, -1.45],

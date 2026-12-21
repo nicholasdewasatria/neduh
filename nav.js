@@ -80,7 +80,7 @@ let openCells = 0;
 for (let row = 0; row < rows; row++) {
   const z = wz(row * cols);
   const left =
-    Math.abs(z + 650) < 10 || Math.abs(z + 506) < 4
+    Math.abs(z - campusZ) < 10 || Math.abs(z + 506) < 4
       ? -45
       : z < -166
         ? Math.floor(ridge(z) - roadWidth(z))

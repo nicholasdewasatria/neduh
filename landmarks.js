@@ -445,10 +445,12 @@ landmark(9, 52, (g) => {
 });
 // Gently bowed portal, drawn as one textured mesh. Its back is visible from the avenue.
 // Campus model uses its original local coordinates; move collision and light anchors too.
+const campusZ = -190,
+  campusOffset = campusZ + 36;
 const firstCampusWall = solid.length,
   firstCampusLamp = lights.length;
-landmark(-15, -650, (g) => {
-  g.position.z = -614;
+landmark(-15, campusZ, (g) => {
+  g.position.z = campusOffset;
   const gate = new T.PlaneGeometry(22, 1.62, 32, 1);
   const pos = gate.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -638,8 +640,10 @@ landmark(-15, -650, (g) => {
   guest(-11.4, -31.9, -1.4, 0xc24934, 0xff5784);
 });
 
-for (let i = firstCampusWall; i < solid.length; i++) solid[i][1] -= 614;
-for (let i = firstCampusLamp; i < lights.length; i++) lights[i][2] -= 614;
+for (let i = firstCampusWall; i < solid.length; i++)
+  solid[i][1] += campusOffset;
+for (let i = firstCampusLamp; i < lights.length; i++)
+  lights[i][2] += campusOffset;
 landmark(-20, -36, (g) => {
   for (let i = 0; i < 4; i++) {
     const x = -11 - i * 9;
