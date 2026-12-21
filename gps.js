@@ -1,0 +1,345 @@
+// Cache one pixel per walkable metre. The same collision grid drives GPS.
+const gps_tiles = document.createElement("canvas");
+gps_tiles.width = cols;
+gps_tiles.height = rows;
+const gps_brush = gps_tiles.getContext("2d"),
+  pixels = gps_brush.createImageData(cols, rows);
+grid.forEach((open, k) => {
+  const road =
+    open &&
+    (wz(k) < -71 || wz(k) > 123 || offset(wx(k)) < 4 || offset(wz(k)) < 4);
+  const rgb = road
+    ? 0x8795a5
+    : open
+      ? 0x515e72
+      : wz(k) < -170
+        ? 0x223a38
+        : 0x283043;
+  const i = k * 4;
+  pixels.data[i] = rgb >> 16;
+  pixels.data[i + 1] = (rgb >> 8) & 255;
+  pixels.data[i + 2] = rgb & 255;
+  pixels.data[i + 3] = 255;
+});
+gps_brush.putImageData(pixels, 0, 0);
+let destination = null,
+  trackRoad = [],
+  routeMeters = 0,
+  recheck = 0,
+  missionPin = null;
+const gps_points = [
+  [0, 8, "Tugu Jogja", "◆"],
+  [-6, 35, "Stasiun Tugu", "▤"],
+  [9, 47, "Malioboro", "M"],
+  [0, 164, "Titik Nol KM", "0"],
+  [-117, -138, "UTY", "U"],
+  [-5, -650, "UII", "U"],
+  ...studentStops.map((p, i) => [...p, ["⌂", "☕", "A"][i]]),
+  ...pumps.map((p) => [...p, "F"]),
+  [0, -738, "Pasar Pakem", "P"],
+  [ridge(-996) + 3, -996, "Susu jahe", "S"],
+  [5, -2132, "Telaga Putri", "T"],
+  [9, -2234, "Gardu Pandang", "▲"],
+  [0, 392, "Pantai", "≈"],
+  [0, 226, "Alun-alun Kidul", "K"],
+  [-7, -684, "Bengkel", "⚙"],
+];
+const distanceTo = ([x, z]) => Math.hypot(player.x - x, player.y - z);
+function setGPS(pin) {
+  destination = pin;
+  trackRoad = pin ? findRoad(...pin) : [];
+  recheck = t + 1;
+  routeMeters = 0;
+  for (let i = 0; i < trackRoad.length; i++) {
+    const [x, z] = trackRoad[i],
+      [u, w] = trackRoad[i + 1] || [player.x, player.y];
+    routeMeters += Math.hypot(u - x, w - z);
+  }
+}
+function gpsUpdate() {
+  if (!destination) return;
+  if (distanceTo(destination) < 2.4) {
+    say("Tiba · " + destination[2], 1800);
+    setGPS(null);
+    return;
+  }
+  let n = trackRoad.length;
+  for (let i = n - 1; i >= Math.max(0, n - 12); i--)
+    if (distanceTo(trackRoad[i]) < 1.55) {
+      while (trackRoad.length > i) {
+        const [x, z] = trackRoad.pop(),
+          [u, v] = trackRoad.at(-1) || [x, z];
+        routeMeters -= Math.hypot(u - x, v - z);
+      }
+      break;
+    }
+  if (t > recheck && (!trackRoad.length || distanceTo(trackRoad.at(-1)) > 5))
+    setGPS(destination);
+}
+function radarTick() {
+  gpsUpdate();
+  drawStreets(
+    mini,
+    player.x,
+    player.y,
+    3.8 - Math.min(2.1, Math.abs(speedBike) * 0.18),
+    mounted ? bikeYaw + Math.PI : angle,
+  );
+  let label = districts[region(player.x, player.y)];
+  if (destination) {
+    const [x, z] = trackRoad.at(-Math.min(trackRoad.length, 12)) || destination;
+    const da =
+      Math.atan2(x - player.x, player.y - z) +
+      (mounted ? bikeYaw + Math.PI : angle);
+    label =
+      (Math.cos(da) < -0.45
+        ? "↶"
+        : Math.abs(Math.sin(da)) < 0.45
+          ? "↑"
+          : Math.sin(da) > 0
+            ? "→"
+            : "←") +
+      " " +
+      Math.ceil(Math.max(routeMeters, distanceTo(destination))) +
+      " m";
+  }
+  if (guide.lastChild.textContent !== label)
+    guide.lastChild.textContent = label;
+}
+function mapPins() {
+  const list = gps_points.slice();
+  if (!mounted) list.push([bikePin.x, bikePin.z, "EDAN", "E"]);
+  badges.slice(0, 3).forEach(({ x, z }, i) => {
+    if (!stories[i].hidden) {
+      if (i === activeQuest) [x, z] = objective();
+      list.push([x, z, stories[i].title, "★"]);
+    }
+  });
+  if (missionPin) list.push(missionPin);
+  return list;
+}
+function drawStreets(c, x, z, k, a, selected = null, filter = "") {
+  const w = c.canvas.width,
+    h = c.canvas.height,
+    small = c === mini;
+  c.fillStyle = "#172633";
+  c.fillRect(0, 0, w, h);
+  c.save();
+  c.translate(w / 2, h / 2);
+  c.rotate(a);
+  c.scale(k, k);
+  c.translate(-x, -z);
+  c.drawImage(gps_tiles, -152.5, -northEnd - 1.5);
+  if (runBike) rideMap(c);
+  const trail = trackRoad.length ? trackRoad : path;
+  if (trail.length && !runBike) {
+    c.beginPath();
+    c.moveTo(player.x, player.y);
+    for (let i = trail.length - 1; i >= 0; i--) {
+      c.lineTo(...trail[i]);
+      if (small && distanceTo(trail[i]) > 110) break;
+    }
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    c.strokeStyle = "#412176";
+    c.lineWidth = 11 / k;
+    c.stroke();
+    c.strokeStyle = "#bf96ff";
+    c.lineWidth = 7 / k;
+    c.stroke();
+  }
+  const pins = mapPins();
+  if (destination) pins.push([...destination.slice(0, 3), "●"]);
+  if (selected) pins.push([...selected.slice(0, 3), "✦"]);
+  const labels = [];
+  for (const [u, v, name, glyph] of pins) {
+    if (small && distanceTo([u, v]) < 4) continue;
+    if (
+      Math.abs(v - z) * k > h * 0.8 ||
+      Math.abs(u - x) * k > w * 0.8 ||
+      (filter && !filter.includes(glyph) && glyph !== "✦")
+    )
+      continue;
+    c.save();
+    c.translate(u, v);
+    c.scale(1 / k, 1 / k);
+    c.rotate(-a);
+    c.fillStyle =
+      glyph === "F"
+        ? "#76e9ce"
+        : glyph === "●"
+          ? "#bf96ff"
+          : glyph === "?"
+            ? "#dfa1ff"
+            : "#ffce74";
+    c.beginPath();
+    c.arc(0, 0, small ? 13 : 15, 0, 7);
+    c.fill();
+    c.lineWidth = 3;
+    c.strokeStyle = "#141b30";
+    c.stroke();
+    c.fillStyle = "#101622";
+    c.textAlign = "center";
+    c.font = "bold 19px system-ui";
+    c.fillText(glyph || "!", 0, 7);
+    if (!small && !labels.some((y) => Math.abs(v - y) * k < 29)) {
+      labels.push(v);
+      c.font = "bold 21px system-ui";
+      c.textAlign = (u - x) * k > 84 ? "right" : "left";
+      const dx = c.textAlign === "right" ? -21 : 21;
+      c.lineWidth = 6;
+      c.strokeText(name, dx, 7);
+      c.fillStyle = "#fff";
+      c.fillText(name, dx, 7);
+    }
+    c.restore();
+  }
+  c.translate(player.x, player.y);
+  c.scale(1 / k, 1 / k);
+  c.rotate(-(mounted ? bikeYaw + Math.PI : angle));
+  c.beginPath();
+  c.moveTo(0, -17);
+  c.lineTo(12, 11);
+  c.lineTo(0, 7);
+  c.lineTo(-12, 11);
+  c.closePath();
+  c.lineWidth = 5;
+  c.strokeStyle = "#121a31";
+  c.stroke();
+  c.fillStyle = "white";
+  c.fill();
+  c.restore();
+  if (small) {
+    c.fillStyle = "white";
+    c.font = "bold 20px monospace";
+    c.textAlign = "center";
+    c.lineWidth = 4;
+    c.strokeStyle = "#0d1725";
+    const nx = w / 2 + Math.sin(a) * 94,
+      ny = h / 2 - Math.cos(a) * 72 + 6;
+    c.strokeText("N", nx, ny);
+    c.fillText("N", nx, ny);
+  }
+}
+function mapOpen() {
+  if (eventMode !== 2 || rest) return;
+  pauseWalk();
+  gas = brake = false;
+  options.hidden = true;
+  entries.hidden = false;
+  titleText.textContent =
+    "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
+  entries.innerHTML =
+    '<div class="gpsBar"><select id="targets" aria-label="Destinasi"></select><button id="outMap">−</button><button id="inMap">+</button><button id="meMap">◎</button></div><canvas id="gpsMap" width="640" height="650"></canvas><div class="gpsBar"><select id="filterMap" aria-label="Filter"><option value="">Semua</option><option value="F">SPBU</option><option value="★!?">Misi</option><option value="☕AS">Kuliner</option></select><button id="wayBtn">Pasang GPS</button></div><div class="gpsBar"><button id="clearGPS">Hapus GPS</button><button id="tourMap">Tur jalan kaki</button><button id="rideGPS">Auto Ride</button></div>';
+  const canvas = $("gpsMap"),
+    targets = $("targets"),
+    pins = mapPins(),
+    filter = $("filterMap");
+  let x = player.x,
+    z = player.y,
+    k = 3,
+    pick = null;
+  const draw = () =>
+    drawStreets(canvas.getContext("2d"), x, z, k, 0, pick, filter.value);
+  function choose(p, center = false) {
+    pick = p;
+    if (center) {
+      x = p[0];
+      z = p[1];
+      k = 3;
+    }
+    targets.selectedIndex = pins.indexOf(p) + 1;
+    targets.options[0].textContent = p?.[2] || "Pilih tujuan";
+    $("wayBtn").disabled = !p;
+    const idx = rideDestinations.findIndex((d) => p && d[1] === -p[1]);
+    $("rideGPS").hidden =
+      idx < 0 || !mounted || !!runBike || !canResume(-p?.[1]);
+    $("rideGPS").onclick = () => {
+      panel.close();
+      setGPS(p);
+      startCruise(idx, 7, true);
+    };
+    draw();
+  }
+  targets.add(new Option("Pilih tujuan"));
+  pins.forEach((p) => targets.add(new Option(p[2])));
+  targets.onchange = () =>
+    choose(pins[targets.selectedIndex - 1] || null, targets.selectedIndex > 0);
+  filter.onchange = draw;
+  $("wayBtn").onclick = () => {
+    setGPS(pick);
+    panel.close();
+    say("GPS · " + pick[2]);
+  };
+  $("clearGPS").onclick = () => {
+    setGPS(null);
+    panel.close();
+  };
+  $("tourMap").hidden = mounted;
+  $("tourMap").onclick = walkingAtlas;
+  $("meMap").onclick = () => {
+    x = player.x;
+    z = player.y;
+    k = 3;
+    draw();
+  };
+  function scale(f) {
+    k = clamp(k * f, 0.23, 14);
+    draw();
+  }
+  $("outMap").onclick = () => scale(0.55);
+  $("inMap").onclick = () => scale(1.8);
+  canvas.onwheel = (e) => {
+    e.preventDefault();
+    scale(e.deltaY < 0 ? 1.2 : 0.83);
+  };
+  const hands = new Map();
+  let moved = false;
+  const gap = () => {
+    const [a, b] = hands.values();
+    return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]));
+  };
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    hands.set(e.pointerId, [e.clientX, e.clientY]);
+    moved = hands.size > 1;
+  };
+  canvas.onpointermove = (e) => {
+    if (!hands.has(e.pointerId)) return;
+    const [u, v] = hands.get(e.pointerId),
+      dx = e.clientX - u,
+      dy = e.clientY - v;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    moved = true;
+    const d = hands.size === 2 ? gap() : 0;
+    hands.set(e.pointerId, [e.clientX, e.clientY]);
+    if (d) return scale(gap() / d);
+    x = clamp(x - (dx * 640) / canvas.clientWidth / k, -152, 72);
+    z = clamp(z - (dy * 650) / canvas.clientHeight / k, -northEnd, 396);
+    draw();
+  };
+  canvas.onpointercancel = (e) => hands.delete(e.pointerId);
+  canvas.onpointerup = (e) => {
+    hands.delete(e.pointerId);
+    if (moved) return;
+    const u = x + ((e.offsetX / canvas.clientWidth - 0.5) * 640) / k,
+      v = z + ((e.offsetY / canvas.clientHeight - 0.5) * 650) / k;
+    let best = 38 / k,
+      pick;
+    for (const p of pins) {
+      const d = Math.hypot(u - p[0], v - p[1]);
+      if (d < best && (!filter.value || filter.value.includes(p[3]))) {
+        pick = p;
+        best = d;
+      }
+    }
+    if (!pick) {
+      const [px, pz] = findRoad(u, v)[0] || [player.x, player.y];
+      pick = [px, pz, "Pin pilihan"];
+    }
+    choose(pick);
+  };
+  choose(destination || missionPin);
+  panel.showModal();
+  panel.scrollTop = 0;
+}

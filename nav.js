@@ -99,6 +99,19 @@ for (let row = 0; row < rows; row++) {
 const back = new Int16Array(cells),
   frontier = new Int32Array(openCells + 1);
 function route(x, z) {
+  path = findRoad(x, z);
+}
+const roadSteps = [
+  [0, -1],
+  [0, 1],
+  [1, 0],
+  [-1, 0],
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+  [-1, -1],
+];
+function findRoad(x, z) {
   const start =
     Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
   back.fill(0);
@@ -115,18 +128,18 @@ function route(x, z) {
       best = d;
       if (d < 0.25) break;
     }
-    for (let dx = -1; dx <= 1; dx++)
-      for (let dy = -1; dy <= 1; dy++) {
-        let j = k + dx + dy * cols;
-        if (!grid[j] || back[j] !== 0) continue;
-        if (dx && dy && (!grid[k + dx] || !grid[k + dy * cols])) continue;
-        back[j] = k - j;
-        frontier[count++] = j;
-      }
+    for (const [dx, dy] of roadSteps) {
+      let j = k + dx + dy * cols;
+      if (!grid[j] || back[j] !== 0) continue;
+      if (dx && dy && (!grid[k + dx] || !grid[k + dy * cols])) continue;
+      back[j] = k - j;
+      frontier[count++] = j;
+    }
   }
-  path = [];
+  const result = [];
   while (target !== start) {
-    path.push([wx(target), wz(target)]);
+    result.push([wx(target), wz(target)]);
     target += back[target];
   }
+  return result;
 }

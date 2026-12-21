@@ -562,16 +562,12 @@ let lastMap = -1;
 function updateGuide() {
   const active = eventMode === 2;
   switchView.hidden = !active;
-  const hideMap =
-    !active ||
-    (!path.length && !runBike && !(mounted && edge(player.x, player.y))) ||
-    rest;
+  const hideMap = !active || rest;
   if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
   if (!hideMap && !rideQuiet && t - lastMap > 0.1) {
-    paintMap(mini, false);
-    guide.lastChild.textContent = "Peta · " + found.size + "/" + spots.length;
+    radarTick();
     lastMap = t;
   }
   if (!beacons.visible) return;
@@ -587,7 +583,7 @@ function updateGuide() {
   beacons.instanceMatrix.needsUpdate = true;
   if (beacons.instanceColor) beacons.instanceColor.needsUpdate = true;
 }
-function mapOpen() {
+function walkingAtlas() {
   northPage =
     player.y > 123
       ? -1
@@ -674,7 +670,12 @@ function mapOpen() {
 }
 guide.onclick = mapOpen;
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Tab" && panel.open && $("atlas") && !entries.hidden) {
+  if (
+    e.key === "Tab" &&
+    panel.open &&
+    ($("atlas") || $("gpsMap")) &&
+    !entries.hidden
+  ) {
     e.preventDefault();
     panel.close();
     return;

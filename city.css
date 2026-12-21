@@ -1,0 +1,80 @@
+#game #guide {
+  position: absolute;
+  pointer-events: auto;
+  top: auto;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(74px, calc(env(safe-area-inset-bottom) + 63px));
+  padding: 3px;
+  border: 1px solid #b3d8ee70;
+  border-radius: 13px;
+  background: #101924e6;
+  box-shadow: 0 3px 12px #0005;
+  gap: 0;
+  overflow: hidden;
+}
+#game #guide canvas {
+  display: block;
+  width: clamp(92px, 26vw, 135px);
+  height: auto;
+  border-radius: 9px;
+}
+#game #guide span {
+  display: block;
+  color: #f1ecff;
+  font: 600 11px/20px system-ui;
+  max-width: clamp(92px, 26vw, 135px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#game #gpsMap {
+  display: block;
+  position: static;
+  touch-action: none;
+  width: 100%;
+  height: min(45dvh, 390px);
+  border: 1px solid #627490;
+  border-radius: 14px;
+  cursor: crosshair;
+}
+#entries .gpsBar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#entries .gpsBar button,
+.gpsBar select {
+  width: auto;
+  flex: 1;
+  justify-content: center;
+  font: 600 13px system-ui;
+  padding: 8px;
+  min-height: 40px;
+  border-radius: 10px;
+}
+.gpsBar select {
+  min-width: 0;
+  flex: 5;
+  background: #182642;
+  color: white;
+  border: 1px solid #344665;
+}
+#entries #wayBtn {
+  background: #c3a5ff;
+  color: #161631;
+  flex: 2;
+}
+#entries #wayBtn:disabled {
+  opacity: 0.55;
+}
+@media (max-height: 480px) {
+  #game #guide canvas {
+    width: 82px;
+  }
+  #game #guide span {
+    max-width: 82px;
+  }
+  #game #guide {
+    bottom: 69px;
+  }
+}
