@@ -588,8 +588,96 @@ landmark(-15, campusZ, (g) => {
       barrier(x, pz, 0.17, 0.17);
     }
   }
-  box(-21, 0.19, -36, 29.9, 0.05, 14, 0x625c67);
-  box(-8, 0.24, -36, 1.46, 0.026, 14, 0xab5e45);
+  // A campus wayfinding marker facing riders from the interchange.
+  box(-9, 0.03, -21, 5.4, 0.56, 2.16, slate);
+  box(-9, 0.59, -21, 4.6, 3.86, 0.94, 0x142c6a);
+  box(-9, 4.45, -21, 4.83, 0.16, 1.03, gold);
+  box(-9, 0.73, -20.51, 4.6, 0.1, 0.09, gold);
+  printBoard(g, -9, 2.95, -20.51, 0, 3.86, 1.99, "UII", "#132d69", "#ffcf45");
+  printBoard(
+    g,
+    -9,
+    1.32,
+    -20.5,
+    0,
+    4.3,
+    0.63,
+    "KAMPUS TERPADU",
+    "#132d69",
+    "#fff2c3",
+  );
+  for (const s of [-1, 1]) {
+    box(-7.6, 0.1, -36 + s * 16, 1.67, 0.57, 9, 0x505063);
+    box(-7.6, 0.66, -36 + s * 16, 1.49, 0.58, 9, 0x255536);
+    box(-7, 0.35, -36 + s * 16, 0.55, 0.07, 8.9, lamp);
+    for (let i = 0; i < 7; i++)
+      box(
+        -7.17,
+        1.12,
+        -36 + s * (12 + i * 1.26),
+        0.61,
+        0.22 + 0.12 * Math.sin(i),
+        1.11,
+        i % 2 ? 0x75a63e : 0x893e4d,
+      );
+    // Shaded faculty wings behind the tree-lined avenue.
+    const side = -36 + s * 14;
+    box(-25, 0, side, 24, 5.6, 6, 0x858086);
+    box(-25, 5.58, side, 25, 0.45, 7, 0x404362);
+    for (let i = 0; i < 10; i++) {
+      const x = -14.5 - i * 2.31;
+      box(
+        x,
+        0.42,
+        side - s * 3.1,
+        1.71,
+        2.13,
+        0.28,
+        i % 3 ? 0x314357 : 0xc39868,
+      );
+      box(x, 3.42, side - s * 3.1, 1.73, 1.44, 0.28, i % 4 ? 0x253852 : lamp);
+    }
+    // Side facing the Ring Road.
+    for (let j = 0; j < 8; j++) {
+      const bx = -14.6 - j * 2.93;
+      box(bx, 0, side + s * 3.14, 0.32, 5.5, 0.43, cream);
+      for (const h of [0.81, 3.38])
+        box(
+          bx - 1.17,
+          h,
+          side + s * 3.08,
+          1.69,
+          1.57,
+          0.18,
+          (j + Math.floor(h)) % 3 ? 0x334569 : 0xffca81,
+        );
+    }
+    for (const dz of [-1.5, 1.5]) {
+      box(-12.92, 0.6, side + dz, 0.2, 4.6, 1.68, 0x233354);
+      box(-12.81, 3.2, side + dz, 0.14, 1.76, 1.31, 0xeeb874);
+    }
+    box(-24, 0.1, -36 + s * 7.98, 26, 0.13, 2, 0x736861);
+    for (let i = 0; i < 13; i++)
+      box(
+        -11.5 - i * 2,
+        0.22,
+        -36 + s * 6.94,
+        2,
+        0.125,
+        0.14,
+        i % 2 ? cream : slate,
+      );
+    for (let i = 0; i < 6; i++) {
+      box(-12.5 - i * 4.3, 0.1, -36 + s * 1.39, 0.34, 0.37, 0.17, blue);
+      box(-12.5 - i * 4.3, 0.35, -36 + s * 1.39, 0.37, 0.09, 0.19, lamp);
+    }
+  }
+  shine(-9, 1.02, -20.05, "#ffbc60", 2);
+  box(-21, 0.19, -36, 29.9, 0.05, 14, 0x464257);
+  box(-8, 0.24, -36, 1.46, 0.026, 14, 0xa05544);
+  box(-8, 0.27, -36, 1.52, 0.01, 2.65, slate);
+  for (const s of [-1, 1])
+    box(-8, 0.286, -36 + s * 1.23, 1.48, 0.02, 0.16, cream);
   for (let j = -2; j <= 2; j++)
     box(-8, 0.269, -36 + j * 0.32, 0.21, 0.02, 0.22, cream);
   for (let j = 0; j < 26; j++)
@@ -610,14 +698,14 @@ landmark(-15, campusZ, (g) => {
       );
   }
   for (const x of [-13, -23, -33]) {
-    box(x, 0.54, -35.02, 0.43, 3.23, 0.43, 0x8a5931);
+    box(x, 0.54, -36, 0.43, 3.23, 0.43, 0x8a5931);
     for (let j = 0; j < 8; j++) {
       const t = (j * Math.PI) / 4;
       for (let k = 0; k < 5; k++)
         box(
           x + 0.43 * k * Math.cos(t),
-          3.51 + 0.42 * Math.sin(k * 0.84),
-          -35.02 + 0.43 * k * Math.sin(t),
+          3.61 + 0.6 * Math.sin(k * 0.95),
+          -36 + 0.43 * k * Math.sin(t),
           0.69,
           0.28,
           0.69,
@@ -646,6 +734,21 @@ landmark(-15, campusZ, (g) => {
   }
   // Gold dome and illuminated colonnade at the end of the campus walk.
   box(-41, 0.19, -36, 8, 6.18, 13, 0xe8c898);
+  for (const s of [-1, 1]) {
+    box(-40, 0, -36 + s * 9, 7, 5.76, 5.45, 0xc69d78);
+    for (let j = 0; j < 4; j++)
+      box(
+        -40,
+        5.76 + j * 0.58,
+        -36 + s * 9,
+        8 - j * 1.72,
+        0.62,
+        6.4 - j * 1.4,
+        0x195250,
+      );
+    for (let j = -1; j <= 1; j++)
+      box(-36.42, 1, -36 + s * 9 + j * 1.37, 0.23, 3.95, 0.89, 0x38415b);
+  }
   barrier(-41, -36, 8, 13);
   box(-36.95, 0.28, -36, 0.14, 5.1, 12.5, 0xffc46b);
   for (let j = -4; j <= 4; j++) {
@@ -655,7 +758,16 @@ landmark(-15, campusZ, (g) => {
   box(-41, 6.3, -36, 9, 0.35, 13.7, cream);
   for (let j = 0; j < 12; j++) {
     const w = 7.75 * Math.sqrt(1 - (j / 12) ** 2);
-    box(-41, 6.65 + j * 0.293, -36, w, 0.3, w, j < 5 ? 0xe69819 : 0xffc549);
+    for (let k = -4; k <= 4; k++)
+      box(
+        -41,
+        6.65 + j * 0.293,
+        -36 + (k * w) / 9,
+        w * Math.sqrt(1 - (k / 4.6) ** 2),
+        0.3,
+        w / 9 + 0.005,
+        k === -2 ? 0xffdc72 : j < 5 ? 0xe69819 : 0xffc549,
+      );
   }
   box(-41, 10.1, -36, 0.12, 0.98, 0.12, lamp);
   shine(-38, 9.2, -36, "#ffb435", 3);
@@ -665,8 +777,8 @@ landmark(-15, campusZ, (g) => {
     box(x, 2.85, -43.5, 1, 0.2, 0.3, lamp);
     barrier(x, -44, 0.2, 0.2);
   }
-  guest(-10.7, -30.96, -1.6, 0x3162a1, 0x22acbb);
-  guest(-11.4, -31.9, -1.4, 0xc24934, 0xff5784);
+  guest(-10.7, -28.48, -1.6, 0x3162a1, 0x22acbb);
+  guest(-11.7, -28.72, -1.4, 0xc24934, 0xff5784);
 });
 
 for (let i = firstCampusWall; i < solid.length; i++)
