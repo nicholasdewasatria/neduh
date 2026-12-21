@@ -139,7 +139,8 @@ function livingFrame(dt, allowed) {
   e.def.frame?.(e, dt);
   if (!living) return;
   const d = Math.hypot(player.x - e.x, player.y - e.z);
-  if (d > 65 || (e.def.when && !e.def.when())) return dropLiving();
+  if (d > (mounted ? 65 : 34) || (e.def.when && !e.def.when()))
+    return dropLiving();
   const y = elevation(e.z);
   livingRoot.position.set(e.x, y, e.z);
   livingMark.sprite.visible = livingMark.circle.visible = d < 46;
@@ -152,7 +153,8 @@ function livingFrame(dt, allowed) {
   livingMark.circle.position.set(e.x, y + 0.24, e.z);
   roadsideTarget = e;
   roadsideAction.hidden = d > (mounted ? 15 : 6);
-  const label = Math.abs(speedBike) > 2 ? "↓ " + e.def.name : e.action;
+  const label =
+    Math.abs(speedBike) > 2 && !e.racing ? "↓ " + e.def.name : e.action;
   if (roadsideAction.textContent !== label) roadsideAction.textContent = label;
 }
 function livingAction() {
@@ -389,4 +391,213 @@ registerLiving(
     [5.8, 64],
     [5.8, 88],
   ],
+);
+
+// Moving hazards apply only to local manual movement. Never alter the pathfinding grid.
+function livingBlocks(x, z) {
+  if (!living || casualRideMode || cruise || !livingAllowed()) return false;
+  const e = living;
+  if (e.def.id === "rail" && e.bell != null)
+    return (
+      Math.abs(x) < 7 &&
+      Math.abs(z - e.z) < 3.4 &&
+      Math.abs(z - e.z) < Math.abs(player.y - e.z)
+    );
+  if (e.def.id === "tree")
+    return (
+      Math.abs(x - e.x) < 2.2 &&
+      Math.abs(z - e.z) < 1.25 &&
+      Math.abs(z - e.z) < Math.abs(player.y - e.z)
+    );
+  return false;
+}
+const logPile = eventPieces[3].clone();
+logPile.visible = true;
+logPile.position.set(0, 0, 0);
+for (const side of [-1, 1]) {
+  box(1.7, 0, side * 0.85, 0.34, 0.56, 0.34, 0xf06026);
+  box(1.7, 0.3, side * 0.85, 0.36, 0.1, 0.36, cream);
+}
+const cones = batch();
+cones.visible = false;
+registerLiving(
+  {
+    id: "tree",
+    name: "Pohon tumbang",
+    hint: "Hutan Kaliurang · sisi kiri tertutup",
+    action: "Periksa pohon",
+    spawn(e) {
+      livingRoot.add(logPile, cones);
+      cones.visible = true;
+      e.side = Math.sign(player.y - e.z) || 1;
+    },
+    frame(e) {
+      if (e.side * (player.y - e.z) < -2 && Math.abs(player.x - e.x) < 9)
+        finishLiving(e, "Berhasil melewati pohon", 10000);
+    },
+    open(e) {
+      cityPanel(
+        e.def.name,
+        "<p>Cabang menutup setengah jalan. Lewat jalur terbuka di sebelah kerucut, atau bantu singkirkan cabang.</p>",
+      );
+      livingChoice(e, "Singkirkan cabang", () => {
+        cityPanel(
+          "Geser ke bahu jalan",
+          "<p>Angkat ujung cabang lebih dulu.</p>",
+        );
+        livingChoice(
+          e,
+          "Angkat ujung",
+          () => {
+            cityPanel(
+              "Cabang terangkat",
+              "<p>Jaga agar jalan tetap kosong.</p>",
+            );
+            livingChoice(
+              e,
+              "Geser ke bahu jalan",
+              () => finishLiving(e, "Jalur terbuka kembali", 15000),
+              true,
+            );
+          },
+          true,
+        );
+      });
+      livingChoice(e, "Lewati kerucut", () => panel.close());
+    },
+  },
+  [-842, -1150, -1740].map((z) => [ridge(z) - 2.3, z]),
+);
+
+// Use the station coach layout, but a separate static batch so no train matrices are rewritten.
+for (const [x, y, z, w, h, d, c] of coachParts)
+  box(x + 32, y - h / 2, z - 29.06, w, h, d, c);
+const passingCoach = batch();
+passingCoach.visible = false;
+for (const side of [-1, 1]) {
+  box(0, 0.05, side * 0.8, 21, 0.055, 0.08, slate);
+  box(side * 5, 0, side * 3, 0.24, 1.55, 0.24, dark);
+  box(side * 5, 1.55, side * 3, 0.38, 0.32, 0.24, 0xff3544);
+}
+const tracks = batch();
+tracks.visible = false;
+for (const side of [-1, 1])
+  for (let i = -5; i <= 5; i++)
+    box(i, 1.06, side * 3, 0.99, 0.14, 0.16, i % 2 ? white : 0xd93235);
+const barriers = batch();
+barriers.visible = false;
+registerLiving(
+  {
+    id: "rail",
+    name: "Kereta melintas",
+    hint: "Perlintasan di dekat Stasiun Tugu",
+    action: "Tunggu kereta",
+    when: () => Math.abs(player.x) < 15,
+    spawn(e) {
+      livingRoot.add(tracks, passingCoach, barriers);
+      tracks.visible = true;
+      passingCoach.visible = barriers.visible = false;
+      e.bell = null;
+    },
+    frame(e) {
+      const gap = Math.abs(player.y - e.z);
+      if (e.bell === null) {
+        if (gap > 20 || gap < 4 || Math.abs(player.x) > 7) return;
+        e.bell = t;
+        e.ping = 0;
+      }
+      const age = t - e.bell;
+      if (age >= 8) {
+        if (gap < 18) finishLiving(e, "Palang terbuka · silakan lanjut");
+        else dropLiving();
+        return;
+      }
+      e.action = "Tunggu · " + Math.ceil(8 - age) + " dtk";
+      barriers.visible = true;
+      barriers.position.y = clamp(Math.max(1 - age, age - 7), 0, 1) * 1.9;
+      passingCoach.visible = age > 1 && age < 7;
+      passingCoach.position.x = (age - 4) * 8;
+      if (age >= e.ping) {
+        bikeTone(e.ping % 2 ? 523 : 392, 0.45, 0.062);
+        e.ping++;
+      }
+    },
+    open(e) {
+      say(
+        e.bell === null
+          ? "Dekati palang dari jalan utama"
+          : "Tunggu sampai palang terangkat",
+      );
+    },
+  },
+  [[0, 29]],
+);
+
+const ghostBike = fleet[4].mesh.clone();
+ghostBike.visible = true;
+ghostBike.position.set(0, 0, 0);
+box(0, 1.98, 0, 0.36, 0.1, 0.36, cyan);
+box(0, 0.54, 0.94, 0.36, 0.16, 0.08, cyan);
+const beacon = batch();
+beacon.visible = false;
+registerLiving(
+  {
+    id: "ghost",
+    name: "Pengendara misterius",
+    hint: "Naik EDAN di Jakal Atas · setelah 22.00",
+    action: "Ikuti lampu biru",
+    when: () => mounted && (nightMinutes() >= 1320 || nightMinutes() < 180),
+    spawn(e) {
+      livingRoot.add(ghostBike, beacon);
+      beacon.visible = true;
+      ghostBike.rotation.y = Math.PI / 2;
+      e.from = e.z;
+    },
+    frame(e, dt) {
+      if (!e.racing) return;
+      const gap = player.y - e.z;
+      if (gap > 44 || gap < -15) {
+        dropLiving();
+        say("Jejak hilang. Coba lagi lain waktu.");
+        return;
+      }
+      e.z = Math.max(e.from - 125, e.z - dt * clamp(9 - gap * 0.13, 4, 10));
+      e.x = ridge(e.z) - 1.7;
+      ghostBike.rotation.y = Math.atan2(2, ridge(e.z - 1) - ridge(e.z + 1));
+      beacon.position.y = 0.09 * Math.sin(t * 6);
+      const left = Math.ceil(125 + e.z - e.from);
+      e.action = left > 0 ? "Ikuti · " + left + " m" : "Dekati pengendara";
+      if (!left && Math.hypot(player.x - e.x, player.y - e.z) < 7) {
+        if (!account.bag.includes("Pin lampu biru"))
+          account.bag.push("Pin lampu biru");
+        finishLiving(e, "Pin lampu biru masuk tas", 50000);
+      }
+    },
+    open(e) {
+      if (e.racing) return say("Ikuti lampu biru ke utara");
+      cityPanel(
+        e.def.name,
+        "<p>Ikuti lampu biru ke utara sejauh 125 m. Jangan tertinggal lebih dari 44 m. Tidak perlu menyalip.</p>",
+      );
+      livingChoice(
+        e,
+        "Mulai mengikuti",
+        () => {
+          panel.close();
+          e.racing = true;
+          e.start = t;
+          aim = angle = 0;
+          bikeYaw = Math.PI;
+          speedBike = 0;
+          rideLookUntil = 0;
+        },
+        true,
+      );
+      livingChoice(e, "Lewati", () => {
+        panel.close();
+        dropLiving();
+      });
+    },
+  },
+  [-369, -752, -1310, -1850].map((z) => [ridge(z) - 1.7, z]),
 );

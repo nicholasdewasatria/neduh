@@ -136,6 +136,10 @@ function streetFrame() {
     const gap = -17.2 - s;
     let target = pedestrian && (!cruise || vertical) ? 0 : 9 - bend * 0.88;
     if (stop && gap >= 0) target = Math.min(target, Math.sqrt(24 * gap));
+    if (vertical && living?.def.id === "rail" && living.bell !== null) {
+      const remaining = d * (living.z - z) - 5;
+      if (remaining >= 0) target = Math.min(target, Math.sqrt(24 * remaining));
+    }
     car.speed += clamp(target - car.speed, -18 * dt, 5 * dt);
     car.s += stop && gap >= 0 ? Math.min(gap, dt * car.speed) : dt * car.speed;
     if (cruise && vertical && d < 0 && s < -player.y && -player.y - s < 12)

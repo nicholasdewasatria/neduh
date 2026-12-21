@@ -405,6 +405,10 @@ function drive(dt) {
     const d = (speedBike * dt) / steps,
       x = player.x + Math.sin(bikeYaw) * d,
       z = player.y + Math.cos(bikeYaw) * d;
+    if (livingBlocks(x, z)) {
+      speedBike = 0;
+      break;
+    }
     const obstacle = traffic.find(
       ({ mesh }) =>
         mesh.visible &&

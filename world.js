@@ -1122,6 +1122,7 @@ function move(dt) {
     }
     dx = x - player.x;
     dy = y - player.y;
+    if (living?.def.id === "rail" && livingBlocks(x, y)) return;
     if (Math.hypot(dx, dy) <= len) {
       path.pop();
       if (!path.length) path.arrive?.();
@@ -1139,6 +1140,8 @@ function move(dt) {
   if (eventMode !== 2) {
     player.x = clamp(x, -6, 6);
     player.y = clamp(y, -11, -3.3);
+  } else if (!auto && livingBlocks(x, y)) {
+    if (free(x, player.y)) player.x = x;
   } else if (auto || free(x, y)) {
     player.x = x;
     player.y = y;
