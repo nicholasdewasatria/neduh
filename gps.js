@@ -49,7 +49,7 @@ const gps_points = [
 const distanceTo = ([x, z]) => Math.hypot(player.x - x, player.y - z);
 function setGPS(pin) {
   destination = pin;
-  trackRoad = pin ? findRoad(...pin) : [];
+  trackRoad = pin ? (mounted ? motorRoute : findRoad)(...pin) : [];
   recheck = t + 1;
   routeMeters = 0;
   for (let i = 0; i < trackRoad.length; i++) {
@@ -60,8 +60,12 @@ function setGPS(pin) {
 }
 function gpsUpdate() {
   if (!destination) return;
-  if (distanceTo(destination) < 2.4) {
-    if (destination !== missionPin) say("Tiba · " + destination[2], 1800);
+  if (
+    distanceTo(destination) < 2.4 ||
+    (mounted && !trackRoad.length && distanceTo(destination) < 5)
+  ) {
+    if (destination !== missionPin && !cruise)
+      say("Tiba · " + destination[2], 1800);
     setGPS(null);
     return;
   }
@@ -75,7 +79,11 @@ function gpsUpdate() {
       }
       break;
     }
-  if (t > recheck && (!trackRoad.length || distanceTo(trackRoad.at(-1)) > 5))
+  if (
+    !cruise &&
+    t > recheck &&
+    (!trackRoad.length || distanceTo(trackRoad.at(-1)) > 5)
+  )
     setGPS(destination);
 }
 function radarTick() {
@@ -256,13 +264,10 @@ function mapOpen() {
     targets.selectedIndex = pins.indexOf(p) + 1;
     targets.options[0].textContent = p?.[2] || "Pilih tujuan";
     $("wayBtn").disabled = !p;
-    const idx = rideDestinations.findIndex((d) => p && d[1] === -p[1]);
-    $("rideGPS").hidden =
-      idx < 0 || !mounted || !!runBike || !canResume(-p?.[1]);
+    $("rideGPS").hidden = !p || !mounted || !!runBike || !!cruise;
     $("rideGPS").onclick = () => {
       panel.close();
-      setGPS(p);
-      startCruise(idx, 7, true);
+      autoTo(p);
     };
     draw();
   }

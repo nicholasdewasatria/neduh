@@ -172,6 +172,7 @@ function ambientDrive(dt) {
     return true;
   }
   const c = cruise;
+  if (c.guided) return guidedDrive(c, dt);
   const remaining = c.end - c.d;
   const curve = Math.abs(laneYaw(c, c.d + 7) - laneYaw(c, c.d));
   let target = Math.min(

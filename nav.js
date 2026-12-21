@@ -112,7 +112,11 @@ const roadSteps = [
   [-1, -1],
 ];
 function findRoad(x, z) {
+  return gridPath(x, z, grid, null);
+}
+function gridPath(x, z, mask, origin) {
   const start =
+    origin ??
     Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
   back.fill(0);
   back[start] = 1;
@@ -130,8 +134,8 @@ function findRoad(x, z) {
     }
     for (const [dx, dy] of roadSteps) {
       let j = k + dx + dy * cols;
-      if (!grid[j] || back[j] !== 0) continue;
-      if (dx && dy && (!grid[k + dx] || !grid[k + dy * cols])) continue;
+      if (!mask[j] || back[j] !== 0) continue;
+      if (dx && dy && (!mask[k + dx] || !mask[k + dy * cols])) continue;
       back[j] = k - j;
       frontier[count++] = j;
     }
@@ -142,4 +146,69 @@ function findRoad(x, z) {
     target += back[target];
   }
   return result;
+}
+
+// Cache a corridor with a one-cell buffer from buildings, posts and the island.
+// Off-road destinations resolve to the nearest parking edge.
+const laneGrid = new Uint8Array(cells);
+function driveable(x, z) {
+  if (z < -2190) return Math.abs(x) <= 8;
+  if (z < -166)
+    return (
+      Math.abs(x - ridge(z)) <= 3.35 &&
+      !([463, 914].includes(-z) && x < ridge(z))
+    );
+  if (z > 113) return Math.abs(x) < 4 || Math.abs(z - 230) < 34;
+  if (z < -71 || x < -71)
+    return (
+      Math.abs(z + 154) <= 5 ||
+      Math.abs(x + 140) < 5 ||
+      Math.abs(z) < 4 ||
+      Math.abs(x) < 4 ||
+      Math.abs(x - 52) < 4 ||
+      (Math.abs(x + 117) < 4 && z <= -138)
+    );
+  if (Math.hypot(x, z) < 11) return Math.hypot(x, z) >= 6.15;
+  return (
+    offset(x) < 4 ||
+    offset(z) < 4 ||
+    (Math.abs(x) < 10 && Math.abs(z - 104) < 10)
+  );
+}
+for (let k = 0; k < cells; k++)
+  if (
+    grid[k] &&
+    driveable(wx(k), wz(k)) &&
+    ((Math.abs(wz(k) - 104) <= 10 && Math.abs(wx(k)) <= 6) ||
+      roadSteps.every(([dx, dz]) => grid[k + dx + dz * cols]))
+  )
+    laneGrid[k] = 1;
+function motorRoute(x, z) {
+  const entry =
+    Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
+  // Join the bike network from a curb without crossing walls.
+  let lead = [],
+    start = entry;
+  if (!laneGrid[entry]) {
+    back.fill(0);
+    back[entry] = 1;
+    frontier[0] = entry;
+    let n = 1;
+    for (let i = 0; i < n; i++) {
+      const k = frontier[i];
+      if (laneGrid[k]) {
+        start = k;
+        break;
+      }
+      for (const [dx, dz] of roadSteps.slice(0, 4)) {
+        const j = k + dx + dz * cols;
+        if (grid[j] && !back[j]) {
+          back[j] = k - j;
+          frontier[n++] = j;
+        }
+      }
+    }
+    for (let k = start; k !== entry; k += back[k]) lead.push([wx(k), wz(k)]);
+  }
+  return gridPath(x, z, laneGrid, start).concat(lead);
 }

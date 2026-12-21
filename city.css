@@ -243,3 +243,72 @@
 #game.onboarding :is(#roadsideAction, #railTicket) {
   display: none;
 }
+
+#game #brief {
+  background: #081529dc;
+  border-radius: 12px 4px 4px 12px;
+  max-width: min(68vw, 275px);
+  padding: 9px 12px;
+  text-align: right;
+}
+#brief strong:after {
+  content: "  ›";
+}
+#navHelp {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: calc(
+    max(83px, env(safe-area-inset-top) + 75px) + var(--card, 65px) + 5px
+  );
+  display: flex;
+  gap: 5px;
+}
+#game #navHelp button {
+  min-height: 39px;
+  padding: 0 11px;
+  border: 1px solid #ffd47c99;
+  font: 700 13px system-ui;
+  box-shadow: 0 2px 6px #0005;
+}
+#game #navHelp #followGoal {
+  background: #ffdb8e;
+  color: #211934;
+}
+#game #navHelp #faceGoal {
+  font-size: 21px;
+  background: #10152bdd;
+}
+#game:is(.cleanRide, .seated, .idle, .cruising, .faded) #navHelp {
+  display: none;
+}
+#game header #saldo:before {
+  content: "▯ ";
+  font-size: 16px;
+}
+#game header #saldo {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.pulseGoal {
+  animation: missionGlow 1.8s ease-in-out infinite;
+}
+@keyframes missionGlow {
+  50% {
+    box-shadow: 0 0 14px #ffbd5266;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulseGoal {
+    animation: none;
+  }
+}
+@media (max-height: 460px) {
+  #game #brief {
+    top: 75px;
+    max-width: 250px;
+  }
+  #game #navHelp {
+    top: calc(80px + var(--card, 65px));
+  }
+}

@@ -298,6 +298,7 @@ function mountBike() {
   heading = bikeYaw;
   perspective(true, false, false, true);
   angle = aim = bikeYaw + Math.PI;
+  if (destination) setGPS(destination);
   pitch = -0.23;
   zoom.value = 100;
   wakeHUD();
@@ -340,6 +341,7 @@ function parkBike() {
     }
   }
   updateEngine();
+  if (destination) setGPS(destination);
   mirrorTick = -1;
   wakeHUD();
 }
@@ -391,7 +393,7 @@ function drive(dt) {
   leanBike +=
     (-steer * Math.min(0.24, Math.abs(speedBike) * 0.03) - leanBike) *
     (1 - Math.exp(-dt * 8));
-  if (!lookDrag && !rearView && !keys.b)
+  if (!lookDrag && !rearView && !keys.b && t > rideLookUntil)
     aim +=
       Math.atan2(
         Math.sin(bikeYaw + Math.PI - aim),

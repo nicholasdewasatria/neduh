@@ -53,6 +53,7 @@ if (account.month < Math.floor(Date.now() / 2592000000)) {
 }
 const walletButton = document.createElement("button");
 walletButton.id = "saldo";
+walletButton.setAttribute("aria-label", "Ponsel dan saldo");
 walletButton.title = "Ponsel · Dompet";
 rate.after(walletButton);
 const fuelBar = document.createElement("div");
@@ -96,6 +97,10 @@ function cityPhone() {
   if (!runBike) cityChoice("Misi utama", bookMission, true);
   if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike, true);
   cityChoice("Peta & GPS", mapOpen);
+  cityChoice(
+    account.tips === false ? "Aktifkan bantuan" : "Matikan bantuan",
+    toggleAssist,
+  );
   if (!runBike) !introActive() && cityChoice("Misi tambahan", jobBoard);
   cityChoice("Petunjuk & foto", clueBook);
   if (quest.chapter === 8)

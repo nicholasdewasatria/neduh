@@ -173,6 +173,7 @@ function syncGoal() {
   missionPin = step
     ? [...step.slice(0, 3), quest.chapter >= 6 ? "?" : "!"]
     : null;
+  resetAssist();
   setGPS(missionPin);
   lessonStart = t;
   game.classList.toggle("onboarding", introActive());
@@ -261,7 +262,7 @@ function bookMission() {
       "<strong>" +
       s[2] +
       "</strong>" +
-      Math.ceil(distanceTo(s)) +
+      missionDistance() +
       " m · " +
       (quest.step + 1) +
       " / " +
@@ -275,7 +276,7 @@ function bookMission() {
       },
       true,
     );
-    if (!mounted && distanceTo(s) < 120)
+    if (!mounted)
       cityChoice("Jalan ke penanda", () => {
         panel.close();
         route(...s);
@@ -287,6 +288,10 @@ function bookMission() {
       });
   }
   cityChoice("Petunjuk & foto", clueBook);
+  cityChoice(
+    account.tips === false ? "Aktifkan bantuan" : "Matikan bantuan",
+    toggleAssist,
+  );
   for (const [i, [name]] of chapters.entries()) {
     const line = document.createElement("p");
     line.textContent =
@@ -368,13 +373,14 @@ function missionTick(show) {
     mysteryPin.sprite.visible =
     mysteryPin.circle.visible =
       false;
+  updateAssist(visible);
   if (!visible || rideQuiet) return;
   let tip = brief.querySelector("small");
   if (!tip) {
     tip = document.createElement("small");
     brief.append(tip);
   }
-  const msg = lessonText();
+  const msg = assistTip || lessonText();
   if (tip.textContent !== msg) tip.textContent = msg;
   const d = distanceTo(step),
     [x, z] = step;
