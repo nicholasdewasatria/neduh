@@ -181,6 +181,7 @@ function nearby() {
 function interact(skipBadge = false) {
   if (!cityAction.hidden) return cityAction.click();
   if (introActive()) return;
+  if (tableMode) return tableAction.click();
   if (mounted) return parkBike();
   if (bikeNear() && activeQuest < 0) return rideMenu();
   if (eventMode !== 2) return eventAction();
@@ -351,6 +352,7 @@ $("close").onclick = () => panel.close();
 function relax() {
   rest = !rest;
   if (!rest) {
+    leaveTable();
     leaveBooth();
     if (inRoom) {
       inRoom = false;
@@ -384,6 +386,7 @@ view.onwheel = (e) => {
   zoom.value = +zoom.value - Math.sign(e.deltaY) * 10;
 };
 view.onpointerdown = (e) => {
+  if (tableMode) return;
   if (rest) {
     relax();
     return;
@@ -678,6 +681,7 @@ function frame(now) {
   secretTick(dt);
   roadControls(dt);
   bikeFrame();
+  tableFrame();
   paintSpecialTrain();
   platformFrame(dt);
   taskFrame(dt, distance);

@@ -54,7 +54,7 @@ const chapters = [
       [...coffeeStop.slice(0, 2), "Pesan minuman", "drink"],
       [...coffeeStop.slice(0, 2), "Beli camilan", "snack"],
       [...coffeeStop.slice(0, 2), "Hubungkan WiFi", "wifi"],
-      [...coffeeStop.slice(0, 2), "Periksa kartu pos", "postcard"],
+      [...coffeeStop.slice(0, 2), "Ambil kartu pos", "postcard"],
     ],
   ],
   [
@@ -374,6 +374,7 @@ function missionTick(show) {
     mysteryPin.circle.visible =
       false;
   updateAssist(visible);
+  photoGuide(visible);
   if (!visible || rideQuiet) return;
   let tip = brief.querySelector("small");
   if (!tip) {
@@ -384,7 +385,7 @@ function missionTick(show) {
   if (tip.textContent !== msg) tip.textContent = msg;
   const d = distanceTo(step),
     [x, z] = step;
-  if (d < 55) {
+  if (d < 55 && !framingPhoto) {
     const { sprite, circle } = quest.chapter >= 6 ? mysteryPin : objectivePin;
     sprite.visible = circle.visible = true;
     sprite.position.set(x, elevation(z) + 2.45 + 0.09 * Math.sin(t * 2), z);
@@ -477,12 +478,11 @@ function performStep(kind) {
       studentShop(2);
       break;
     case "meal":
-      quiz(
-        "Nomor antrean di struk ada di tas ponsel.",
-        ["12", "21", "07"],
-        "21",
-        ok,
-      );
+      quiz("Ambil pesanan sesuai struk.", ["12", "21", "07"], "21", () => {
+        ok();
+        startTable(false);
+      });
+      entries.insertAdjacentHTML("afterbegin", receipt());
       break;
     case "campus":
       advance(
@@ -493,11 +493,12 @@ function performStep(kind) {
       break;
     case "plan":
       quiz(
-        "Denah dari gerbang menuju kubah. Utara di atas. Loket KTM ada di ujung kiri bulevar.",
+        "Dari selasar, ke arah mana kamu harus berjalan untuk mengambil KTM?",
         ["Utara", "Barat", "Timur"],
         "Barat",
         ok,
       );
+      entries.insertAdjacentHTML("afterbegin", campusMap);
       break;
     case "card":
       advance("KTM UII");
@@ -507,14 +508,22 @@ function performStep(kind) {
       studentShop(1);
       break;
     case "wifi":
+      if (!tableMode) {
+        chooseSeat();
+        break;
+      }
       quiz(
-        "Password adalah nomor kamar diikuti nomor antrean makan. Lihat tas di ponsel.",
+        "WiFi kedai · Gabungkan nomor kamar dan antrean makan.",
         ["2107", "0721", "0707"],
         "0721",
         ok,
       );
+      cityChoice("Lihat kuitansi & struk", () => {
+        $("response").textContent = "Kamar 07 · Antrean 21";
+      });
       break;
     case "postcard":
+      leaveTable();
       advance("Kartu pos · urutkan foto dari selatan ke utara");
       break;
     case "photo":
@@ -554,6 +563,9 @@ function takeClue() {
     return;
   }
   shotKey = quest.step;
+  photoGuide(false);
+  game.classList.add("shutter");
+  setTimeout(() => game.classList.remove("shutter"), 200);
   quest.clues.push(digit);
   advance();
   say(name + " · angka " + digit + " tersimpan di ponsel");
@@ -581,6 +593,7 @@ function saveClue() {
   shotKey = null;
   citySaveNow();
 }
+let failedCodes = 0;
 function codeLock() {
   cityPanel(
     "Kotak di hutan",
@@ -599,8 +612,17 @@ function codeLock() {
           .map((p) => p[4])
           .join("")
       ) {
-        $("response").textContent =
-          "Mulai dari Titik Nol, lalu Malioboro, Stasiun, Tugu dan UTY.";
+        failedCodes++;
+        $("response").textContent = [
+          "Lihat arah utara pada peta. Baca dari bawah ke atas.",
+          "Mulai dari Titik Nol, tempat paling selatan.",
+          "Titik Nol → Malioboro → Stasiun → Tugu → UTY.",
+        ][Math.min(2, failedCodes - 1)];
+        if (failedCodes >= 4 && !$("showAnswer"))
+          cityChoice("Tampilkan kode", () => {
+            $("response").textContent = "92638";
+          }).id = "showAnswer";
+        $("combination").select();
         return;
       }
       advance("Akses gardu rahasia");

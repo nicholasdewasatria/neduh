@@ -1266,5 +1266,6 @@ function draw() {
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if (fps && !third && carryingUmbrella()) drawUmbrella();
+  if (fps && !third && !framingPhoto && !tableMode && carryingUmbrella())
+    drawUmbrella();
 }

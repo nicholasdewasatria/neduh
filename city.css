@@ -312,3 +312,127 @@
     top: calc(80px + var(--card, 65px));
   }
 }
+
+.stub {
+  background: #ffebbd;
+  color: #493125;
+  text-align: center;
+  font: 600 14px monospace;
+  padding: 16px;
+  border: 2px dashed #b99466;
+  border-radius: 10px;
+}
+.stub strong {
+  display: block;
+  font: 700 23px system-ui;
+  margin: 10px;
+}
+.plan {
+  position: relative;
+  background: #143a40;
+  padding: 45px 10px 30px;
+  border-radius: 14px;
+  color: #cbefe6;
+}
+.plan b {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+}
+.plan div {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  font: 600 12px system-ui;
+}
+.plan i {
+  flex: 1;
+  border-top: 4px dotted #d8ad60;
+}
+.plan span,
+.plan strong {
+  padding: 8px;
+  border: 1px solid;
+  border-radius: 9px;
+}
+.plan strong {
+  color: #ffdd83;
+}
+#tableAction,
+#game.takingPhoto #cityAction {
+  display: block;
+  position: absolute;
+  z-index: 6;
+  top: auto;
+  bottom: max(85px, 15dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  font: 700 15px system-ui;
+  padding: 12px 20px;
+  background: #ffda86;
+  color: #251b16;
+  white-space: nowrap;
+}
+#photoFrame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(82vw, 56dvh);
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  color: #ff9984;
+  pointer-events: none;
+  box-shadow: 0 0 0 200vmax #0003;
+  border-radius: 14px;
+}
+#photoFrame.aligned {
+  color: #99ffd4;
+}
+#photoFrame span,
+#alignShot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #08132be0;
+  white-space: nowrap;
+  color: inherit;
+  padding: 7px 11px;
+  font: 700 13px system-ui;
+  border-radius: 12px;
+}
+#photoFrame span {
+  top: 8px;
+}
+#alignShot {
+  bottom: 8px;
+  color: white;
+}
+#game.takingPhoto :is(#guide, #spin, footer, #note) {
+  visibility: hidden;
+}
+.shutter:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff8;
+  pointer-events: none;
+  animation: shotFlash 0.19s forwards;
+}
+@keyframes shotFlash {
+  to {
+    opacity: 0;
+  }
+}
+@media (max-height: 500px) {
+  #game.takingPhoto #cityAction {
+    left: auto;
+    right: 10px;
+    transform: none;
+    bottom: 20px;
+  }
+  #photoFrame {
+    width: 60dvh;
+  }
+}

@@ -268,7 +268,10 @@ function studentShop(i) {
     });
     return;
   }
-  cityPanel(studentStops[i][2], "<p>" + rupiah(account.cash) + "</p>");
+  cityPanel(
+    i === 1 && stageIs("snack") ? "Pilih camilan" : studentStops[i][2],
+    "<p>" + rupiah(account.cash) + "</p>",
+  );
   if (bikeNear()) cityChoice("Naik EDAN", mountBike);
   for (const [item, price] of i === 1
     ? [
@@ -298,10 +301,18 @@ function studentShop(i) {
     cityChoice(item + " · " + rupiah(price * 1000), () => {
       if (!payment(-price * 1000, item)) return;
       panel.close();
-      if (i === 2 && stageIs("chicken"))
-        return advance("Struk Ayam Rempah · 21");
-      if (i === 1 && (stageIs("drink") || stageIs("snack")))
-        return advance(item);
+      if (i === 2 && stageIs("chicken")) {
+        quest.meal = [item, price * 1000];
+        advance("Struk Ayam Rempah · 21");
+        performStep("meal");
+        return;
+      }
+      if (i === 1 && (stageIs("drink") || stageIs("snack"))) {
+        advance(item);
+        if (stageIs("snack")) studentShop(1);
+        else chooseSeat();
+        return;
+      }
       say(item + " · pesanan diterima");
       chime(true);
     });
