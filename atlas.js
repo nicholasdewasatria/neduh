@@ -377,7 +377,7 @@ function mapCenter() {
 const mapPages = Math.ceil((northEnd - 245) / 290) + 2;
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
-  ["UII Jakal", 5, campusZ, Math.PI / 2, 0.105, "#91cbff"],
+  ["UII Jakal", 5, campusZ, Math.PI / 2, 0.17, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],

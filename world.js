@@ -994,16 +994,30 @@ function camera(dt) {
           0,
           1 -
             Math.min(
-              Math.hypot(player.x - 5, player.y - campusZ),
               Math.hypot(player.x - 5, player.y - 35),
               Math.hypot(player.x - 9, player.y - 47),
             ) /
               6,
         )
       : 0;
-    const portraitExtra =
+    const campusView =
+      portrait && !mounted && !third
+        ? clamp(1 - Math.hypot(player.x - 5, player.y - campusZ) / 6, 0, 1) *
+          clamp((Math.sin(angle) - 0.57) / 0.4, 0, 1)
+        : 0;
+    const junctionView = portrait
+      ? clamp(1 - Math.abs(player.y + 154) / 16, 0, 1) *
+        clamp(Math.cos(angle) * 2 - 1, 0, 1) *
+        clamp(1 - Math.abs(player.x) / 9, 0, 1)
+      : 0;
+    const portraitExtra = Math.max(
       clamp((2 * Math.atan((0.8 * H) / W) * 180) / Math.PI - 77, 0, 43) *
-      framing;
+        framing,
+      clamp((2 * Math.atan((1.11 * H) / W) * 180) / Math.PI - 77, 0, 61) *
+        campusView,
+      clamp((2 * Math.atan((0.59 * H) / W) * 180) / Math.PI - 77, 0, 29) *
+        junctionView,
+    );
     const fov = tableMode
       ? clamp((2 * Math.atan((0.56 * H) / W) * 180) / Math.PI, 74, 106)
       : clamp(

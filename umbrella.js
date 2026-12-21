@@ -90,7 +90,14 @@ function drawUmbrella() {
   rigCam.right = W / H;
   rigCam.updateProjectionMatrix();
   grip.scale.set(size, 1, size);
-  grip.position.x = (W / H) * (W < H ? 0.7 : 0.84) + 0.012 * stride;
+  grip.position.x =
+    (W / H) *
+      (W < H
+        ? 0.7 +
+          0.23 *
+            clamp(1 - Math.hypot(player.x - 5, player.y - campusZ) / 5, 0, 1)
+        : 0.84) +
+    0.012 * stride;
   grip.rotation.z = 0.076;
   canopy.scale.x = W / H;
   canopy.position.y = 0.006 * Math.sin(t * 1.6) + 0.011 * stride;

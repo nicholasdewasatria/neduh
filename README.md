@@ -30,7 +30,7 @@ Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ketuk **Ikuti arah** u
 
 [Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk minimap atau tekan Tab, pilih **Tur jalan kaki**, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
 
-Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, belok kiri di gerbang UII menuju bulevar dan selasar. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
+Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, lewati simpang Ring Road. Sekitar 36 meter setelah simpang, papan biru UII ada di kiri jalan. Belok kiri menuju bulevar kampus, selasar, dan Masjid Ulil Albab atau lanjut lurus ke Jakal Atas dan Kaliurang. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
 
 ## Peron 1 di Stasiun Tugu
 
