@@ -204,16 +204,17 @@ function advance(item) {
   syncGoal();
   checkpoint();
   chime(true);
-  if (quest.chapter === 8) {
-    aim = -Math.PI / 2;
-    pitch = -0.14;
-    cityPanel(
-      "Free Roam",
-      "<div class=balance>8 / 8 misi selesai<strong>Gardu Pandang</strong>Bonus misteri +Rp750.000</div><p>Semua petunjuk tersimpan di ponsel. Atur jam dan hujan dari menu ponsel.</p>",
-    );
-    cityChoice("Jelajahi Jogja", () => panel.close(), true);
-    cityChoice("Kembali ke Kostan Ungu", returnHome);
-  }
+  if (quest.chapter === 8) beginFinale();
+}
+function showFreeRoam() {
+  aim = -Math.PI / 2;
+  pitch = -0.14;
+  cityPanel(
+    "Free Roam",
+    "<div class=balance>8 / 8 misi selesai<strong>Gardu Pandang</strong>Bonus misteri +Rp750.000</div><p>Semua petunjuk tersimpan di ponsel. Atur jam dan hujan dari menu ponsel.</p>",
+  );
+  cityChoice("Jelajahi Jogja", () => panel.close(), true);
+  cityChoice("Kembali ke Kostan Ungu", returnHome);
 }
 function returnHome() {
   panel.close();

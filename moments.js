@@ -163,3 +163,42 @@ function leaveTable() {
   seatView = null;
   pitch = 0;
 }
+
+let finaleAt = null,
+  finaleHeight = 1.4,
+  finaleNote = 0;
+const finaleOverlay = document.createElement("div");
+finaleOverlay.id = "finaleOverlay";
+finaleOverlay.innerHTML =
+  "<strong>NEDUH</strong><span>Gardu Pandang · Kaliurang</span>";
+game.append(finaleOverlay);
+const finaleMelody = [
+  220, 330, 440, 494, 370, 330, 294, 247, 330, 440, 659, 494, 440,
+];
+function beginFinale() {
+  pauseWalk();
+  finaleAt = t;
+  finaleNote = 0;
+  game.classList.add("finale");
+}
+function finaleFrame() {
+  if (finaleAt === null) return;
+  const elapsed = t - finaleAt;
+  if (finaleNote < finaleMelody.length && elapsed >= finaleNote * 0.68)
+    bikeTone(finaleMelody[finaleNote++], 2.2, 0.035);
+  const sweep = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 0.5
+    : 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, elapsed / 10));
+  angle = aim = -Math.PI / 2 - 0.28 + sweep * 0.56;
+  pitch = -0.13 - 0.06 * sweep;
+  finaleHeight = 1.39 + 2.7 * sweep;
+  if (elapsed >= 6) finaleOverlay.classList.add("title");
+  if (elapsed >= 10) {
+    finaleAt = null;
+    game.classList.remove("finale");
+    finaleOverlay.classList.remove("title");
+    showFreeRoam();
+    angle = aim;
+    checkpoint();
+  }
+}

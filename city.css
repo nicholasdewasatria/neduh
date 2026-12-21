@@ -436,3 +436,40 @@
     width: 60dvh;
   }
 }
+
+#game.finale > :not(#view, #finaleOverlay),
+#finaleOverlay {
+  display: none !important;
+}
+#game.finale #finaleOverlay {
+  display: flex !important;
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: #ffedc7;
+  gap: 0.5rem;
+  background: linear-gradient(
+    #08081680,
+    transparent 32%,
+    transparent 67%,
+    #08081680
+  );
+  touch-action: none;
+  text-shadow: 0 2px 12px #0b1022;
+}
+#finaleOverlay > * {
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+#finaleOverlay.title > * {
+  opacity: 1;
+}
+#finaleOverlay strong {
+  margin-top: -28vh;
+  font-size: clamp(26px, 8vw, 64px);
+  letter-spacing: 0.27em;
+  padding-left: 0.27em;
+}

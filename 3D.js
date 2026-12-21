@@ -479,6 +479,7 @@ view.onpointerup = (e) => {
 view.onpointercancel = pauseWalk;
 onblur = pauseWalk;
 onkeydown = (e) => {
+  if (finaleAt !== null) return;
   if (
     wardrobe.open ||
     drawer.open ||
@@ -668,7 +669,8 @@ function frame(now) {
       !queue.open &&
       !venues.open &&
       !startMenu.open &&
-      !resultBox.open
+      !resultBox.open &&
+      finaleAt === null
     )
       move(dt);
   }
@@ -682,6 +684,7 @@ function frame(now) {
   roadControls(dt);
   bikeFrame();
   tableFrame();
+  finaleFrame();
   paintSpecialTrain();
   platformFrame(dt);
   taskFrame(dt, distance);

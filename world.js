@@ -1012,6 +1012,7 @@ function camera(dt) {
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov + rideFov;
+    if (finaleAt !== null) focus.set(9, finaleHeight, -2234);
     eye.position.copy(focus);
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");
@@ -1266,6 +1267,13 @@ function draw() {
   floorMat.uniforms.street.value = fps;
   floorMat.uniforms.tick.value = t;
   renderer.render(scene, cam);
-  if (fps && !third && !framingPhoto && !tableMode && carryingUmbrella())
+  if (
+    fps &&
+    !third &&
+    finaleAt === null &&
+    !framingPhoto &&
+    !tableMode &&
+    carryingUmbrella()
+  )
     drawUmbrella();
 }

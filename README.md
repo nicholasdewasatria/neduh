@@ -4,11 +4,11 @@
 
 ## Misi utama dan GPS di edisi 3D
 
-Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ikuti penanda emas, lalu penanda ungu untuk memecahkan misteri. Ketuk objektif untuk melacaknya lagi atau jalan otomatis jika jaraknya di bawah 120 m. Dekati penanda dan ketuk tombol aksi atau tekan E. Berhenti dan turun dari motor untuk berinteraksi. Saat berburu foto, pilih kamera orang pertama lalu geser layar untuk membidik.
+Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ketuk **Ikuti arah** untuk berjalan. Untuk perjalanan jauh, naik EDAN lalu ketuk **Auto Ride**. Ketuk **Parkir & turun** saat tiba, lalu gunakan tombol aksi atau tekan E. Ketuk judul misi untuk bantuan. Saat memotret, geser layar atau ketuk **Bidik otomatis**.
 
 - Ketuk saldo untuk membuka ponsel, dompet, petunjuk foto, tas, misi utama dan 12 misi tambahan. Setelah delapan misi utama selesai, Free Roam membuka pengaturan waktu malam dan hujan.
 - Ketuk minimap atau tekan Tab untuk memilih tujuan. Peta bisa digeser dan diperbesar. Auto Ride dari peta tersedia ketika EDAN sudah di ruas utara dan tujuan didukung.
-- Saldo awal Rp1.000.000.000. EDAN mulai dengan 10 dari 12 liter. Berhenti di ikon F untuk mengisi bensin. Jika kehabisan, buka bantuan EDAN dari ponsel. Motoran Santai memakai bensin tanpa batas.
+- Saldo awal Rp1.000.000.000. EDAN mulai dengan 2,4 dari 12 liter. Berhenti di ikon F untuk mengisi bensin. Jika kehabisan, buka bantuan EDAN dari ponsel. Motoran Santai memakai bensin tanpa batas.
 - Saldo, bahan bakar, koleksi dan checkpoint misi utama tersimpan di browser perangkat ini. Rute misi tambahan aktif hanya selama sesi berjalan. Reward rute yang sudah selesai tetap tersimpan.
 
 ## Jalan singkat ke kawasan kota
@@ -144,16 +144,16 @@ Satu malam hujan di Tugu Jogja. Nikmati konser, kumpulkan cap di antara lampion,
 - **Festival Lampion** di agenda malam bisa dijelajahi tanpa batas waktu. Ketiga cap membuka animasi lampion. **Jelajahi Tugu** memiliki enam kenangan. Progres santai dan rekor disimpan di browser jika penyimpanan lokal diizinkan.
 - Pilih **Lagu → Tambah file lagu** untuk memutar file lokal satu per satu atau sekaligus. Daftar file hanya bertahan di halaman aktif dan tidak dikirim ke server. Dua melodi bawaan dibuat oleh Web Audio. Volume hujan dan musik dapat diatur terpisah.
 
-| Aksi | Komputer | Layar sentuh |
-|---|---|---|
-| Jalan | WASD, panah, klik tujuan | Ketuk atau seret |
-| Aksi | E | Tombol aksi |
-| Buku | J | Menu > Buku kenangan |
-| Agenda | V | Menu > Event |
-| Musik | M dan L | Ikon musik |
-| Kamera 3D | Q / R dan roda mouse | Ikon kamera atau cubit sisi kanan untuk zoom |
-| Santai | I | Menu > Mode santai |
-| Layar penuh | F | Menu > Layar penuh jika didukung |
+| Aksi        | Komputer                 | Layar sentuh                                 |
+| ----------- | ------------------------ | -------------------------------------------- |
+| Jalan       | WASD, panah, klik tujuan | Ketuk atau seret                             |
+| Aksi        | E                        | Tombol aksi                                  |
+| Buku        | J                        | Menu > Buku kenangan                         |
+| Agenda      | V                        | Menu > Event                                 |
+| Musik       | M dan L                  | Ikon musik                                   |
+| Kamera 3D   | Q / R dan roda mouse     | Ikon kamera atau cubit sisi kanan untuk zoom |
+| Santai      | I                        | Menu > Mode santai                           |
+| Layar penuh | F                        | Menu > Layar penuh jika didukung             |
 
 Saat berjalan kaki di mode 3D, UI memudar setelah 5 detik tanpa aktivitas. Saat mengendarai EDAN secara manual, kontrol tetap terlihat. Sentuh layar untuk menampilkannya lagi. Angka FPS di kanan atas diperbarui sekali per detik.
 
