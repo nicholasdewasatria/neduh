@@ -78,3 +78,92 @@
     bottom: 69px;
   }
 }
+
+#game header #saldo {
+  position: absolute;
+  top: 47px;
+  right: 52px;
+  min-height: 26px;
+  padding: 0 7px;
+  color: #a2ffc0;
+  font: 700 12px system-ui;
+  box-shadow: none;
+}
+#rate {
+  top: 54px;
+}
+#game.riding #guide {
+  bottom: max(117px, calc(env(safe-area-inset-bottom) + 105px));
+}
+#game:has(#toolRow:not([hidden])) #guide {
+  visibility: hidden;
+}
+#fuelBar {
+  display: flex;
+  position: absolute;
+  bottom: 100px;
+  right: 0;
+  align-items: center;
+  gap: 6px;
+  background: #090f23cc;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font: 700 12px system-ui;
+  color: #ffe5a2;
+}
+#fuelBar meter {
+  width: 56px;
+}
+#cityAction {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fed281;
+  color: #12162b;
+  box-shadow: 0 3px 12px #0006;
+  font: 700 14px system-ui;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+#game:has(#cityAction:not([hidden])) :is(#use, #roadsideAction) {
+  display: none;
+}
+#game:is(.cleanRide, .idle, .seated, .faded) #cityAction {
+  display: none;
+}
+#entries .balance {
+  padding: 16px;
+  background: linear-gradient(120deg, #23445b, #323058);
+  color: #dfecff;
+  font: 13px system-ui;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.balance strong {
+  display: block;
+  font: 700 23px system-ui;
+  color: #baffd0;
+  margin: 4px 0;
+}
+#entries .cityPrimary {
+  background: #ffd17c;
+  color: #151930;
+  justify-content: center;
+  box-shadow: none;
+}
+#entries button:disabled {
+  opacity: 0.45;
+}
+#fillMeter {
+  width: 100%;
+  accent-color: #8be8b7;
+}
+@media (max-height: 480px) {
+  #game.riding #guide {
+    bottom: 112px;
+  }
+  #game #cityAction {
+    top: 46%;
+  }
+}

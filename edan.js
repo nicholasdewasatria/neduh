@@ -347,6 +347,11 @@ function grade(z) {
   return (elevation(z - 1) - elevation(z + 1)) / 2;
 }
 function drive(dt) {
+  if (!casualRideMode && !account.fuel) {
+    speedBike = 0;
+    exitCruise();
+    return;
+  }
   if (ambientDrive(dt)) return;
   const steer = clamp(
     (keys.a || keys.arrowleft ? 1 : 0) -
@@ -421,7 +426,13 @@ function drive(dt) {
 }
 let motorVoice;
 function updateEngine() {
-  if (!mounted || !playing || !ac) {
+  if (
+    !mounted ||
+    !playing ||
+    !ac ||
+    (!casualRideMode && !account.fuel) ||
+    fueling
+  ) {
     if (motorVoice) {
       motorVoice.osc.stop();
       motorVoice.osc.disconnect();

@@ -292,7 +292,13 @@ spots.push(
     "Arus sungai mengalir deras di bawah jembatan.",
   ],
   [-8, -684, "Bengkel EDAN", "Cek ban", "Tekanan ban sudah pas."],
-  [8, -702, "SPBU Pakem", "Isi bensin", "Tangki terisi penuh."],
+  [
+    8,
+    -702,
+    "SPBU Pakem",
+    "Isi bensin",
+    "Parkir EDAN di samping pompa untuk mengisi.",
+  ],
   [
     -8,
     -738,

@@ -14,6 +14,7 @@
   $("walkTugu").before(go);
   $("walkTugu").onclick = walking;
   go.onclick = () => {
+    casualRideMode = true;
     $("startTown").click();
     bikePin.z = -1015;
     bikePin.x = laneSample(1015);

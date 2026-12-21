@@ -295,6 +295,7 @@ function taskAction() {
   stages[i]++;
   chime(true);
   if (complete(i)) {
+    payment(100000, q.title);
     activeQuest = -1;
     const saved = saveJournal();
     say(

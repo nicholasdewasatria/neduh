@@ -174,6 +174,7 @@ function nearby() {
   }
 }
 function interact(skipBadge = false) {
+  if (!cityAction.hidden) return cityAction.click();
   if (mounted) return parkBike();
   if (bikeNear() && activeQuest < 0) return rideMenu();
   if (eventMode !== 2) return eventAction();
@@ -658,6 +659,7 @@ function frame(now) {
   const distance = Math.hypot(player.x - prevX, player.y - prevY);
   weatherTick(dt);
   roadsideTick(dt);
+  cityTick(distance);
   rideProgress(distance);
   streetSound(mounted ? 0 : distance);
   secretTick(dt);

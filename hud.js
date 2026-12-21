@@ -194,6 +194,7 @@ function updateHUD(now) {
     lastInput = now;
   if (
     !faded &&
+    !missionPin &&
     now - lastInput >= 5000 &&
     !drawer.open &&
     !startMenu.open &&

@@ -79,6 +79,7 @@ function leaveBooth() {
 }
 function visitStop(stop) {
   let [x, z, name, action] = stop;
+  if (z === -702) return fuelStation(pumps[3]);
   if (mounted) parkBike();
   if (z === -684) {
     rideMenu();
@@ -86,12 +87,7 @@ function visitStop(stop) {
     $("garage").scrollIntoView({ block: "start" });
     return;
   }
-  if (z === -702) {
-    historyBike.refill = historyBike.meters;
-    saveBike();
-    say("Tangki penuh · BBM opsional");
-    return;
-  }
+
   if (z === -1596) timeOffset = (timeOffset + 1500 - nightMinutes()) % 1440;
   if (!fps || third) perspective(true, false);
   if (z === -2234) {
