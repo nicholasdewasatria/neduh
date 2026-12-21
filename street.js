@@ -52,6 +52,11 @@ const traffic = [
   { ...streetVehicle(1, -40, 0xefd473), vertical: true },
   { ...streetVehicle(-1, -57, 0x6fbede, true), vertical: true },
 ];
+// Stagger two extra commuters along the longer station–Malioboro corridor.
+traffic.push(
+  { ...streetVehicle(1, 42, 0x31a181, true), vertical: true },
+  { ...streetVehicle(-1, 30, 0x536fc7), vertical: true },
+);
 // Each pair faces incoming traffic. Cycle includes a clearance interval.
 const lenses = [];
 for (const vertical of [false, true])
@@ -136,6 +141,20 @@ function streetFrame() {
     const gap = -17.2 - s;
     let target = pedestrian && (!cruise || vertical) ? 0 : 9 - bend * 0.88;
     if (stop && gap >= 0) target = Math.min(target, Math.sqrt(24 * gap));
+    if (vertical) {
+      for (const other of traffic) {
+        if (
+          !other.vertical ||
+          other.highway ||
+          other.direction !== d ||
+          other === car
+        )
+          continue;
+        const headway = other.s - s;
+        if (headway > 0 && headway < 12)
+          target = Math.min(target, Math.max(0, (headway - 5) * 1.5));
+      }
+    }
     if (vertical && living?.def.id === "rail" && living.bell !== null) {
       const remaining = d * (living.z - z) - 5;
       if (remaining >= 0) target = Math.min(target, Math.sqrt(24 * remaining));
@@ -144,10 +163,9 @@ function streetFrame() {
     car.s += stop && gap >= 0 ? Math.min(gap, dt * car.speed) : dt * car.speed;
     if (cruise && vertical && d < 0 && s < -player.y && -player.y - s < 12)
       car.s = Math.min(car.s, Math.max(s, -player.y - 7));
-    const limit = vertical ? 68 : 88;
-    if (car.s > limit) car.s -= limit * 2;
+    const limit = vertical ? (d > 0 ? 92 : 68) : 88;
+    if (car.s > limit) car.s -= vertical ? 160 : limit * 2;
     mesh.visible =
-      !(vertical && z > 44) &&
       eventMode === 2 &&
       Math.hypot(player.x - x, player.y - z) < (low ? 34 : 50);
     if (!mesh.visible) continue;
@@ -168,6 +186,28 @@ const walks = [
   [-7.95, 18.5, -7.95, 25.3, 0xde3c59, 0xff9676, 0x427a71],
   [6.55, -15, 6.55, -22, 0xff9531, 0xffca65, 0x396677],
 ];
+// Walkers use the same dynamic buffer in every neighbourhood.
+const localWalks = [
+  [8.8, 32, 8.8, 46],
+  [10, 33, 10, 47],
+  [9.18, 43, 9.18, 59],
+  [10, 52, 10, 69],
+  [8.57, 53, 8.57, 68],
+  [-6.55, 35, -16, 35],
+  [-6.7, 38, -6.7, 44],
+  [-17, -655, -9, -655],
+  [-22, -646, -10, -646],
+  [6.55, -629, 6.55, -617],
+  [-6.8, -574, -6.8, -543],
+  [6.55, -539, 6.55, -529],
+  [-6.48, -524, -6.48, -509],
+  [6.6, -362, 6.6, -386],
+  [-6.75, -255, -6.75, -277],
+  [-7.5, -701, -7.5, -724],
+  [7.1, -711, 7.1, -734],
+];
+for (let i = 0; i < localWalks.length; i++)
+  walks.push([...localWalks[i], ...walks[(i * 3 + 1) % 8].slice(4)]);
 const people = walks.map(([x, z, u, w, col, top, coat], i) => {
   const start = data.length;
   walkerBody(col, top, coat);
@@ -185,10 +225,13 @@ const people = walks.map(([x, z, u, w, col, top, coat], i) => {
     dx: u - x,
     dz: w - z,
     length: Math.hypot(w - z, u - x),
+    local: i >= 8,
     scale: humanScale + ((i % 3) - 1) * 0.028,
   };
 });
 const walkers = batch(),
+  baseTints = walkers.instanceColor.array.slice(),
+  walkerSlots = new Int16Array(people.length).fill(-1),
   baseParts = Array.from({ length: walkers.count }, (_, i) => {
     const part = new T.Matrix4();
     walkers.getMatrixAt(i, part);
@@ -200,23 +243,37 @@ const bodyMatrix = new T.Matrix4(),
   legMatrix = new T.Matrix4(),
   stepOffset = new T.Matrix4();
 function pedestrianFrame() {
-  walkers.visible =
-    eventMode === 2 && Math.hypot(player.x, player.y) < (low ? 32 : 48);
+  walkers.visible = eventMode === 2 && player.y > -780 && player.y < 110;
   if (!walkers.visible) return;
-  const n = low ? 4 : people.length;
-  walkers.count = people[n - 1].end;
-  for (let i = 0; i < n; i++) {
+  let slot = 0,
+    recolor = false;
+  for (let i = 0; i < people.length; i++) {
     const p = people[i];
+    if (low && ((i >= 4 && i < 8) || (i >= 8 && i % 2))) continue;
+    if (
+      Math.abs(player.y - p.z - p.dz * 0.5) >
+        (low ? 28 : 40) + Math.abs(p.dz * 0.5) ||
+      Math.abs(player.x - p.x) > 45
+    )
+      continue;
+    const pause = p.local ? 1.9 : 0;
+    const duration = p.length / (1.17 + 0.08 * (i % 4));
     const trip =
       i === 2
         ? ((Math.floor(t / 28) % 2) + clamp(((t % 28) - 1) / 8, 0, 1)) % 2
-        : ((t * (1.28 + 0.12 * (i % 3))) / p.length + 0.14 + i * 0.41) % 2;
-    const f = 1 - Math.abs(trip - 1);
-    const x = p.x + p.dx * f,
-      z = p.z + p.dz * f;
-    const phase = Math.sin(f * p.length * 4.6);
+        : (t / (duration + pause) + 0.14 + i * 0.41) % 2;
+    const leg = Math.min(1, (trip % 1) * (1 + pause / duration));
+    const f = trip < 1 ? leg : 1 - leg;
+    const z = p.z + p.dz * f;
+    const x = p.x + p.dx * f + (z < -170 && z > -630 ? ridge(z) : 0);
+    const phase = leg === 1 ? 0 : Math.sin(f * p.length * 4.6);
     const height = (onPavement(x, z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
-    const yaw = Math.atan2(p.dx, p.dz) + (trip > 1 ? Math.PI : 0);
+    const yaw =
+      Math.atan2(p.dx, p.dz) +
+      (trip >= 1 ? Math.PI : 0) +
+      (leg === 1 ? 0.75 * Math.sin(t + i) : 0);
+    const changed = walkerSlots[slot / people[0].end] !== i;
+    walkerSlots[slot / people[0].end] = i;
     bodyMatrix.makeRotationY(yaw);
     bodyMatrix.multiply(stepOffset.makeScale(p.scale, p.scale, p.scale));
     bodyMatrix.setPosition(x, height, z);
@@ -232,10 +289,22 @@ function pedestrianFrame() {
           .multiply(stepOffset.makeTranslation(0, -0.76, 0));
       }
       walkers.setMatrixAt(
-        j,
+        slot,
         m.multiplyMatrices(leg ? legMatrix : bodyMatrix, baseParts[j]),
       );
+      if (changed) {
+        recolor = true;
+        walkers.instanceColor.setXYZ(
+          slot,
+          baseTints[j * 3],
+          baseTints[j * 3 + 1],
+          baseTints[j * 3 + 2],
+        );
+      }
+      slot++;
     }
   }
+  walkers.count = slot;
+  if (recolor) walkers.instanceColor.needsUpdate = true;
   walkers.instanceMatrix.needsUpdate = true;
 }

@@ -126,6 +126,10 @@ function gridPath(x, z, mask, origin) {
     Math.abs(z) >= 12
       ? Math.sign(z)
       : 0;
+  const laneSide =
+    mask === laneGrid && Math.abs(z - wz(start)) > 22
+      ? Math.sign(z - wz(start))
+      : 0;
   back.fill(0);
   back[start] = 1;
   frontier[0] = start;
@@ -148,6 +152,17 @@ function gridPath(x, z, mask, origin) {
         Math.abs(wz(j)) < 12 &&
         Math.abs(wx(j)) < 15 &&
         wx(j) * crossing < 1
+      )
+        continue;
+      // On long rides use the left side past the station and around Titik Nol.
+      if (
+        laneSide &&
+        wz(j) > 12 &&
+        wz(j) < 115 &&
+        Math.abs(wx(j)) < 10 &&
+        (wz(j) - wz(start)) * laneSide > 7 &&
+        (z - wz(j)) * laneSide > 7 &&
+        wx(j) * laneSide < 1
       )
         continue;
       if (dx && dy && (!mask[k + dx] || !mask[k + dy * cols])) continue;

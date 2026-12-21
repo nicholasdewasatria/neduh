@@ -327,6 +327,15 @@ landmark(9, 52, (g) => {
     );
     box(11.65, 3.24, z, 0.08, 0.56, 0.08, ink);
   }
+  // Short strands of paper lanterns beneath the arcade roof.
+  for (let z = 33; z <= 69; z += 2) {
+    const h = 2.95 + 0.18 * Math.cos(z * 0.84);
+    box(11.18, h + 0.44, z, 0.034, 0.55, 0.034, ink);
+    box(11.18, h, z, 0.36, 0.47, 0.36, z % 6 === 1 ? 0xef5743 : 0xffbc62);
+    box(11.18, h + 0.05, z, 0.38, 0.025, 0.38, 0xa33832);
+    box(11.18, h + 0.195, z, 0.38, 0.052, 0.38, lamp);
+    box(11.18, h - 0.07, z, 0.16, 0.095, 0.16, ink);
+  }
   for (let z = 49; z <= 68; z += 4) {
     box(12.92, 0.22, z, 0.15, 2.7, 0.17, 0xffdf91);
     shine(12.66, 1.71, z, "#ff9a33", 2);
