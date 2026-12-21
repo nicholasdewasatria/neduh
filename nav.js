@@ -79,7 +79,12 @@ const grid = new Uint8Array(cells);
 let openCells = 0;
 for (let row = 0; row < rows; row++) {
   const z = wz(row * cols);
-  const left = z < -166 ? Math.floor(ridge(z) - roadWidth(z)) : -149;
+  const left =
+    Math.abs(z + 650) < 10 || Math.abs(z + 506) < 4
+      ? -45
+      : z < -166
+        ? Math.floor(ridge(z) - roadWidth(z))
+        : -149;
   const right =
     z < -166
       ? Math.ceil(ridge(z) + roadWidth(z) + (Math.abs(z + 1400) < 4 ? 38 : 0))

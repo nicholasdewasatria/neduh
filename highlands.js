@@ -88,6 +88,7 @@ for (let start = 168; start < northEnd; start += 48) {
               [228, 324, 525, 612, 834].some((u) => Math.abs(i - u) < 9))
           )
             continue;
+          if ((i >= 630 && i <= 666) || Math.abs(i - 600) < 9) continue;
           if (Math.abs(i - 1400) < 8 && s === 1) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (i >= 2200 || (s === 1 && i >= 2100)) continue;

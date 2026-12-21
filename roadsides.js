@@ -10,6 +10,8 @@ const wayside = [
   [0, -129, 1, "NASI GORENG", 0xb6363d],
   [0, -228, -1, "PECEL LELE", 0x188e89],
   [0, -324, 1, "WARMINDO", 0x398368],
+  [0, -548, 1, "KOPI & ROTI", 0x865432],
+  [0, -578, 1, "AYAM REMPAH", 0xc53839],
   [0, -525, 1, "JAGUNG BAKAR", 0xb6443a],
   [0, -612, -1, "POS RONDA", 0x216b51],
   [0, -834, 1, "RETRIBUSI", 0x217a69],
@@ -105,6 +107,7 @@ for (const start of [264, 372, 480, 564]) {
     () => {
       const x = ridge(-start);
       for (const s of [-1, 1]) {
+        if (start === 564 && s === 1) continue;
         if (s > 0 && start === 372) {
           // Small prayer hall with a stepped roof and a lit minaret.
           box(x + 16, 0, -start, 11, 4, 14, 0x95aa96);

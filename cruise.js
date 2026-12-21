@@ -7,7 +7,10 @@ const rideDestinations = [
   ["Pasar Pakem", 738, -4.8],
   ["Warmindo", 324, 3.8],
   ["Kopi Jakal", 81, 3.6],
-  ["UII Jakal", 36, 2.2],
+  ["UII Jakal", 650, -3.8],
+  ["Kostan Ungu", 506, -3.8],
+  ["Ayam Rempah", 578, 3.8],
+  ["Kopi & Roti", 548, 3.8],
 ];
 let cruise = null,
   cinemaAt = null,

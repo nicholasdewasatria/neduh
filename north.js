@@ -21,6 +21,12 @@ function northFree(x, z) {
   return x >= -132 && x <= -105 && z >= -146 && z <= -132;
 }
 function highRoad(x, z) {
+  if (Math.abs(z + 650) < 9 && x >= -36 && x < -4)
+    return !solid.some(
+      ([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d,
+    );
+  if (Math.abs(z + 506) < 3 && x > ridge(-506) - 15 && x < ridge(z))
+    return true;
   if (Math.abs(z + 1400) < 4 && x >= ridge(-1400) && x < ridge(-1400) + 34)
     return true;
   return Math.abs(x - ridge(z)) < roadWidth(z);
@@ -30,6 +36,7 @@ function northRegion(x, z) {
   if (z < -2190) return 18;
   if (z < -2050) return 17;
   if (z < -796) return 16;
+  if (Math.abs(z + 650) < 14) return 9;
   if (z < -665) return 15;
   if (z < -166) return 14;
   if (x < -71 && z > -119) return 10;

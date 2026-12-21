@@ -10,7 +10,7 @@ const circuit = [
   [6, 15, "Tugu sisi timur"],
   [7, 0, "Simpang Tugu"],
   [2, -19, "Jalan Kaliurang"],
-  [4, -36, "Kunang-kunang UII", true],
+  [4, -36, "Kunang-kunang Jakal", true],
   [-2, -20, "Ikuti cahaya biru"],
   [-7, 0, "Tugu sisi barat"],
   [-4.65, 16, "Kembalikan EDAN", true],

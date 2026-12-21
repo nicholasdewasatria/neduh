@@ -435,7 +435,11 @@ landmark(9, 52, (g) => {
   barrier(4.43, 55.55, 1.78, 4.16);
 });
 // Gently bowed portal, drawn as one textured mesh. Its back is visible from the avenue.
-landmark(-15, -36, (g) => {
+// Campus model uses its original local coordinates; move collision and light anchors too.
+const firstCampusWall = solid.length,
+  firstCampusLamp = lights.length;
+landmark(-15, -650, (g) => {
+  g.position.z = -614;
   const gate = new T.PlaneGeometry(22, 1.62, 32, 1);
   const pos = gate.attributes.position;
   for (let i = 0; i < pos.count; i++) {
@@ -623,4 +627,18 @@ landmark(-15, -36, (g) => {
   }
   guest(-10.7, -30.96, -1.6, 0x3162a1, 0x22acbb);
   guest(-11.4, -31.9, -1.4, 0xc24934, 0xff5784);
+});
+
+for (let i = firstCampusWall; i < solid.length; i++) solid[i][1] -= 614;
+for (let i = firstCampusLamp; i < lights.length; i++) lights[i][2] -= 614;
+landmark(-20, -36, (g) => {
+  for (let i = 0; i < 4; i++) {
+    const x = -11 - i * 9;
+    box(x, 0, -42, 8, 4 + (i % 2) * 2, 6, slate);
+    box(x, 2.8, -38, 8, 0.32, 3, 0x536780);
+    for (let j = -1; j <= 1; j++)
+      box(x + j * 2, 0.6, -38.94, 1.7, 1.9, 0.12, j ? lamp : blue);
+    barrier(x, -42, 8, 6);
+  }
+  printBoard(g, -11, 3.6, -38.8, 0, 6, 1, "JAKAL BAWAH", "#275551", "#ffefcc");
 });

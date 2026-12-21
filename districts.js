@@ -21,11 +21,12 @@ const districts = [
   "Titik Nol KM",
   "Alun-alun Kidul",
   "Parangtritis",
+  "Jakal Bawah",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);
   if (z >= 25 && z < 46 && x >= -46 && x < 6) return 8;
-  if (z < -25 && z > -48 && x > -46 && x < 20) return 9;
+  if (z < -25 && z > -48 && x > -46 && x < 20) return 22;
   if (z < -26) return x < -18 ? 1 : 2;
   if (z < 26) return x < -26 ? 3 : 0;
   if (z < 70) return x < 26 ? 4 : 5;
