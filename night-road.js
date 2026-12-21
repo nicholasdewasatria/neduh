@@ -21,7 +21,7 @@ function weatherTick(dt) {
         0.37 * cloud -
         0.47 * clear +
         0.115 * Math.sin(t * 0.081);
-  roadRain += (goal - roadRain) * (1 - Math.exp(-dt * 0.91));
+  roadRain += ((account.rain ?? goal) - roadRain) * (1 - Math.exp(-dt * 0.91));
   floorMat.uniforms.wetness.value = roadRain;
   const flash =
     roadRain > 0.92 && t % 53 < 1 ? Math.sin(Math.PI * (t % 53)) * 0.22 : 0;
@@ -77,9 +77,11 @@ function leaveBooth() {
   seatView = null;
   mirrorTick = -1;
 }
-function visitStop(stop) {
+function visitStop(stop, skip = false) {
   let [x, z, name, action] = stop;
   if (z === -702) return fuelStation(pumps[3]);
+  if (!skip && (z === -525 || z === -996) && !casualRideMode)
+    return kiosk(stop);
   if (mounted) parkBike();
   if (z === -684) {
     rideMenu();
@@ -242,7 +244,9 @@ function roadsideTick(dt) {
   const stop = nightStops.find(
     ([x, u]) =>
       Math.hypot(player.x - x, z - u) < (mounted ? 9 : 4.5) &&
-      (u !== -1400 || nightMinutes() < 180),
+      (u !== -1400 ||
+        nightMinutes() < 180 ||
+        account.bag.includes("Akses gardu rahasia")),
   );
   roadsideTarget = close ? encounter : stop;
   roadsideAction.hidden = !roadsideTarget || !!cruise || cinemaAt !== null;
@@ -330,7 +334,9 @@ hiddenCafe.position.set(ridge(-1400) + 33, elevation(-1400), -1400);
 let nextMagic = 0;
 function roadMagic() {
   const z = player.y;
-  hiddenCafe.visible = nightMinutes() < 180 && Math.abs(z + 1400) < 65;
+  hiddenCafe.visible =
+    (nightMinutes() < 180 || account.bag.includes("Akses gardu rahasia")) &&
+    Math.abs(z + 1400) < 65;
   glimmers.visible = z < -195 && eventMode === 2;
   if (!glimmers.visible) return;
   const y = elevation(z);

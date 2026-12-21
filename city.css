@@ -167,3 +167,68 @@
     top: 46%;
   }
 }
+
+#brief {
+  position: absolute;
+  top: max(83px, calc(env(safe-area-inset-top) + 75px));
+  right: max(12px, env(safe-area-inset-right));
+  max-width: 62vw;
+  display: block;
+  text-align: right;
+  background: linear-gradient(90deg, #080f2100, #0c1426df 26%);
+  border: 0;
+  border-right: 3px solid #ffd17a;
+  border-radius: 0;
+  padding: 6px 10px 6px 30px;
+  font: 600 13px/1.45 system-ui;
+  box-shadow: none;
+}
+#brief strong {
+  display: block;
+  font: 700 11px/1.55 system-ui;
+  color: #ffd17a;
+}
+#game:is(.cleanRide, .idle, .seated) #brief {
+  display: none;
+}
+#entries #combination {
+  user-select: text;
+  -webkit-user-select: text;
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #101932;
+  color: #fff;
+  border: 1px solid #af93ed;
+  border-radius: 11px;
+  font: 24px monospace;
+  letter-spacing: 5px;
+  text-align: center;
+}
+#response {
+  color: #ffd17a;
+}
+#entries p img {
+  vertical-align: middle;
+  margin-right: 12px;
+  border-radius: 8px;
+}
+#startMenu #startFPS {
+  gap: 10px;
+  width: 204px;
+}
+#startMenu #startChoices {
+  gap: 9px;
+}
+@media (max-height: 430px) {
+  #startMenu[open] {
+    padding: 4dvh 0;
+  }
+  #startMenu #startChoices {
+    gap: 4px;
+  }
+  #game #brief {
+    top: 68px;
+    font-size: 12px;
+  }
+}

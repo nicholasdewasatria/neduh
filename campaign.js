@@ -1,0 +1,602 @@
+// Each checkpoint owns its location, prompt and interaction. Save only plain data.
+const [homeStop, coffeeStop, chickenStop] = studentStops;
+const photoSpots = [
+  [-117, -142, "UTY", Math.PI, 8],
+  [0, 17, "Tugu Jogja", 0, 3],
+  [-1, 35, "Stasiun Tugu", Math.PI / 2, 6],
+  [6, 48, "Malioboro", -Math.PI / 2, 2],
+  [0, 164, "Titik Nol KM", -Math.PI / 2, 9],
+];
+const fork = ridge(-1400);
+const chapters = [
+  [
+    "Stasiun Tugu",
+    [
+      [-23, 37, "Periksa tiket", "ticket"],
+      [-32, 38, "Cocokkan koper", "case"],
+      [-7, 35, "Keluar stasiun", "exit"],
+    ],
+  ],
+  [
+    "EDAN",
+    [
+      [-4, 29, "Temukan kunci", "plate"],
+      [-4, 29, "Naik EDAN", "ride"],
+      [-32, -160, "Isi bensin di SPBU", "pump"],
+    ],
+  ],
+  [
+    "Kostan Ungu",
+    [
+      [ridge(-506) - 4, -506, "Cari gang berplang ungu", "alley"],
+      [...homeStop.slice(0, 2), "Buka kamar", "key"],
+      [...homeStop.slice(0, 2), "Simpan koper", "unpack"],
+    ],
+  ],
+  [
+    "Ayam Rempah",
+    [
+      [...chickenStop.slice(0, 2), "Pesan nasi ayam", "chicken"],
+      [...chickenStop.slice(0, 2), "Ambil pesanan", "meal"],
+    ],
+  ],
+  [
+    "UII Jakal Atas",
+    [
+      [-4, -650, "Parkir di gerbang UII", "campus"],
+      [-17, -657, "Baca denah selasar", "plan"],
+      [-35, -647, "Ambil KTM", "card"],
+    ],
+  ],
+  [
+    "Kopi & Roti",
+    [
+      [...coffeeStop.slice(0, 2), "Pesan minuman", "drink"],
+      [...coffeeStop.slice(0, 2), "Beli camilan", "snack"],
+      [...coffeeStop.slice(0, 2), "Hubungkan WiFi", "wifi"],
+      [...coffeeStop.slice(0, 2), "Periksa kartu pos", "postcard"],
+    ],
+  ],
+  [
+    "Lima sudut Jogja",
+    photoSpots.map(([x, z, n]) => [x, z, "Foto · " + n, "photo"]),
+  ],
+  [
+    "Kabut Kaliurang",
+    [
+      [ridge(-996), -996, "Singgah di Pos Pinus", "forest"],
+      [fork, -1400, "Cari lampu biru", "trail"],
+      [fork + 26, -1400, "Buka kotak kode", "code"],
+      [9, -2234, "Duduk di gardu", "finish"],
+    ],
+  ],
+];
+account.quest ??= {
+  chapter: 0,
+  step: 0,
+  clues: [],
+  photos: {},
+  started: false,
+};
+const quest = account.quest;
+let campaign = false,
+  shotKey = null;
+const currentStep = () =>
+  campaign ? chapters[quest.chapter]?.[1][quest.step] : null;
+const stageIs = (key) => currentStep()?.[3] === key;
+const objectivePin = makeBadge(0, 0, "!", "#ffd071");
+badges.pop();
+const mysteryPin = makeBadge(0, 0, "?", "#cc92ff");
+badges.pop();
+const brief = document.createElement("button");
+brief.id = "brief";
+brief.hidden = true;
+game.append(brief);
+const missionStart = document.createElement("button");
+missionStart.id = "missionStart";
+missionStart.textContent =
+  quest.chapter >= 8
+    ? "Free Roam"
+    : quest.started
+      ? "Lanjut misi"
+      : "Mulai misi";
+$("startChoices").prepend(missionStart);
+$("startFPS").innerHTML = $("startFPS").innerHTML.replace(
+  "Naik EDAN",
+  "Motoran Santai",
+);
+$("startChoices").querySelector("span").hidden = true;
+missionStart.onclick = () => {
+  $("walkTugu").click();
+  startCampaign();
+};
+function checkpoint() {
+  if (!campaign || eventMode !== 2 || runBike || activeQuest >= 0) return;
+  quest.position = [
+    player.x,
+    player.y,
+    angle,
+    bikePin.x,
+    bikePin.z,
+    bikeYaw,
+    mounted,
+  ];
+  citySaveNow();
+}
+window.addEventListener("pagehide", checkpoint);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) checkpoint();
+});
+function startCampaign() {
+  panel.close();
+  if (mounted) parkBike();
+  casualRideMode = false;
+  campaign = true;
+  activeQuest = -1;
+  saveJournal();
+  perspective(true);
+  const [x, z, yaw, bx, bz, by, ride] = quest.position || [
+    -23,
+    37,
+    0.4,
+    -4,
+    29,
+    Math.PI,
+    false,
+  ];
+  player.x = x;
+  player.y = z;
+  angle = aim = yaw;
+  pitch = 0;
+  bikePin.x = bx;
+  bikePin.z = bz;
+  bikeYaw = by;
+  if (ride) mountBike();
+  else exitCruise();
+  if (!quest.started) {
+    railActive = true;
+    railTime = 17;
+    quest.started = true;
+  }
+  checkpoint();
+  syncGoal();
+  wakeHUD();
+  say(
+    missionPin
+      ? "Misi " + (quest.chapter + 1) + " · " + chapters[quest.chapter][0]
+      : "Free Roam",
+  );
+}
+function syncGoal() {
+  const step = currentStep();
+  missionPin = step
+    ? [...step.slice(0, 3), quest.chapter >= 6 ? "?" : "!"]
+    : null;
+  setGPS(missionPin);
+  brief.hidden = !missionPin;
+  if (step)
+    brief.innerHTML =
+      "<strong>" +
+      (quest.chapter + 1) +
+      " / 8 · " +
+      chapters[quest.chapter][0] +
+      "</strong>" +
+      step[2];
+}
+function advance(item) {
+  if (!currentStep()) return;
+  if (item) account.bag.push(item);
+  const [title, steps] = chapters[quest.chapter];
+  const done = ++quest.step >= steps.length;
+  if (done) {
+    quest.step = 0;
+    quest.chapter++;
+    const bonus = quest.chapter >= 7 ? 750000 : 250000;
+    payment(bonus, title);
+    say("Misi selesai · " + title + " +" + rupiah(bonus));
+  } else say(steps[quest.step][2], 1800);
+  panel.close();
+  cityAction.hidden = true;
+  syncGoal();
+  checkpoint();
+  chime(true);
+  if (quest.chapter === 8) {
+    aim = -Math.PI / 2;
+    pitch = -0.14;
+    cityPanel(
+      "Free Roam",
+      "<div class=balance>8 / 8 misi selesai<strong>Gardu Pandang</strong>Bonus misteri +Rp750.000</div><p>Semua petunjuk tersimpan di ponsel. Atur jam dan hujan dari menu ponsel.</p>",
+    );
+    cityChoice("Jelajahi Jogja", () => panel.close(), true);
+    cityChoice("Kembali ke Kostan Ungu", returnHome);
+  }
+}
+function returnHome() {
+  panel.close();
+  if (mounted) parkBike();
+  player.x = homeStop[0];
+  player.y = -506;
+  bikePin.x = player.x + 3;
+  bikePin.z = -506;
+  bikeYaw = 1.57;
+  aim = angle = 1.57;
+  pitch = 0;
+  setGPS(null);
+  checkpoint();
+}
+function quiz(question, choices, right, next) {
+  cityPanel(
+    currentStep()[2],
+    "<p>" + question + '</p><p id="response" role="status"></p>',
+  );
+  for (const answer of choices)
+    cityChoice(answer, () => {
+      if (answer === right) next();
+      else $("response").textContent = "Belum cocok. Coba lagi.";
+    });
+}
+function bookMission() {
+  if (!campaign) {
+    cityPanel(
+      "Misi utama",
+      "<p>Delapan misi dari Stasiun Tugu sampai Kaliurang. Posisi saat ini akan berpindah ke checkpoint misi.</p>",
+    );
+    cityChoice(
+      quest.started ? "Lanjutkan" : "Mulai di stasiun",
+      startCampaign,
+      true,
+    );
+    return;
+  }
+  cityPanel("Jurnal · " + Math.min(8, quest.chapter + 1) + "/8");
+  const s = currentStep();
+  if (s) {
+    const title = chapters[quest.chapter][0];
+    entries.innerHTML =
+      '<div class="balance">' +
+      title +
+      "<strong>" +
+      s[2] +
+      "</strong>" +
+      Math.ceil(distanceTo(s)) +
+      " m · " +
+      (quest.step + 1) +
+      " / " +
+      chapters[quest.chapter][1].length +
+      "</div>";
+    cityChoice(
+      "Tandai di GPS",
+      () => {
+        setGPS(missionPin);
+        panel.close();
+      },
+      true,
+    );
+    if (!mounted && distanceTo(s) < 120)
+      cityChoice("Jalan ke penanda", () => {
+        panel.close();
+        route(...s);
+      });
+    if (!mounted && quest.chapter >= 2)
+      cityChoice("Cari EDAN", () => {
+        panel.close();
+        edanKey.click();
+      });
+  }
+  cityChoice("Petunjuk & foto", clueBook);
+  for (const [i, [name]] of chapters.entries()) {
+    const line = document.createElement("p");
+    line.textContent =
+      (i < quest.chapter ? "✓ " : i === quest.chapter ? "◆ " : "· ") +
+      (i + 1) +
+      "  " +
+      name;
+    entries.append(line);
+  }
+}
+brief.onclick = bookMission;
+function clueBook() {
+  cityPanel(
+    "Petunjuk",
+    "<p>" + account.bag.map(escapeCity).join("<br>") + "</p>",
+  );
+  if (quest.clues.length)
+    entries.insertAdjacentHTML(
+      "beforeend",
+      "<p>Susun lokasi dari selatan ke utara.</p>",
+    );
+  for (const [i, digit] of quest.clues.entries()) {
+    const row = document.createElement("p");
+    row.textContent = photoSpots[i][2] + " · " + digit;
+    if (quest.photos[i]) {
+      const img = new Image();
+      img.src = quest.photos[i];
+      img.width = 76;
+      row.prepend(img);
+    }
+    entries.append(row);
+  }
+}
+function missionTick(show) {
+  const step = currentStep(),
+    visible = !!step && show && !runBike && activeQuest < 0;
+  brief.hidden = !visible || !!cruise;
+  objectivePin.sprite.visible =
+    objectivePin.circle.visible =
+    mysteryPin.sprite.visible =
+    mysteryPin.circle.visible =
+      false;
+  if (!visible || rideQuiet) return;
+  const d = distanceTo(step),
+    [x, z] = step;
+  if (d < 55) {
+    const { sprite, circle } = quest.chapter >= 6 ? mysteryPin : objectivePin;
+    sprite.visible = circle.visible = true;
+    sprite.position.set(x, elevation(z) + 2.45 + 0.09 * Math.sin(t * 2), z);
+    sprite.scale.setScalar(clamp(d * 0.1, 0.7, 2.2));
+    circle.position.set(x, elevation(z) + 0.31, z);
+  }
+}
+function offerMission() {
+  const step = currentStep();
+  if (
+    !step ||
+    Math.abs(speedBike) > 1 ||
+    distanceTo(step) > (mounted ? 4.8 : 2.65)
+  )
+    return false;
+  if (stageIs("pump")) return false;
+  cityPrompt(mounted ? "Turun · " + step[2] : step[2], () => {
+    if (mounted) {
+      parkBike();
+      cityAction.hidden = true;
+      return;
+    }
+    if (currentStep() === step && distanceTo(step) < 3) performStep(step[3]);
+  });
+  return true;
+}
+function performStep(kind) {
+  const ok = () => advance();
+  switch (kind) {
+    case "ticket":
+      cityPanel(
+        "Tiket · Peron 1",
+        "<div class=balance>YOGYAKARTA<strong>Bagasi YK-37</strong>Rak dekat bangku peron</div>",
+      );
+      cityChoice("Simpan tiket", () => advance("Tiket · YK-37"));
+      break;
+    case "case":
+      quiz(
+        "Cocokkan label dengan tiket di tas.",
+        ["YK-73", "YK-37", "YK-27"],
+        "YK-37",
+        () => advance("Koper"),
+      );
+      break;
+    case "exit":
+      ok();
+      break;
+    case "plate":
+      quiz(
+        "Pilih gantungan kunci untuk Byson hitam. Pelat pada surat kendaraan AB 5033 UY.",
+        ["AB 5033 YU", "AB 5303 UY", "AB 5033 UY"],
+        "AB 5033 UY",
+        () => advance("Kunci EDAN"),
+      );
+      break;
+    case "ride":
+      bikePin.x = -4;
+      bikePin.z = 29;
+      bikeYaw = Math.PI;
+      mountBike();
+      ok();
+      break;
+    case "alley":
+      advance("Kuitansi kos · KU-07");
+      break;
+    case "key":
+      quiz("Kuitansi KU-07. Pilih nomor pintu.", ["70", "07", "17"], "07", () =>
+        advance("Kunci 07"),
+      );
+      break;
+    case "unpack":
+      account.bag = account.bag.filter((n) => n !== "Koper");
+      ok();
+      roomView();
+      break;
+    case "chicken":
+      studentShop(2);
+      break;
+    case "meal":
+      quiz(
+        "Nomor antrean di struk ada di tas ponsel.",
+        ["12", "21", "07"],
+        "21",
+        ok,
+      );
+      break;
+    case "campus":
+      advance("Tiket parkir UII");
+      break;
+    case "plan":
+      quiz(
+        "Denah dari gerbang menuju kubah. Utara di atas. Loket KTM ada di ujung kiri bulevar.",
+        ["Utara", "Barat", "Timur"],
+        "Barat",
+        ok,
+      );
+      break;
+    case "card":
+      advance("KTM UII");
+      break;
+    case "drink":
+    case "snack":
+      studentShop(1);
+      break;
+    case "wifi":
+      quiz(
+        "Password adalah nomor kamar diikuti nomor antrean makan. Lihat tas di ponsel.",
+        ["2107", "0721", "0707"],
+        "0721",
+        ok,
+      );
+      break;
+    case "postcard":
+      advance("Kartu pos · urutkan foto dari selatan ke utara");
+      break;
+    case "photo":
+      takeClue();
+      break;
+    case "forest":
+      advance("Peta hutan · cari deretan lampu biru di timur");
+      break;
+    case "trail":
+      ok();
+      break;
+    case "code":
+      codeLock();
+      break;
+    case "finish":
+      perspective(true);
+      ok();
+      break;
+  }
+}
+function takeClue() {
+  const [x, z, name, yaw, digit] = photoSpots[quest.step];
+  const delta = yaw - angle;
+  if (!fps || third) {
+    perspective(true);
+    pitch = 0.06;
+    return say("Geser kamera ke arah " + name);
+  }
+  if (Math.cos(delta) < 0.85 || Math.abs(pitch) > 0.57) {
+    const hint =
+      Math.abs(pitch) > 0.57
+        ? "Sejajarkan kamera"
+        : Math.sin(delta) > 0
+          ? "Geser pandangan ke kiri"
+          : "Geser pandangan ke kanan";
+    say(hint + " · " + name);
+    return;
+  }
+  shotKey = quest.step;
+  quest.clues.push(digit);
+  advance();
+  say(name + " · angka " + digit + " tersimpan di ponsel");
+}
+function saveClue() {
+  if (shotKey === null) return;
+  const shot = document.createElement("canvas");
+  shot.width = 180;
+  shot.height = 140;
+  const size = Math.min(view.width, view.height);
+  shot
+    .getContext("2d")
+    .drawImage(
+      view,
+      (view.width - size) / 2,
+      (view.height - size) / 2,
+      size,
+      size,
+      0,
+      0,
+      180,
+      140,
+    );
+  quest.photos[shotKey] = shot.toDataURL("image/jpeg", 0.68);
+  shotKey = null;
+  citySaveNow();
+}
+function codeLock() {
+  cityPanel(
+    "Kotak di hutan",
+    "<p>Urutkan kelima angka dari selatan ke utara.</p><p>" +
+      quest.clues.map((d, i) => photoSpots[i][2] + " · " + d).join("<br>") +
+      '</p><input id="combination" inputmode="numeric" maxlength="5" placeholder="– – – – –" aria-label="Kode lima angka"><p id="response" role="status"></p>',
+  );
+  cityChoice(
+    "Buka",
+    () => {
+      if (
+        $("combination").value !==
+        photoSpots
+          .slice()
+          .sort((a, b) => b[1] - a[1])
+          .map((p) => p[4])
+          .join("")
+      ) {
+        $("response").textContent =
+          "Mulai dari Titik Nol, lalu Malioboro, Stasiun, Tugu dan UTY.";
+        return;
+      }
+      advance("Akses gardu rahasia");
+    },
+    true,
+  );
+}
+
+function freeSettings() {
+  cityPanel("Free Roam", "<p>Pilih suasana malam</p>");
+  for (const [label, value] of [
+    ["Dinamis", null],
+    ["Gerimis", 0.24],
+    ["Hujan lebat", 1.24],
+  ])
+    cityChoice(label, () => {
+      account.rain = value;
+      citySaveNow();
+      panel.close();
+    });
+  for (const hour of [20, 22, 0, 1])
+    cityChoice(String(hour).padStart(2, "0") + ":00", () => {
+      timeOffset = (timeOffset + 1440 + hour * 60 - nightMinutes()) % 1440;
+      panel.close();
+    });
+  cityChoice("Pulang ke kos", returnHome);
+}
+
+let inRoom = false;
+function roomView() {
+  panel.close();
+  perspective(true);
+  inRoom = true;
+  seatView = { x: ridge(-506) - 19.5, z: -505.65 };
+  aim = angle = -1.85;
+  pitch = -0.09;
+  relax();
+}
+landmark(fork + 26, -1400, (g) => {
+  const y = elevation(-1400);
+  box(fork + 28, y, -1400, 1, 1.36, 1.48, 0x583d4e);
+  box(fork + 27.45, y + 0.83, -1400, 0.14, 0.37, 1.12, cyan);
+  for (let i = -2; i <= 2; i++)
+    box(fork + 27.35, y + 0.87, -1400 + i * 0.19, 0.08, 0.26, 0.1, ink);
+  printBoard(
+    g,
+    fork + 27.4,
+    y + 1.58,
+    -1400,
+    -Math.PI / 2,
+    2,
+    0.42,
+    "SELATAN  →  UTARA",
+    "#212b55",
+    "#f4eabf",
+  );
+});
+
+function leaveCampaign() {
+  checkpoint();
+  jobPin = null;
+  campaign = false;
+  casualRideMode = false;
+  syncGoal();
+  missionStart.textContent =
+    quest.chapter >= 8
+      ? "Free Roam"
+      : quest.started
+        ? "Lanjut misi"
+        : "Mulai misi";
+}

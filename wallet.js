@@ -93,7 +93,13 @@ function cityPhone() {
       account.reserve +
       " jeriken</div>",
   );
+  if (!runBike) cityChoice("Misi utama", bookMission, true);
+  if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike, true);
   cityChoice("Peta & GPS", mapOpen);
+  if (!runBike) cityChoice("Misi tambahan", jobBoard);
+  cityChoice("Petunjuk & foto", clueBook);
+  if (quest.chapter === 8)
+    cityChoice("Free Roam · waktu & hujan", freeSettings);
   cityChoice("Dompet · transaksi", () =>
     cityPanel(
       "Dompet",
@@ -184,7 +190,10 @@ function fuelStation(pump) {
       if (fueling || !litres || account.cash < cost) return;
       const before = account.fuel,
         kind = grade.selectedOptions[0].textContent.split(" ·")[0];
+      const remount = mounted;
+      if (remount) parkBike();
       fueling = true;
+      bikeTone(74, 0.6, 0.09);
       updateEngine();
       cityPanel(
         "Mengisi EDAN",
@@ -211,12 +220,15 @@ function fuelStation(pump) {
         if (account.checks === 20) honor("Langganan SPBU");
         panel.close();
         chime(true);
+        if (remount) mountBike();
         say(kind + " · " + rupiah(cost));
+        if (stageIs("pump")) advance("Struk SPBU");
       }
       requestAnimationFrame(pumpFrame);
     },
     true,
   );
+  if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike);
   grade.onchange = quote;
   quote();
   cityChoice("Jeriken 1 L · Rp15.000", () => {
@@ -232,6 +244,8 @@ function studentShop(i) {
   if (mounted) parkBike();
   if (!i) {
     cityPanel("Kostan Ungu", "<p>Parkiran · Kamar 07</p>");
+    if (bikeNear()) cityChoice("Naik EDAN", mountBike, true);
+    cityChoice("Duduk di kamar", roomView);
     cityChoice("Ganti pakaian", () => {
       panel.close();
       openLook();
@@ -242,6 +256,7 @@ function studentShop(i) {
       say("00.00 · Kostan Ungu");
     });
     cityChoice("Simpan progres", () => {
+      checkpoint();
       citySaveNow();
       panel.close();
       say("Tersimpan");
@@ -249,6 +264,7 @@ function studentShop(i) {
     return;
   }
   cityPanel(studentStops[i][2], "<p>" + rupiah(account.cash) + "</p>");
+  if (bikeNear()) cityChoice("Naik EDAN", mountBike);
   for (const [item, price] of i === 1
     ? [
         ["Kopi susu", 18],
@@ -268,9 +284,19 @@ function studentShop(i) {
         ["Teh hangat", 3],
         ["Jeruk", 5],
       ]) {
+    const snack = ["Kentang", "Cireng", "Pisang", "Croissant"].includes(item);
+    if (
+      (i === 2 && stageIs("chicken") && price < 15) ||
+      (i === 1 && ((stageIs("snack") && !snack) || (stageIs("drink") && snack)))
+    )
+      continue;
     cityChoice(item + " · " + rupiah(price * 1000), () => {
       if (!payment(-price * 1000, item)) return;
       panel.close();
+      if (i === 2 && stageIs("chicken"))
+        return advance("Struk Ayam Rempah · 21");
+      if (i === 1 && (stageIs("drink") || stageIs("snack")))
+        return advance(item);
       say(item + " · pesanan diterima");
       chime(true);
     });
@@ -284,6 +310,7 @@ function cityPrompt(label, fn) {
 function cityTick(distance) {
   if (mounted && !cruise && !runBike && distance) roadBumps(distance);
   if (mounted && !casualRideMode && distance > 0) {
+    recordRide(distance);
     // 0.2% to campus, roughly 0.5% to the lookout. No drain when idling.
     const prev = account.fuel;
     account.fuel = Math.max(
@@ -300,10 +327,11 @@ function cityTick(distance) {
       lastFuelSave = t;
     }
   }
-  if (t - lastCityTick < 0.12) return;
+  if (t - lastCityTick < 0.12 && lastCityTick >= 0) return;
   lastCityTick = t;
-  const show = eventMode === 2 && !rest && !startMenu.open;
+  const show = eventMode === 2 && !rest && !startMenu.open && !stall.open;
   walletButton.hidden = !show;
+  missionTick(show);
   const compact = account.cash === 1e9 ? "Rp1 M" : rupiah(account.cash);
   if (walletButton.textContent !== compact) walletButton.textContent = compact;
   if (mounted && !rideQuiet) {
@@ -324,11 +352,23 @@ function cityTick(distance) {
   )
     return;
   const pump = pumps.find((p) => distanceTo(p) < 5.5);
-  if (pump && !casualRideMode && Math.abs(speedBike) < 1)
-    return cityPrompt("Isi bensin", () => fuelStation(pump));
+  if (
+    pump &&
+    !casualRideMode &&
+    Math.abs(speedBike) < 1 &&
+    (mounted || Math.hypot(bikePin.x - pump[0], bikePin.z - pump[1]) < 7)
+  )
+    return cityPrompt(
+      stageIs("pump") && account.fuel >= 12 ? "Cek tangki penuh" : "Isi bensin",
+      () =>
+        stageIs("pump") && account.fuel >= 12
+          ? advance("Tangki penuh")
+          : fuelStation(pump),
+    );
   if (mounted && !casualRideMode && !account.fuel)
     return cityPrompt("Bensin habis · Bantuan", fuelHelp);
   if (Math.abs(speedBike) > 1) return;
+  if (offerMission() || offerJob()) return;
   const i = studentStops.findIndex((p) => distanceTo(p) < 3.7);
   if (i >= 0) cityPrompt(studentStops[i][2], () => studentShop(i));
 }
@@ -397,4 +437,37 @@ function roadBumps(distance) {
     );
     break;
   }
+}
+
+function kiosk(stop) {
+  cityPanel(stop[2], "<p>Bensin eceran · 1 liter</p>");
+  cityChoice(stop[3], () => {
+    panel.close();
+    visitStop(stop, true);
+  });
+  cityChoice("Beli botol cadangan · Rp15.000", () => {
+    if (account.cash < 15000) return;
+    account.reserve++;
+    payment(-15000, "Bensin eceran");
+    panel.close();
+    say("Bensin cadangan masuk tas");
+  });
+}
+for (const [x, z] of pumps) {
+  const side = z === -160;
+  sector(
+    x,
+    z,
+    () => {
+      const u = x + (side ? 1.6 : 1.8),
+        w = z + (side ? -1.5 : 1.5);
+      for (const s of [-1, 1])
+        box(u + s * 0.12, 0.02, w, 0.18, 0.72, 0.23, ink);
+      box(u, 0.74, w, 0.54, 0.62, 0.32, 0xe33c42);
+      box(u, 1.1, w, 0.55, 0.09, 0.34, white);
+      box(u, 1.36, w, 0.33, 0.36, 0.33, 0xffba83);
+      box(u, 1.7, w, 0.44, 0.12, 0.46, 0xd62c3a);
+    },
+    8,
+  );
 }

@@ -95,6 +95,7 @@ action(
   "Menu utama",
   () => {
     setChallenge(false);
+    leaveCampaign();
     home();
   },
   "M2 10h3V7h3V4h3V2h2v2h3v3h3v3h3v3h-3v9h-5v-8h-4v8H5v-9H2z",

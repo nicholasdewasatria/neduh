@@ -124,7 +124,7 @@ function startCruise(i, pace, follow) {
   cruise = {
     name,
     end,
-    side: end > 2100 ? side : -3.85,
+    side: end > 2100 || [548, 578, 650, 506].includes(end) ? side : -3.85,
     start,
     pace,
     d: start,

@@ -74,7 +74,7 @@ try {
 function badgeFrame() {
   const show =
     !mounted && eventMode === 2 && !startMenu.open && !stall.open && !rest;
-  if (show && !hintSeen) {
+  if (show && !hintSeen && !campaign) {
     hintSeen = true;
     say("Ikon motor oranye menandai EDAN. Misi opsional ada di ? dan ✦.", 3200);
     try {

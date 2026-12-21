@@ -344,7 +344,14 @@ settings.onclick = () => menu(true);
 $("close").onclick = () => panel.close();
 function relax() {
   rest = !rest;
-  if (!rest) leaveBooth();
+  if (!rest) {
+    leaveBooth();
+    if (inRoom) {
+      inRoom = false;
+      aim = angle = Math.PI / 2;
+      pitch = 0;
+    }
+  }
   pauseWalk();
   game.classList.toggle("idle", rest);
   say(
@@ -677,6 +684,7 @@ function frame(now) {
   nearby();
   draw();
   saveNightShot();
+  saveClue();
   switchAfterDraw();
   updateHUD(now);
   adaptPhone(now);

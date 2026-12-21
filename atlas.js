@@ -572,7 +572,14 @@ function updateGuide() {
   if (guide.hidden !== hideMap) guide.hidden = hideMap;
   beacons.visible = active && !rest && !fps;
   if (!active || rest) return;
-  if (!hideMap && !rideQuiet && t - lastMap > 0.1) {
+  if (
+    !hideMap &&
+    !rideQuiet &&
+    !faded &&
+    !panel.open &&
+    !drawer.open &&
+    t - lastMap > 0.1
+  ) {
     radarTick();
     lastMap = t;
   }

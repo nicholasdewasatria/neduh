@@ -2,9 +2,18 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
-## Jalan singkat ke tiga kawasan
+## Misi utama dan GPS di edisi 3D
 
-[Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk nama lokasi atau tekan Tab, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
+Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ikuti penanda emas, lalu penanda ungu untuk memecahkan misteri. Ketuk objektif untuk melacaknya lagi atau jalan otomatis jika jaraknya di bawah 120 m. Dekati penanda dan ketuk tombol aksi atau tekan E. Berhenti dan turun dari motor untuk berinteraksi. Saat berburu foto, pilih kamera orang pertama lalu geser layar untuk membidik.
+
+- Ketuk saldo untuk membuka ponsel, dompet, petunjuk foto, tas, misi utama dan 12 misi tambahan. Setelah delapan misi utama selesai, Free Roam membuka pengaturan waktu malam dan hujan.
+- Ketuk minimap atau tekan Tab untuk memilih tujuan. Peta bisa digeser dan diperbesar. Auto Ride dari peta tersedia ketika EDAN sudah di ruas utara dan tujuan didukung.
+- Saldo awal Rp1.000.000.000. EDAN mulai dengan 10 dari 12 liter. Berhenti di ikon F untuk mengisi bensin. Jika kehabisan, buka bantuan EDAN dari ponsel. Motoran Santai memakai bensin tanpa batas.
+- Saldo, bahan bakar, koleksi dan checkpoint misi utama tersimpan di browser perangkat ini. Rute misi tambahan aktif hanya selama sesi berjalan. Reward rute yang sudah selesai tetap tersimpan.
+
+## Jalan singkat ke kawasan kota
+
+[Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk minimap atau tekan Tab, pilih **Tur jalan kaki**, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
 
 Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, belok kiri di gerbang UII menuju bulevar dan selasar. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
 
@@ -40,7 +49,7 @@ Skala area 3D mengacu pada [tinggi Tugu 15 meter](https://dinpertaru.jogjakota.g
 Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk **Naik EDAN** lalu pilih berkendara bebas, Santai, atau Midnight Challenge. Setiap putaran dimulai di dekat Tugu. Misi jalan kaki dijeda saat mengambil motor dan dapat dilanjutkan lewat jurnal.
 
 - Tahan **Gas**, geser sisi kiri untuk berbelok, dan gunakan **Rem** untuk berhenti. Tahan rem saat berhenti untuk mundur. Di desktop gunakan WASD atau panah, C untuk kamera dan E untuk turun.
-- Lewati 14 gerbang. Perlambat di Stasiun Tugu, UII dan titik pulang. Mode Santai tanpa batas waktu. Midnight Challenge berdurasi lima menit. Pilih **Turun** untuk membatalkan putaran.
+- Lewati 14 gerbang. Perlambat di Stasiun Tugu, Jakal Bawah dan titik pulang. Mode Santai tanpa batas waktu. Midnight Challenge berdurasi lima menit. Pilih **Turun** untuk membatalkan putaran.
 - Gerbang bernilai 100 poin. Bonus paket 250 poin jika diantar dalam 55 detik atau dalam mode Santai. Kunang-kunang memberi 500 poin. Benturan mengurangi 50 poin dan putaran bersih memberi bonus 500.
 - Di sisi barat Tugu saat jam permainan menunjukkan 00:00, ikuti pengendara biru ke tiga gerbang Jalan yang Hilang untuk bonus 300 poin. Kembali ke angkringan untuk menyelesaikan putaran.
 - Finish membuka penyimpanan titik parkir di browser. Raih 1.500 poin untuk Jaket riding di Karakter, 2.000 untuk cat merah, putaran bersih untuk helm retro, dan ketiga gerbang rahasia untuk Midnight Purple. Lengkapi semuanya dan tamatkan tantangan waktu untuk Golden Edition. Pilih warna dan helm dari Garasi EDAN di bawah pilihan mode.
@@ -48,7 +57,7 @@ Pilih **Menu > EDAN** atau datangi ikon motor oranye di dekat angkringan. Ketuk 
 
 ## Mulai cepat
 
-Pilih **Naik EDAN** di menu utama 3D untuk langsung berkendara dari Hutan Kaliurang menuju Gardu Pandang. Auto Ride memakai kecepatan Santai dan kamera Third Person. Tekan gas, rem atau arah untuk mengambil alih. Pilih **Jalan kaki di Tugu** jika ingin memulai di kota.
+Pilih **Motoran Santai** di menu utama 3D untuk langsung berkendara dari Hutan Kaliurang menuju Gardu Pandang. Auto Ride memakai kecepatan Santai dan kamera Third Person. Tekan gas, rem atau arah untuk mengambil alih. Pilih **Jalan kaki di Tugu** jika ingin memulai di kota.
 
 Saat berkendara bebas, pilih **••• → Misi** untuk melihat tujuh rute. Tutup dengan × untuk meneruskan perjalanan atau pilih satu rute untuk berangkat dari titik awal misi tersebut.
 
@@ -58,7 +67,7 @@ Pilih **Menu → EDAN → Naik EDAN → Auto Ride**. Pilih tujuan, Santai atau N
 
 - Geser di sisi kanan untuk melihat sekitar. Gas, rem, joystick, WASD atau panah langsung mengembalikan kendali manual. Kontrol Auto Ride mulai memudar setelah 3 detik dan hilang sepenuhnya pada detik keempat. Ketuk layar sekali untuk menampilkannya lagi tanpa menghentikan motor.
 - Ketuk **•••** untuk sein, lampu jauh, klakson dan melihat belakang. Tahan **Belakang** atau B untuk melihat ke belakang. H membunyikan klakson saat audio aktif. Tekan C untuk mengganti kamera. Saat berhenti di luar misi, pilih **Sinematik** untuk memutar kamera.
-- Ketika berkendara manual tanpa misi, perlambat di dekat warung atau kejadian opsional lalu ketuk tombol yang muncul. Ketuk layar untuk kembali dari tempat duduk. Foto terakhir dari fotografer malam bisa dilihat di menu EDAN. Isi bensin bersifat opsional.
+- Ketika berkendara manual tanpa misi, perlambat di dekat warung atau kejadian opsional lalu ketuk tombol yang muncul. Ketuk layar untuk kembali dari tempat duduk. Foto terakhir dari fotografer malam bisa dilihat di menu EDAN. Berhenti di SPBU untuk membeli bensin sesuai kebutuhan.
 - Menginap di Vila Pinus mengatur jam bebas ke 01.00. Ikuti kupu-kupu di jalan samping hutan sebelum pukul 03.00 untuk menemukan Warung Bulan.
 
 ## Ekspansi utara dan selatan (3D)

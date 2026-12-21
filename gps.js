@@ -2,26 +2,28 @@
 const gps_tiles = document.createElement("canvas");
 gps_tiles.width = cols;
 gps_tiles.height = rows;
-const gps_brush = gps_tiles.getContext("2d"),
-  pixels = gps_brush.createImageData(cols, rows);
-grid.forEach((open, k) => {
-  const road =
-    open &&
-    (wz(k) < -71 || wz(k) > 123 || offset(wx(k)) < 4 || offset(wz(k)) < 4);
-  const rgb = road
-    ? 0x8795a5
-    : open
-      ? 0x515e72
-      : wz(k) < -170
-        ? 0x223a38
-        : 0x283043;
-  const i = k * 4;
-  pixels.data[i] = rgb >> 16;
-  pixels.data[i + 1] = (rgb >> 8) & 255;
-  pixels.data[i + 2] = rgb & 255;
-  pixels.data[i + 3] = 255;
-});
-gps_brush.putImageData(pixels, 0, 0);
+{
+  const gps_brush = gps_tiles.getContext("2d"),
+    pixels = gps_brush.createImageData(cols, rows);
+  grid.forEach((open, k) => {
+    const road =
+      open &&
+      (wz(k) < -71 || wz(k) > 123 || offset(wx(k)) < 4 || offset(wz(k)) < 4);
+    const rgb = road
+      ? 0x8795a5
+      : open
+        ? 0x515e72
+        : wz(k) < -170
+          ? 0x223a38
+          : 0x283043;
+    const i = k * 4;
+    pixels.data[i] = rgb >> 16;
+    pixels.data[i + 1] = (rgb >> 8) & 255;
+    pixels.data[i + 2] = rgb & 255;
+    pixels.data[i + 3] = 255;
+  });
+  gps_brush.putImageData(pixels, 0, 0);
+}
 let destination = null,
   trackRoad = [],
   routeMeters = 0,
@@ -59,7 +61,7 @@ function setGPS(pin) {
 function gpsUpdate() {
   if (!destination) return;
   if (distanceTo(destination) < 2.4) {
-    say("Tiba · " + destination[2], 1800);
+    if (destination !== missionPin) say("Tiba · " + destination[2], 1800);
     setGPS(null);
     return;
   }
@@ -116,6 +118,8 @@ function mapPins() {
     }
   });
   if (missionPin) list.push(missionPin);
+  if (jobPin) list.push(jobPin);
+  if (quest.chapter === 8) list.push([fork + 26, -1400, "Warung Bulan", "☕"]);
   return list;
 }
 function drawStreets(c, x, z, k, a, selected = null, filter = "") {
