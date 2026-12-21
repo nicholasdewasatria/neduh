@@ -513,6 +513,15 @@ onkeydown = (e) => {
     return;
   }
   if (e.repeat) return;
+  if (
+    k === "e" &&
+    living &&
+    roadsideTarget === living &&
+    cityAction.hidden &&
+    !roadsideAction.hidden &&
+    !living.racing
+  )
+    return livingAction();
   if (mounted && k === "h") $("toot").click();
   if (mounted && !["e", "c", "m", "f"].includes(k)) return;
   if (k === "f") full.click();

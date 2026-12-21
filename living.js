@@ -31,9 +31,23 @@ function registerLiving(def, sites) {
 }
 function livingBook() {
   cityPanel(
-    "Living Jogja",
-    "<p>Dekati tanda bintang hijau, lalu berhenti. Semua kejadian boleh dilewati. Auto Ride dan Motoran Santai bebas kejadian.</p>",
+    "Living Jogja · " +
+      [...livingTypes.keys()].filter((id) => account.living[id]).length +
+      "/" +
+      livingTypes.size,
+    "<p>Dekati bintang hijau di peta. Berhenti, lalu ketuk aksi atau tekan E. Semua kejadian boleh dilewati. Auto Ride dan Motoran Santai bebas kejadian.</p>",
   );
+  if (living && livingAllowed()) {
+    const active = document.createElement("p");
+    active.className = "balance";
+    active.textContent =
+      "Di sekitar · " +
+      living.def.name +
+      " · " +
+      Math.ceil(Math.hypot(player.x - living.x, player.y - living.z)) +
+      " m";
+    entries.append(active);
+  }
   for (const def of livingTypes.values()) {
     const row = document.createElement("p");
     row.textContent =
@@ -111,7 +125,14 @@ function livingFrame(dt, allowed) {
     return;
   }
   if (!living) {
-    if (encounter || t < nextLiving || t < livingScan) return;
+    if (
+      encounter ||
+      t < nextLiving ||
+      t < livingScan ||
+      framingPhoto ||
+      (missionPin && distanceTo(missionPin) < 6)
+    )
+      return;
     livingScan = t + 0.65;
     const choices = livingSites.filter(
       (s) =>
@@ -122,7 +143,19 @@ function livingFrame(dt, allowed) {
           Math.hypot(missionPin[0] - s.x, missionPin[1] - s.z) > 9),
     );
     if (!choices.length) return;
-    const site = choices[Math.floor(Math.random() * choices.length)];
+    // Prioritize nearby discoveries, with random variety between similarly close sites.
+    choices.sort(
+      (a, b) =>
+        Math.hypot(player.x - a.x, player.y - a.z) -
+        Math.hypot(player.x - b.x, player.y - b.z),
+    );
+    const nearest = choices[0];
+    const pool = choices.filter(
+      (s) =>
+        Math.hypot(player.x - s.x, player.y - s.z) <
+        Math.hypot(player.x - nearest.x, player.y - nearest.z) + 9,
+    );
+    const site = pool[Math.floor(Math.random() * pool.length)];
     if (Math.random() > (site.def.chance?.() ?? 0.8)) {
       site.retry = t + 15;
       return;
@@ -139,6 +172,8 @@ function livingFrame(dt, allowed) {
   e.def.frame?.(e, dt);
   if (!living) return;
   const d = Math.hypot(player.x - e.x, player.y - e.z);
+  if (!e.racing && d > 21 && d > (e.closest ?? d) + 9) return dropLiving(1);
+  e.closest = Math.min(e.closest ?? Infinity, d);
   if (d > (mounted ? 65 : 34) || (e.def.when && !e.def.when()))
     return dropLiving();
   const y = elevation(e.z);
@@ -152,13 +187,16 @@ function livingFrame(dt, allowed) {
   livingMark.sprite.scale.setScalar(clamp(d * 0.11, 0.8, 2.6));
   livingMark.circle.position.set(e.x, y + 0.24, e.z);
   roadsideTarget = e;
-  roadsideAction.hidden = d > (mounted ? 15 : 6);
+  roadsideAction.hidden =
+    !e.racing && d > (mounted ? Math.max(8, Math.abs(speedBike) * 1.7) : 6);
   const label =
     Math.abs(speedBike) > 2 && !e.racing ? "↓ " + e.def.name : e.action;
-  if (roadsideAction.textContent !== label) roadsideAction.textContent = label;
+  if (!roadsideAction.hidden && roadsideAction.textContent !== label)
+    roadsideAction.textContent = label;
 }
 function livingAction() {
   if (!living || !livingAllowed()) return;
+  if (living.racing) return say("Ikuti lampu biru ke utara");
   if (Math.abs(speedBike) > 2) return say("Rem dulu untuk berhenti");
   living.def.open(living);
 }
@@ -380,7 +418,7 @@ registerLiving(
             return;
           }
           if (++e.played === 3)
-            finishLiving(e, "Duet selesai · penonton bertepuk tangan", 35000);
+            finishLiving(e, "Duet selesai · konser Malioboro", 35000);
           else show();
         }),
       );
@@ -400,7 +438,7 @@ function livingBlocks(x, z) {
   if (e.def.id === "rail" && e.bell != null)
     return (
       Math.abs(x) < 7 &&
-      Math.abs(z - e.z) < 3.4 &&
+      Math.abs(z - e.z) < 5.2 &&
       Math.abs(z - e.z) < Math.abs(player.y - e.z)
     );
   if (e.def.id === "tree")
@@ -502,7 +540,7 @@ registerLiving(
     frame(e) {
       const gap = Math.abs(player.y - e.z);
       if (e.bell === null) {
-        if (gap > 20 || gap < 4 || Math.abs(player.x) > 7) return;
+        if (gap > 20 || gap < 5.3 || Math.abs(player.x) > 7) return;
         e.bell = t;
         e.ping = 0;
       }
@@ -574,7 +612,7 @@ registerLiving(
       }
     },
     open(e) {
-      if (e.racing) return say("Ikuti lampu biru ke utara");
+      if (e.racing) return;
       cityPanel(
         e.def.name,
         "<p>Ikuti lampu biru ke utara sejauh 125 m. Jangan tertinggal lebih dari 44 m. Tidak perlu menyalip.</p>",
@@ -585,9 +623,11 @@ registerLiving(
         () => {
           panel.close();
           e.racing = true;
+          e.from = e.z = Math.min(player.y - 5, e.z);
           e.start = t;
-          aim = angle = 0;
-          bikeYaw = Math.PI;
+          bikeYaw = Math.atan2(ridge(player.y - 4) - ridge(player.y), -4);
+          aim = angle = bikeYaw + Math.PI;
+          heading = bikeYaw;
           speedBike = 0;
           rideLookUntil = 0;
         },

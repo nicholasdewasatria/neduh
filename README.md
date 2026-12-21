@@ -2,6 +2,17 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## v1.1 Living Jogja
+
+Jelajahi kota dengan berjalan kaki atau kendarai EDAN secara manual. Dekati bintang hijau di minimap, berhenti, lalu ketuk aksi atau tekan **E**. Ketuk saldo → **Living Jogja** untuk melihat petunjuk lokasi, progres penemuan, atau menonaktifkan kejadian. Progres disimpan di browser yang sama. Pilihan ini tidak mengubah misi utama.
+
+- Cari kucing di teras minimarket saat hujan atau bantu pengendara memperbaiki motor di Tugu dan Jakal.
+- Ikuti tiga nada di konser Malioboro pukul 20.00–23.59. Angkringan keliling buka pukul 00.00–02.59 waktu game.
+- Tunggu palang di dekat stasiun. Di hutan, bantu memindahkan cabang atau ambil sisi yang terbuka.
+- Setelah pukul 22.00, cari pengendara berlampu biru di Jakal Atas. Ikuti sejauh 125 m dan jaga jarak di bawah 44 m.
+
+Satu kejadian acak dapat aktif di sekitar pemain. Motoran Santai dan Auto Ride tidak memunculkan kejadian. Intro misi dan aktivitas berwaktu juga didahulukan.
+
 ## Misi utama dan GPS di edisi 3D
 
 Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ketuk **Ikuti arah** untuk berjalan. Untuk perjalanan jauh, naik EDAN lalu ketuk **Auto Ride**. Ketuk **Parkir & turun** saat tiba, lalu gunakan tombol aksi atau tekan E. Ketuk judul misi untuk bantuan. Saat memotret, geser layar atau ketuk **Bidik otomatis**.

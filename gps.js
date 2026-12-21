@@ -162,6 +162,8 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
     c.stroke();
   }
   const pins = mapPins();
+  if (living && livingAllowed())
+    pins.push([living.x, living.z, living.def.name, "✧"]);
   if (destination) pins.push([...destination.slice(0, 3), "●"]);
   if (selected) pins.push([...selected.slice(0, 3), "✦"]);
   const labels = [];
@@ -178,7 +180,7 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
     c.scale(1 / k, 1 / k);
     c.rotate(-a);
     c.fillStyle =
-      glyph === "F"
+      glyph === "F" || glyph === "✧"
         ? "#76e9ce"
         : glyph === "●"
           ? "#bf96ff"

@@ -232,13 +232,16 @@ function roadsideTick(dt) {
     Math.abs(player.x - ridge(z)) < 10
   ) {
     encounterWait -= dt;
-    if (encounterWait <= 0)
+    if (encounterWait <= 0) {
+      // Repairs and road closures now have their own playable scenes.
+      const candidates = [0, 1, 2, 4, 5, 6, 8, 9].filter(
+        (i) => i !== lastIncident,
+      );
       roadEvent(
-        lastIncident < 0
-          ? Math.floor(Math.random() * 10)
-          : (lastIncident + 1 + Math.floor(Math.random() * 9)) % 10,
+        candidates[Math.floor(Math.random() * candidates.length)],
         Math.round(z + Math.sign(Math.cos(bikeYaw)) * 44),
       );
+    }
   }
   if (encounter) {
     const e = encounter;
