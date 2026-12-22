@@ -12,6 +12,8 @@ function northFree(x, z) {
     return Math.abs(x) < 6.2;
   }
   if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
+  const station = stationGround(x, z);
+  if (station !== null) return station;
   if (z < -166) return highRoad(x, z);
   if (Math.abs(z + 154) < 9 && x >= -148) return true;
   if (z < -162) return Math.abs(x) < 6;
@@ -136,7 +138,7 @@ for (const z of [-31, -91, -137])
         box(-140, 0.012, u, 0.14, 0.015, 2, cream);
         for (const s of [-1, 1]) {
           box(-140 + s * 7.5, 0, u, 0.18, 0.04, 4, white);
-          if (i % 4 === 1 && !(s === 1 && u > -146 && u < -122))
+          if (i % 4 === 1 && !(s === 1 && u > -146 && u < -105))
             lantern(-140 + 8.5 * s, u);
           if (i % 3 === 1 && !(s === 1 && (u < -108 || u > -10)))
             shopFront(

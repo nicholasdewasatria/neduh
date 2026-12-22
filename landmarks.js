@@ -227,6 +227,7 @@ landmark(-10, 35, (g) => {
 });
 
 function sheltered(x, z) {
+  if (z < -104) return stationGround(x, z, true) === true;
   return (
     (x < -10.5 && x > -23.5 && Math.abs(z + 43.52) < 1.2) ||
     (x > 11.1 && x < 13.64 && z >= 30 && z <= 68.5) ||

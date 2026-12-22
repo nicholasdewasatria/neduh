@@ -80,14 +80,24 @@ let openCells = 0;
 for (let row = 0; row < rows; row++) {
   const z = wz(row * cols);
   const left =
-    Math.abs(z - campusZ) < 10 || Math.abs(z + 506) < 4
+    (z >= -168 && z <= -160) ||
+    Math.abs(z - campusZ) < 10 ||
+    Math.abs(z + 506) < 4
       ? -45
       : z < -166
         ? Math.floor(ridge(z) - roadWidth(z))
         : -149;
   const right =
     z < -166
-      ? Math.ceil(ridge(z) + roadWidth(z) + (Math.abs(z + 1400) < 4 ? 38 : 0))
+      ? Math.ceil(
+          ridge(z) +
+            roadWidth(z) +
+            (Math.abs(z + 1400) < 4
+              ? 38
+              : Math.abs(z + 600) < 9 || Math.abs(z + 702) < 9
+                ? 11
+                : 0),
+        )
       : 71;
   for (let x = left; x <= right; x++)
     if (free(x, z)) {

@@ -114,13 +114,44 @@ function stationSheet() {
   fuelMark(c, 486, 771, 78);
   label("PERTAMINA", 524, 862, 300, 39, navy);
   rect(344, 910, 360, 42, red);
+  rect(716, 532, 296, 85, "#ffcb13");
+  label("bright", 864, 576, 252, 82, "#dd2316");
+  rect(716, 632, 296, 85, navy);
+  label("TOILET", 864, 676, 240, 55, "white");
+  rect(716, 732, 296, 85, red);
+  label("MASUK", 864, 777, 252, 58, "white");
+  rect(716, 832, 296, 85, navy);
+  label("KELUAR", 864, 876, 257, 58, "white");
   const texture = new T.CanvasTexture(page);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   return new T.MeshBasicMaterial({ map: texture });
 }
 const stationPrint = stationSheet();
-function forecourt([x, z, name], g) {
+// Return null off site so the regular road rules apply.
+function stationGround(x, z, roofOnly = false) {
+  if (z > -104 || z < -713 || (z < -171 && z > -589)) return null;
+  for (const [px, pz] of pumps) {
+    const ring = pz === -160;
+    const a = ring ? pz - z : x - px,
+      b = ring ? x - px : z - pz;
+    if (roofOnly) {
+      if (a >= -0.4 && a < 8.1 && Math.abs(b) < 7.8) return true;
+      continue;
+    }
+    if (a < 0 || a > 8.35 || Math.abs(b) > 10.9) continue;
+    if (Math.abs(a - 2.27) < 1.5 && Math.abs(b - (ring ? 9.24 : -9.24)) < 1.68)
+      return false;
+    if (Math.abs(b) > 8.1) continue;
+    if (a > 0.65 && a < 6.12 && Math.abs(Math.abs(b) - 3.28) < 1.18)
+      return false;
+    if (Math.abs(a - 1.88) < 0.5 && Math.abs(b - 1.88) < 0.52) return false;
+    if (Math.abs(b) > 7.12 && (a < 1.05 || a > 4.12)) return false;
+    return a < 7.26;
+  }
+  return null;
+}
+function forecourt([x, z], g) {
   const ring = z === -160;
   const at = (a, y, b) => (ring ? [x + b, y, z - a] : [x + a, y, z + b]);
   const part = (a, y, b, w, h, d, color) =>
@@ -151,6 +182,50 @@ function forecourt([x, z, name], g) {
     }
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
+
+  // The Magelang lot has a shallow rear wall along the UTY campus.
+  const compact = z === -115;
+  part(4, -0.06, 0, 8, 0.1, 16.2, 0x788498);
+  for (const s of [-1, 1]) {
+    for (const b of [2.06, 4.5, 7.63])
+      part(3.24, 0.045, s * b, 6.45, 0.01, 0.064, 0xf5deb0);
+    part(0.62, 0, s * 7.53, 0.085, 1.32, 0.085, slate);
+    part(0.62, 1.32, s * 7.53, 0.13, 0.51, 1.48, stationWhite);
+    decal(0.54, 1.575, s * 7.53, 1.42, 0.45, [716, s < 0 ? 732 : 832, 296, 85]);
+    // Break the edge of the apron with a planted kerb.
+    part(6.28, 0, s * 7.8, 3.5, 0.28, 0.65, cream);
+    part(6.28, 0.28, s * 7.8, 3.45, 0.57, 0.59, 0x205745);
+  }
+  part(8.16, 0, 0, 0.3, 1.35, 16, 0x858a9f);
+  part(8.16, 1.35, 0, 0.34, 0.14, 16, stationRed);
+  const depth = compact ? 0.3 : 2.8;
+  part(8 + depth / 2, 0, 0, depth, 3.45, 11.6, stationWhite);
+  part(7.96, 2.55, 0, 0.4, 0.88, 11.9, stationRed);
+  part(7.73, 2.55, 0, 0.76, 0.08, 11.98, stationWhite);
+  decal(7.73, 3, -1.8, 3.32, 0.77, [716, 532, 296, 85]);
+  decal(7.73, 3, 4.21, 2.34, 0.66, [716, 632, 296, 85]);
+  part(7.93, 0.16, 4.21, 0.18, 2.31, 1.52, 0x284164);
+  part(7.78, 1, 4.68, 0.13, 0.12, 0.12, cream);
+  for (let i = 0; i < 5; i++) {
+    const b = -4.55 + i * 1.59;
+    part(7.92, 0.16, b, 0.19, 2.31, 1.55, ink);
+    part(7.8, 0.22, b, 0.095, 2.16, 1.42, i === 2 ? 0xffe4a8 : 0xffbf72);
+    if (i === 2) part(7.71, 0.2, b, 0.1, 2.25, 0.07, slate);
+    else
+      for (let j = 0; j < 2; j++) {
+        part(
+          7.7,
+          0.37 + j * 0.47,
+          b,
+          0.1,
+          0.28,
+          1.4,
+          i % 2 ? 0xca644a : 0x347584,
+        );
+        part(7.67, 0.34 + j * 0.47, b, 0.1, 0.07, 1.45, ink);
+      }
+  }
+  shine(...at(7.4, 2.38, -1.45), "#ffa05c", 2.3);
   const canopy = [0, 0, 1024, 128],
     tower = [0, 144, 320, 812];
   part(3.85, 4.33, 0, 8.5, 0.26, 15.6, stationWhite);
@@ -160,6 +235,7 @@ function forecourt([x, z, name], g) {
   decal(-0.42, 5.12, -2.46, 10.45, 1.06, canopy);
   for (const s of [-1, 1]) {
     decal(3.85, 5.12, s * 7.82, 8.5, 1.06, canopy, s);
+    shine(...at(0.85, 4.17, s * 4.1), "#fff6ee", 1.65);
     part(4.15, 0, s * 3.28, 0.84, 4.36, 0.8, stationRed);
     part(4.15, 0.1, s * 3.28, 1, 0.67, 1.03, blue);
     for (const a of [0.85, 3.75, 6.72]) {
