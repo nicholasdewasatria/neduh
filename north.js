@@ -210,7 +210,8 @@ for (let j = 0; j < 4; j++)
       for (const s of [-1, 1]) {
         if (s === 1 && x < -103) continue;
         box(x, 0.01, -154 + s * 8, 5, 0.03, 0.14, white);
-        if (k % 3 === 0) lantern(x, -154 + s * 9);
+        if (k % 3 === 0 && !(s < 0 && Math.abs(x + 32) < 10))
+          lantern(x, -154 + s * 9);
       }
     }
   });
@@ -225,6 +226,6 @@ for (const x of [0, 52])
 streetBoard("UNIVERSITAS TEKNOLOGI YOGYAKARTA", -117, -131.6, Math.PI);
 streetBoard("BURJO", -104, -137, -Math.PI / 2);
 streetBoard("JL. MAGELANG", -147, -45, 0.8);
-streetBoard("UTY  /  JOMBOR", -133, -117, -0.6);
+streetBoard("UTY  /  JOMBOR", -133, -128, -0.6);
 streetBoard("RING ROAD UTARA", 5.8, -143, -0.5);
 batch();

@@ -107,7 +107,8 @@ for (let start = 168; start < northEnd; start += 48) {
             box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
           }
           if (i >= 666 && i < 796) {
-            if (i % 18 === 0) cabin(16 * s, z, s > 0 ? slate : 0x785350);
+            if (i % 18 === 0 && !(s > 0 && i === 702))
+              cabin(16 * s, z, s > 0 ? slate : 0x785350);
             continue;
           }
           if (i >= 420 && i < 462) {
@@ -157,7 +158,6 @@ for (const [name, x, z, a] of [
   ["← UII     ↑ KALIURANG", 5.3, -169, -0.55],
   ["MIE  &  KOPI", ridge(-324) + 7, -324, -1.4],
   ["BENGKEL EDAN", -10, -684, 1.36],
-  ["SPBU PAKEM", 10, -702, -1.45],
   ["PASAR PAKEM", -10, -738, 1.42],
   ["KALIURANG  ↑", 8, -768, -0.7],
   ["CONDONGCATUR", 58, -138, -0.8],
@@ -166,12 +166,6 @@ for (const [name, x, z, a] of [
   streetBoard(name, x, z, a);
 batch();
 sector(0, -710, () => {
-  box(10.9, 3.71, -702, 8, 0.59, 12, 0xc53045);
-  for (const s of [-1, 1]) {
-    box(10.4, 0, -702 + s * 3, 0.7, 3.71, 0.6, white);
-    box(9.97, 0, -702 + s * 3, 1, 1.62, 1.31, 0xc44342);
-    box(9.46, 0.92, -702 + s * 3, 0.07, 0.55, 0.93, cyan);
-  }
   for (let j = 0; j < 5; j++) {
     box(-10.7, 0, -734 - j * 3, 2, 1, 2.7, 0x815147);
     box(-10.7, 2.3, -734 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);

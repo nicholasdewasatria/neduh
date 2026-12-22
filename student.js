@@ -100,39 +100,3 @@ landmark(ridge(-506) - 14, -506, (g) => {
   );
   box(x - 6, 0, z - 2.8, 0.14, 2, 0.14, white);
 });
-for (const [x, z, n] of pumps.slice(0, 3)) {
-  landmark(x, z, (g) => {
-    const ring = z === -160;
-    const u = ring ? 0 : 1,
-      v = ring ? -1 : 0;
-    const tile = (a, y, b, w, h, d, c) =>
-      box(
-        x + a * u - b * v,
-        y,
-        z + a * v + b * u,
-        ring ? d : w,
-        h,
-        ring ? w : d,
-        c,
-      );
-    tile(4, 3.9, 0, 7, 0.52, 11, 0xdf303c);
-    tile(4, 3.8, 0, 7, 0.1, 11, white);
-    for (const b of [-3, 3]) {
-      tile(3, 0, b, 0.55, 4, 0.55, white);
-      tile(2, 0, b, 1, 1.85, 1.35, 0xd52539);
-      tile(1.48, 1.13, b, 0.08, 0.52, 1, cyan);
-    }
-    printBoard(
-      g,
-      x + 0.45 * u,
-      4.2,
-      z + 0.45 * v,
-      ring ? 0 : -1.57,
-      6,
-      1,
-      n.toUpperCase(),
-      "#b01a30",
-      "#ffffff",
-    );
-  });
-}
