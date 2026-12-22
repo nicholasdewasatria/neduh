@@ -159,10 +159,13 @@ sector(-101, 0, () => {
 sector(-117, -138, () => {
   // Blue glass spine, warm lecture halls and recessed entrance facing Ring Road.
   for (const s of [-1, 1]) {
-    box(-117 + s * 10, 0, -120, 13, 13, 11, 0xaba99b);
+    // Step back the west wing to leave space for the Magelang forecourt.
+    const wing = s < 0 ? -123 : -107,
+      width = s < 0 ? 5 : 13;
+    box(wing, 0, -120, width, 13, 11, 0xaba99b);
     for (let j = 0; j < 4; j++) {
-      box(-117 + s * 10, j * 3.2, -125.6, 13, 0.4, 1.1, cream);
-      for (let k = 0; k < 6; k++)
+      box(wing, j * 3.2, -125.6, width, 0.4, 1.1, cream);
+      for (let k = 0; k < (s < 0 ? 2 : 6); k++)
         box(
           -117 + s * (5 + k * 2),
           j * 3.2 + 0.72,
@@ -173,8 +176,8 @@ sector(-117, -138, () => {
           (j + k) % 3 ? 0x355674 : 0xffcf85,
         );
     }
-    for (let k = 0; k < 3; k++)
-      box(-117 + s * (4 + k * 5), 0, -126, 0.42, 13, 0.62, white);
+    for (let k = 0; k < (s < 0 ? 2 : 3); k++)
+      box(-117 + s * (4 + k * (s < 0 ? 4 : 5)), 0, -126, 0.42, 13, 0.62, white);
     box(-117 + s * 13, 0, -144, 6, 0.78, 0.66, blue);
     box(-117 + s * 13, 0.78, -144, 6, 0.1, 0.66, gold);
     lantern(-117 + s * 9, -144);

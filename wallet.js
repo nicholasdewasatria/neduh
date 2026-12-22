@@ -470,21 +470,3 @@ function kiosk(stop) {
     say("Bensin cadangan masuk tas");
   });
 }
-for (const [x, z] of pumps) {
-  const side = z === -160;
-  sector(
-    x,
-    z,
-    () => {
-      const u = x + (side ? 1.6 : 1.8),
-        w = z + (side ? -1.5 : 1.5);
-      for (const s of [-1, 1])
-        box(u + s * 0.12, 0.02, w, 0.18, 0.72, 0.23, ink);
-      box(u, 0.74, w, 0.54, 0.62, 0.32, 0xe33c42);
-      box(u, 1.1, w, 0.55, 0.09, 0.34, white);
-      box(u, 1.36, w, 0.33, 0.36, 0.33, 0xffba83);
-      box(u, 1.7, w, 0.44, 0.12, 0.46, 0xd62c3a);
-    },
-    8,
-  );
-}

@@ -125,7 +125,12 @@ for (let start = 168; start < northEnd; start += 48) {
           pine(x + s * (w + 9 + 4 * Math.sin(index * 3)), y, z + 1, index + 2);
           if (i % 18 === 0) pine(x + s * 26, y, z, index + 3);
         }
-        if (i % 24 === 0 && Math.abs(i + campusZ) > 13)
+        if (
+          i % 24 === 0 &&
+          i !== 600 &&
+          i !== 696 &&
+          Math.abs(i + campusZ) > 13
+        )
           lantern(x + (i % 48 ? 1 : -1) * (w + 0.68), z, y);
       }
     },

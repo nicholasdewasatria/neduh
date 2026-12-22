@@ -89,6 +89,31 @@ function stationSheet() {
     label(price.toLocaleString("id-ID"), 160, y + 76, 240, 55, "#ffca64");
   });
   label("24 JAM", 160, 907, 263, 45, "white");
+  // Two overhead lane boards and the pump display share the fascia texture.
+  for (let i = 0; i < 2; i++) {
+    const y = 150 + i * 186;
+    rect(344, y, 474, 174, "white");
+    rect(350, y + 6, 143, 162, red);
+    label(String(i + 1), 421, y + 94, 118, 141, "white");
+    grades.forEach(([name, , color], j) => {
+      rect(500, y + 6 + 55 * j, 312, 51, color);
+      label(name.toUpperCase(), 656, y + 33 + 55 * j, 283, 32, "white");
+    });
+  }
+  rect(344, 530, 360, 422, "#fbfbfe");
+  rect(356, 548, 336, 166, navy);
+  for (const [word, value, y] of [
+    ["RUPIAH", "0", 592],
+    ["LITER", "0.000", 668],
+  ]) {
+    label(word, 416, y, 85, 24, "white");
+    rect(473, y - 33, 204, 62, "#c5dfd5");
+    label(value, 575, y, 186, 51, navy);
+  }
+  grades.forEach(([, , color], i) => rect(355 + 113 * i, 727, 108, 27, color));
+  fuelMark(c, 486, 771, 78);
+  label("PERTAMINA", 524, 862, 300, 39, navy);
+  rect(344, 910, 360, 42, red);
   const texture = new T.CanvasTexture(page);
   texture.colorSpace = T.SRGBColorSpace;
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -141,13 +166,51 @@ function forecourt([x, z, name], g) {
       part(a, 4.26, s * 4.1, 1.08, 0.1, 2.4, 0xffffff);
       part(a, 4.26, s * 1.41, 1.08, 0.1, 1.19, 0xffffff);
     }
-    part(2.4, 0.04, s * 3.28, 1.1, 2, 1.34, stationWhite);
-    part(1.83, 1.19, s * 3.28, 0.1, 0.59, 1.08, ink);
+
+    const b = s * 3.28;
+    part(2.35, 3.1, b, 0.16, 0.96, 2.65, ink);
+    decal(2.25, 3.58, b, 2.6, 0.92, [344, s < 0 ? 150 : 336, 474, 174]);
+    part(2.35, 4.06, b, 0.1, 0.29, 0.21, ink);
+    part(3.4, 0.02, b, 4.8, 0.18, 1.85, 0xc4c7cf);
+    part(2.4, 0.2, b, 1, 1.84, 1.39, stationWhite);
+    part(2.4, 2.04, b, 1.09, 0.13, 1.55, stationRed);
+    decal(1.88, 1.12, b, 1.39, 1.84, [344, 530, 360, 422]);
+    for (const edge of [-1, 1]) {
+      part(2.5, 0.45, b + edge * 0.94, 0.1, 1.57, 0.085, ink);
+      part(2.2, 0.37, b + edge * 0.94, 0.69, 0.1, 0.085, ink);
+      part(1.9, 0.39, b + edge * 0.94, 0.09, 0.78, 0.085, ink);
+      part(
+        1.9,
+        1.17,
+        b + edge * 0.87,
+        0.19,
+        0.38,
+        0.18,
+        edge < 0 ? 0x00ad64 : 0x1266ee,
+      );
+      part(1.26, 0.19, b + edge * 0.58, 0.095, 0.56, 0.095, 0xffbd19);
+    }
+    part(1.26, 0.73, b, 0.095, 0.095, 1.25, 0xffbd19);
+    part(3.46, 0.2, b + 0.49, 0.29, 0.63, 0.29, stationRed);
+    part(3.46, 0.83, b + 0.49, 0.16, 0.15, 0.16, ink);
   }
+  // Operator on the island edge, clear of the middle lane.
+  for (const s of [-1, 1]) {
+    part(1.88, 0.04, 1.88 + s * 0.12, 0.25, 0.71, 0.19, ink);
+    part(1.88, 0.82, 1.88 + s * 0.3, 0.24, 0.48, 0.14, stationRed);
+    part(1.88, 0.7, 1.88 + s * 0.3, 0.21, 0.17, 0.14, 0xe8a676);
+  }
+  part(1.88, 0.75, 1.88, 0.33, 0.63, 0.51, stationRed);
+  part(1.88, 1.14, 1.88, 0.35, 0.079, 0.52, stationWhite);
+  part(1.88, 1.38, 1.88, 0.34, 0.35, 0.34, 0xffba83);
+  part(1.88, 1.73, 1.88, 0.4, 0.13, 0.4, stationRed);
+  part(1.62, 1.73, 1.88, 0.23, 0.04, 0.37, stationRed);
   const side = ring ? 1 : -1;
-  part(2.27, 0.02, side * 9.24, 1.68, 0.56, 2.81, slate);
-  part(2.27, 0.56, side * 9.24, 1.14, 7.4, 2.43, stationRed);
-  decal(1.68, 4.26, side * 9.24, 2.43, 7.4, tower);
+  part(2.27, 0.02, side * 9.24, 2.38, 0.56, 2.81, slate);
+  part(2.27, 0.56, side * 9.24, 2.1, 7.4, 2.43, stationRed);
+  decal(1.2, 4.26, side * 9.24, 2.43, 7.4, tower);
+  for (const s of [-1, 1])
+    decal(2.27, 4.26, side * 9.24 + s * 1.23, 2.1, 7.4, tower, s);
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(points, 3));
   geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
