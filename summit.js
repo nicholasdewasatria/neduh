@@ -10,18 +10,26 @@ sector(ridge(-1400) + 20, -1400, () => {
 });
 streetBoard("FOTOKOPI", -132, -60, -1.57);
 batch();
-const mistBand = new T.Fog(0x697f9e, 9, 58);
+// Sky, trees and wet pavement converge to the same blue-green at distance.
+const mistBand = new T.Fog(0x607f96, 9, 58);
 function summitWeather() {
   leafFrame();
-  const z = player.y;
-  const rising = clamp((-z - 680) / 440, 0, 1);
-  const clearing = clamp((-z - 2040) / 150, 0, 1);
-  const mist = rising * (1 - 0.73 * clearing);
-  const range = 148 - mist * (102 + Math.sin(t * 0.17) * 6);
+  const d = -player.y;
+  const rising = T.MathUtils.smoothstep(d, 505, 945);
+  const clearing = T.MathUtils.smoothstep(d, 2020, 2210);
+  // Moving banks of mist open up at bends and at the valley lookout.
+  const bank =
+    0.5 +
+    0.29 * Math.sin(d * 0.036 - t * 0.115) +
+    0.21 * Math.cos(d * 0.073 + t * 0.093);
+  const mist = rising * (1 - 0.8 * clearing);
+  const range = 145 - mist * (89 + bank * 19);
+  const near = 8 + 45 * (1 - mist);
   scene.fog = rising > 0 ? mistBand : null;
-  mistBand.near = (fps ? 6 : 100) + (1 - rising) * 65;
+  mistBand.near = (fps ? 0 : 100) + near;
   mistBand.far = (fps ? 0 : 100) + range;
   horizon.material.uniforms.haze.value = mist;
+  moveMist(mist);
   floorMat.uniforms.haze.value = mist;
   floorMat.uniforms.fogRange.value = range;
 }

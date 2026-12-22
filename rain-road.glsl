@@ -84,7 +84,10 @@ void main(){
    float pond=length((p-vec2(21.,-2132.))/vec2(13.,19.));
    if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
   }
-  if(street&&haze>0.)c=mix(c,vec3(.412,.498,.62),smoothstep(6.,fogRange,dist)*min(1.,haze*3.));
+  if(street&&haze>0.){
+    float fog=smoothstep(8.+45.*(1.-haze),fogRange,dist);
+    c=mix(c,vec3(.376,.498,.588),fog*min(1.,haze*3.));
+  }
   if(p.y>124.){
     float side=abs(p.x);
     if(p.y<360.){

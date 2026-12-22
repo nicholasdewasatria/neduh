@@ -1220,7 +1220,7 @@ const horizon = new T.Mesh(
         vec3 city=texture2D(panorama,vec2(coord.x,.5+abs(coord.y-.5)*1.42)).rgb;
         vec3 night=mix(vec3(.135,.19,.39),vec3(.027,.037,.13),smoothstep(0.,.58,abs(up)));
         vec3 sky=mix(night,city,urban*(1.-smoothstep(.65,1.,abs(up))));
-        sky=mix(sky,vec3(.412,.498,.62),haze*(1.-smoothstep(0.,.58,abs(up))));
+        sky=mix(sky,vec3(.376,.498,.588),haze*(1.-smoothstep(.035,.56,abs(up))));
         gl_FragColor=vec4(sky+lightning*(1.-abs(up)),1.);
       }`,
   }),
@@ -1296,6 +1296,8 @@ function draw() {
     mirrorTick = Math.floor(t * 10);
     pavementLight.visible = false;
     floor.visible = rain.visible = glow.visible = false;
+    const showMist = vergeMist.visible;
+    vergeMist.visible = false;
     const showWisps = wisps.visible;
     const starVisible = starCharm.visible;
     starCharm.visible = false;
@@ -1305,6 +1307,7 @@ function draw() {
     renderer.setRenderTarget(mirror);
     renderer.render(scene, cam);
     wisps.visible = showWisps;
+    vergeMist.visible = showMist;
     starCharm.visible = starVisible;
     cityGroup.position.y = 0;
     cityGroup.scale.y = 1;

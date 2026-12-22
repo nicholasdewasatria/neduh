@@ -1,3 +1,52 @@
+// Reuse the soft lamp texture for thin wisps along the verges. World-anchored
+// spacing keeps the mist from following the rider or jumping at sector edges.
+const vergeMist = new T.InstancedMesh(
+  new T.PlaneGeometry(),
+  new T.MeshBasicMaterial({
+    map: tex,
+    color: 0xafdce2,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+  }),
+  10,
+);
+vergeMist.frustumCulled = false;
+vergeMist.visible = false;
+scene.add(vergeMist);
+function moveMist(strength) {
+  vergeMist.visible = fps && !low && strength > 0.04;
+  if (!vergeMist.visible) return;
+  vergeMist.material.opacity = 0.29 * strength;
+  const center = Math.floor(player.y / 10);
+  let n = 0;
+  for (let i = center - 4; i <= center + 5; i++) {
+    const z = 10 * i + 4 * Math.sin(i * 7.2);
+    const side = i % 2 ? 1 : -1;
+    const d = Math.abs(player.y - z);
+    if (d > 38 || d < 5) continue;
+    const size =
+      T.MathUtils.smoothstep(d, 5, 13) *
+      (1 - T.MathUtils.smoothstep(d, 28, 38));
+    m.makeRotationY(angle);
+    m.scale(
+      mistScale.set(
+        16 + Math.sin(i * 3) * 4,
+        size * (3.1 + Math.cos(t * 0.35 + i)),
+        1,
+      ),
+    );
+    m.setPosition(
+      ridge(z) + side * 7 + Math.sin(t * 0.19 + i) * 2.9,
+      elevation(z) + 1.28 + 0.46 * Math.sin(i * 5 + t * 0.28),
+      z,
+    );
+    vergeMist.setMatrixAt(n++, m);
+  }
+  vergeMist.count = n;
+  vergeMist.instanceMatrix.needsUpdate = true;
+}
+const mistScale = new T.Vector3();
 // One local weather state drives rain density, reflections and the sound mix.
 let roadRain = 0.78,
   showerUntil = 0,
