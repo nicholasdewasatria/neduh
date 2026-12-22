@@ -34,6 +34,31 @@ function pine(x, y, z, i) {
   if (z > -740)
     box(x - Math.sign(x - ridge(z)) * 2.6, y + h - 0.8, z + 1, 5.4, 2, 4.5, c);
 }
+// Irregular crowns reach over the lane while the trunks stay on its verge.
+// Keep the smaller pines behind them for the second layer of the forest.
+function shadeTree(x, y, z, s, n) {
+  const high = z < -790,
+    h = (high ? 6.4 : 5.65) + 1.55 * (1 + Math.sin(n * 4.6));
+  const reach = (high ? 4.05 : 3.45) + Math.sin(n * 1.93) * 1.5;
+  const bark = n % 3 ? 0x45333b : 0x584141;
+  const shadow = n % 2 ? 0x153c3e : 0x173f37;
+  const leaf = [0x226358, 0x275553, 0x22564e, 0x33705d][n % 4];
+  const tip = n % 3 ? 0x38805e : 0x487b5f;
+  const limb = (a, b, c, w, r, d, color) =>
+    box(x - s * a, y + b, z + c, w, r, d, color);
+  limb(0, -0.5, 0, 0.59, h + 0.61, 0.63, bark);
+  limb(0.72, h - 1.34, 0, 1.85, 0.44, 0.54, bark);
+  limb(1.51, h - 1.18, 0, 0.44, 1.51, 0.52, bark);
+  limb(0.55, h - 0.58, -0.32, 5.64, 1.69, 5.53, shadow);
+  limb(reach, h, 0.31, 5.27, 1.59, 4.3, leaf);
+  limb(reach + 0.66, h + 1.51, 0.53, 3.44, 1.04, 3.6, tip);
+  limb(0.41, h + 0.9, 0, 4.96, 2.02, 5.1, leaf);
+  limb(-0.38, h + 2.77, 0.4, 3.25, 1.16, 2.94, tip);
+  if (n % 3 !== 1) {
+    limb(2.06, h - 0.8, 2.37, 3.17, 1.54, 2.55, leaf);
+    limb(3.24, h - 0.49, 3.36, 1.41, 0.99, 1.48, tip);
+  }
+}
 function cabin(x, z, paint) {
   const h = elevation(z);
   box(x, h - 0.65, z, 9, 4.6, 10, paint);
@@ -107,6 +132,14 @@ for (let start = 168; start < northEnd; start += 48) {
             box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
           }
           if (i >= 666 && i < 796) {
+            if (
+              i % 18 === 12 &&
+              i !== 732 &&
+              i !== 750 &&
+              i !== 696 &&
+              i !== 714
+            )
+              shadeTree(x + s * 10.36, y, z, s, index);
             if (i % 18 === 0 && !(s > 0 && i === 702))
               cabin(16 * s, z, s > 0 ? slate : 0x785350);
             continue;
@@ -121,9 +154,15 @@ for (let start = 168; start < northEnd; start += 48) {
             continue;
           }
           if (i > 312 && i < 336 && s === 1) continue;
-          pine(x + s * (w + 1.65 + 1.2 * Math.sin(index)), y, z, index);
+          const edge = x + s * (w + 1.92 + Math.sin(index));
+          if (i >= 238 && index % 4 !== 1) shadeTree(edge, y, z, s, index);
+          else pine(edge, y, z, index);
           pine(x + s * (w + 9 + 4 * Math.sin(index * 3)), y, z + 1, index + 2);
           if (i % 18 === 0) pine(x + s * 26, y, z, index + 3);
+          if (i >= 300 && i < 800 && index % 3 !== 1) {
+            box(edge, y - 0.24, z, 1.9, 0.85, 3.27, 0x21554b);
+            box(edge + s * 0.56, y + 0.55, z - 0.84, 1.3, 0.56, 1.6, 0x337358);
+          }
         }
         if (
           i % 24 === 0 &&

@@ -82,6 +82,15 @@ for (let start of [250, 350, 470, 530, 630]) {
           const n = start / 10 + i + (s === 1 ? 5 : 0);
           if (s < 0 && (Math.abs(z + 506) < 12 || start === 630)) continue;
           if (s > 0 && start === 630 && i === 4) continue;
+          // Gaps between the shophouses give the street a green canopy.
+          if (
+            i > 0 &&
+            n % 2 === 0 &&
+            !(s === 1 && [530, 550, 570].includes(-z))
+          ) {
+            const v = z + 5;
+            shadeTree(ridge(v) + s * 7.87, 0, v, s, n);
+          }
           if (((start === 250 || start === 350) && i === 2) || n % 7 === 0) {
             pine(ridge(z) + s * 10, 0, z, n);
             cabin(ridge(z) + s * 21, z, 0x533e57);
@@ -111,7 +120,7 @@ for (let start = 800; start < 2070; start += 48) {
           if (s > 0 && Math.abs(z + 1400) < 13) continue;
           if ([834, 996, 1296, 1596, 1860].some((v) => Math.abs(z + v) < 8))
             continue;
-          const x = ridge(z) + s * (8.7 + Math.sin(i * 4));
+          const x = ridge(z) + s * (8.92 + Math.sin(i * 4));
           box(
             x,
             y - 0.45,
@@ -123,6 +132,10 @@ for (let start = 800; start < 2070; start += 48) {
           );
           box(x + s * 1.2, y - 0.52, z + 0.8, 2.5, 1.67, 2.9, 0x1c373c);
           box(x + s * 12, y - 1, z, 8, 3.5 + (i % 5), 5.5, 0x122a37);
+          if (i % 3 === 1) {
+            box(x - s * 0.92, y + 0.22, z, 0.9, 0.45, 1.78, 0x43815b);
+            box(x - s * 0.72, y + 0.62, z + 0.22, 0.83, 0.45, 0.92, 0x346d53);
+          }
         }
       }
     },
