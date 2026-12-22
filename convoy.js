@@ -145,9 +145,11 @@ const roadsidePeople = Array.from({ length: 8 }, (_, i) => {
   for (const side of [-1, 1]) box(0.16 * side, 0, 0, 0.24, 0.7, 0.26, ink);
   const mesh = batch();
   mesh.scale.setScalar(humanScale);
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
   mesh.visible = false;
   return mesh;
 });
+const stridePose = new T.Matrix4();
 const parkedCourier = fleet.at(-1).mesh.clone();
 parkedCourier.position.set(-6.19, 0.04, -109);
 parkedCourier.rotation.y = Math.PI / 2;
@@ -157,31 +159,115 @@ const pedestrianSites = [
   [-117, -138, 1],
   [0, -738, -1],
   ...wayside,
+  ...hillStalls.map(({ z, s }) => [0, z, s]),
+  [0, -2112, -1],
 ];
 function footTraffic() {
+  animateStall();
   parkedCourier.visible = Math.hypot(player.x + 6.19, player.y + 109) < 39;
-  let i = 0;
-  for (const [base, z, s] of pedestrianSites) {
+  // Pick a consistent umbrella for each stop without creating a crowd per shop.
+  for (const person of roadsidePeople) person.visible = false;
+  let available = low ? 4 : roadsidePeople.length;
+  for (let index = 0; index < pedestrianSites.length && available; index++) {
+    const [base, z, s] = pedestrianSites[index];
     if (
       Math.abs(z - player.y) > 39 ||
-      Math.abs(base + ridge(z) - player.x) > 45 ||
-      i >= (low ? 4 : 8)
+      Math.abs(base + ridge(z) - player.x) > 45
     )
       continue;
-    for (let j = 0; j < (z < -800 ? 1 : 2); j++) {
-      const mesh = roadsidePeople[i++],
-        u = z + (j ? -1 : 1) * (2.8 + 1.75 * Math.sin(t * 0.48 + z));
+    for (let j = 0; j < (z < -800 ? 1 : 2) && available; j++) {
+      let id = (index * 3 + j) % roadsidePeople.length;
+      while (roadsidePeople[id].visible) id = (id + 1) % roadsidePeople.length;
+      const mesh = roadsidePeople[id];
+      available--;
       mesh.visible = true;
+      const hill = z < -800;
+      const cycle = t * (hill ? 0.235 : 0.48) + z + j * 0.58;
+      const u =
+        z +
+        (j ? -1 : 1) *
+          (hill ? 4.7 * Math.sin(cycle) : 2.8 + 1.75 * Math.sin(cycle));
+      const motion = (j ? -1 : 1) * Math.cos(cycle);
+      const swing = Math.sin(u * 4.86) * Math.min(1, Math.abs(motion) * 2);
+      const edge = base ? 8.23 : roadWidth(u) + 0.32;
       mesh.position.set(
-        base + ridge(u) + s * (base ? 8.23 : 6.12),
-        elevation(u) + 0.022 * Math.abs(Math.sin(t * 5)),
+        base + ridge(u) + s * edge,
+        elevation(u) + 0.028 * Math.abs(swing),
         u,
       );
+      const tangent = ridge(u + 0.5) - ridge(u - 0.5);
       mesh.rotation.y = Math.atan2(
-        -s * 0.45,
-        (j ? -1 : 1) * Math.cos(t * 0.48 + z),
+        tangent * motion + s * (0.24 - 0.39 * Math.abs(motion)),
+        motion,
       );
+      for (let k = 0; k < 2; k++) {
+        const a = (k ? 1 : -1) * swing * 0.48;
+        stridePose.makeRotationX(a).scale(stepSize);
+        stridePose.setPosition(
+          k ? 0.16 : -0.16,
+          0.7 - 0.35 * Math.cos(a),
+          -0.35 * Math.sin(a),
+        );
+        mesh.setMatrixAt(mesh.count - 2 + k, stridePose);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
     }
   }
-  while (i < roadsidePeople.length) roadsidePeople[i++].visible = false;
+}
+const stepSize = new T.Vector3(0.24, 0.7, 0.26);
+// Only the nearest counter animates. Reuse one instance buffer for the
+// ladle, the customer's cup and small puffs rising above the kettle.
+const service = new T.InstancedMesh(cube, material, 9);
+service.frustumCulled = false;
+service.instanceMatrix.setUsage(T.DynamicDrawUsage);
+cityGroup.add(service);
+for (let i = 0; i < 9; i++)
+  service.setColorAt(
+    i,
+    new T.Color([0xeead72, 0x593939, 0xd1ad81, cream, 0xeead72][i] ?? 0xe9d5ba),
+  );
+let lastService = -1;
+function animateStall() {
+  service.visible = false;
+  if (player.y > -608 || player.y < -2098 || eventMode !== 2) return;
+  const p = hillStalls.find(
+    (site) => Math.abs(site.z - player.y) < (low ? 22 : 37),
+  );
+  if (!p) return;
+  service.visible = true;
+  if (
+    t >= lastService &&
+    t - lastService < 1 / 24 &&
+    service.userData.site === p
+  )
+    return;
+  lastService = t;
+  service.userData.site = p;
+  const pose = (i, a, b, c, w, h, d) => {
+    m.makeScale(w, h, d);
+    m.setPosition(p.x + p.s * a, p.y + b, p.z + c);
+    service.setMatrixAt(i, m);
+  };
+  const time = t - p.z;
+  const reach = Math.sin(time * 2) * 0.13;
+  pose(0, 1.78, 1.21 + reach, -2.39, 0.25, 0.16, 0.18);
+  pose(1, 1.7, 1.16 + reach, -2.4, 0.046, 0.43, 0.054);
+  pose(2, 1.7, 0.96 + reach, -2.4, 0.14, 0.09, 0.13);
+  const sip = T.MathUtils.smoothstep(Math.sin(time * 1.06), 0.22, 0.94);
+  pose(3, 2.23 + sip * 0.32, 1.09 + 0.32 * sip, 2.32, 0.18, 0.21, 0.18);
+  pose(4, 2.41 + sip * 0.18, 1.04 + 0.23 * sip, 2.36, 0.25, 0.142, 0.16);
+  for (let i = 0; i < 4; i++) {
+    const age = (time * 0.56 + i * 0.25) % 1;
+    const size = Math.sin(age * Math.PI) * 0.082;
+    pose(
+      5 + i,
+      1.46 + 0.09 * Math.sin(time * 3 + age * 6),
+      1.7 + age * 0.78,
+      -2.9 + 0.086 * Math.cos(age * 8),
+      size,
+      size * 1.54,
+      size,
+    );
+  }
+  service.instanceMatrix.needsUpdate = true;
 }

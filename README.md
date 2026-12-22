@@ -2,6 +2,12 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Jakal Atas dan Kaliurang
+
+Pilih **Naik EDAN** untuk langsung menikmati Auto Ride ke Gardu Pandang. Ambil alih dengan gas, rem, atau setir. Untuk singgah, berhenti di depan warung dan ketuk **Singgah**. Sentuh layar lagi untuk kembali. Sepuluh warung baru termasuk Bakmi Jawa, Kopi Arang dan Wedang Ronde bisa dicari lewat filter **Kuliner** di peta.
+
+Kabut menebal setelah Pakem dan menipis di dekat gardu. Mode HP membatasi permainan ke 30 FPS. Mode Hemat Daya memakai batas 20 FPS dan mematikan lapisan kabut bergerak di bahu jalan.
+
 ## SPBU di edisi 3D
 
 Cari ikon **F** di peta dan berhentikan EDAN dekat pompa di Ring Road, Magelang, Jakal, atau Pakem. Ketuk **Isi bensin**, pilih jenis BBM dan nominal, lalu konfirmasi. Harga di papan dan menu memakai data simulasi yang sama. Toko dan toilet merupakan bagian dari dekorasi. Di Motoran Santai, bensin tetap tak terbatas.

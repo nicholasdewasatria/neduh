@@ -26,6 +26,23 @@ const hillStalls = [
 function nearStall(z, s, margin = 10) {
   return hillStalls.some((p) => p.s === s && Math.abs(z - p.z) < margin);
 }
+// The vendor and customers share the same sector as the furniture.
+function regular(part, a, b, c, coat, cap, seated, dir = -1) {
+  const skin = 0xf5ac77;
+  part(a, b + 0.58, c, 0.36, 0.61, 0.48, coat);
+  part(a, b + 1.17, c, 0.43, 0.43, 0.44, skin);
+  part(a, b + 1.5, c, 0.51, 0.21, 0.51, cap);
+  part(a + 0.19 * dir, b + 1.48, c, 0.39, 0.065, 0.5, cap);
+  for (const k of [-1, 1]) {
+    part(a + dir * 0.225, b + 1.32, c + k * 0.126, 0.024, 0.07, 0.048, ink);
+    part(a, b + 0.85, c + k * 0.29, 0.21, 0.32, 0.14, coat);
+    part(a + dir * 0.18, b + 0.79, c + k * 0.29, 0.43, 0.16, 0.146, skin);
+    if (seated) {
+      part(a + dir * 0.13, b + 0.5, c + k * 0.13, 0.53, 0.17, 0.2, blue);
+      part(a + dir * 0.34, b + 0.14, c + k * 0.13, 0.17, 0.42, 0.19, blue);
+    } else part(a, b, c + k * 0.13, 0.22, 0.61, 0.21, ink);
+  }
+}
 function hillWarung({ x, y, z, s, color, style }) {
   const part = (a, b, c, w, h, d, tint) =>
     box(x + s * a, y + b, z + c, w, h, d, tint);
@@ -79,6 +96,33 @@ function hillWarung({ x, y, z, s, color, style }) {
     part(0.12, 0.19, k * 4.24, 0.73, 0.52, 0.79, 0xb05b38);
     part(0.12, 0.7, k * 4.24, 0.92, 0.76, 0.97, 0x357758);
   }
+  regular(part, 2.25, 0.24, -2.05, color, cream, false);
+  part(2.05, 0.91, -2.05, 0.06, 0.46, 0.41, cream);
+  regular(part, 2.88, 0.11, 2.12, style === 0 ? 0x3a91a3 : 0xc85936, ink, true);
+  if (style !== 0)
+    regular(
+      part,
+      0.98,
+      0.11,
+      2.47,
+      0x305484,
+      style === 1 ? gold : 0x974066,
+      true,
+      1,
+    );
+  // Parked scooters stand on the downhill shoulder with the front wheel turned in.
+  const v = z + 5.73;
+  const u = ridge(v) + s * (roadWidth(v) + 2.08),
+    h = elevation(v);
+  for (const k of [-1, 1]) {
+    box(u + s * k * 0.62, h - 0.08, v, 0.46, 0.52, 0.21, ink);
+    box(u + s * k * 0.62, h + 0.07, v, 0.2, 0.21, 0.24, slate);
+  }
+  box(u, h + 0.29, v, 1.09, 0.27, 0.43, color);
+  box(u + s * 0.48, h + 0.49, v, 0.44, 0.48, 0.41, color);
+  box(u - s * 0.3, h + 0.56, v, 0.85, 0.15, 0.42, ink);
+  box(u + s * 0.41, h + 0.98, v, 0.09, 0.1, 0.75, slate);
+  box(u - s * 0.76, h + 0.51, v, 0.15, 0.12, 0.28, 0xff3345);
   // Serving counter, kettle, trays and stools beside the open window.
   part(1.48, 0.17, -2.35, 1, 0.82, 3.2, wood);
   part(1.48, 0.96, -2.35, 1.15, 0.1, 3.35, 0xd39460);

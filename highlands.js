@@ -212,6 +212,33 @@ for (const [name, x, z, a] of [
 batch();
 sector(0, -710, () => {
   for (let j = 0; j < 5; j++) {
+    const z = -734 - j * 3;
+    const part = (a, b, c, w, h, d, tint) =>
+      box(-10.7 - a, b, z + c, w, h, d, tint);
+    regular(
+      part,
+      1.4,
+      0,
+      0,
+      j % 2 ? 0x347e91 : 0xb85649,
+      j % 2 ? cream : ink,
+      false,
+    );
+    for (const k of [-1, 1]) {
+      part(0.5, 0, k * 1.28, 0.08, 2.38, 0.09, ink);
+      part(0, 1.02, k * 0.54, 1.65, 0.18, 0.98, 0xa97040);
+      for (let n = -1; n <= 1; n++)
+        part(
+          -0.38,
+          1.18,
+          k * 0.54 + n * 0.28,
+          0.43,
+          0.21,
+          0.24,
+          [0xffb23f, 0x78be57, 0xf35032][(j + k + 1) % 3],
+        );
+    }
+    part(-0.6, 2.2, 0, 0.2, 0.11, 2.26, lamp);
     box(-10.7, 0, -734 - j * 3, 2, 1, 2.7, 0x815147);
     box(-10.7, 2.3, -734 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);
   }
