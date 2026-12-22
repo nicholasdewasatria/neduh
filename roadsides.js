@@ -10,15 +10,15 @@ const wayside = [
   [0, -129, 1, "NASI GORENG", 0xb6363d],
   [0, -228, -1, "PECEL LELE", 0x188e89],
   [0, -324, 1, "WARMINDO", 0x398368],
-  [0, -548, 1, "KOPI & ROTI", 0x865432],
-  [0, -578, 1, "AYAM REMPAH", 0xc53839],
-  [0, -525, 1, "JAGUNG BAKAR", 0xb6443a],
+  [0, -1548, 1, "KOPI & ROTI", 0x865432],
+  [0, -1578, 1, "AYAM REMPAH", 0xc53839],
+  [0, -1805, 1, "JAGUNG BAKAR", 0xb6443a],
   [0, -612, -1, "POS RONDA", 0x216b51],
-  [0, -834, 1, "RETRIBUSI", 0x217a69],
-  [0, -996, 1, "SUSU JAHE", 0xab4837],
-  [0, -1296, -1, "WISMA", 0x25374c],
-  [0, -1596, 1, "VILA PINUS", 0x327b74],
-  [0, -1860, -1, "PONDOK", 0x8a4658],
+  [0, -3316, 1, "RETRIBUSI", 0x217a69],
+  [0, -2450, 1, "SUSU JAHE", 0xab4837],
+  [0, -2720, -1, "WISMA", 0x25374c],
+  [0, -3070, 1, "VILA PINUS", 0x327b74],
+  [0, -3220, -1, "PONDOK", 0x8a4658],
 ];
 const shopBoards = [];
 for (const [base, z, s, name, color] of wayside) {
@@ -28,7 +28,7 @@ for (const [base, z, s, name, color] of wayside) {
     x,
     z,
     () => {
-      if ([228, 525, 612, 834].includes(-z)) cabin(x + 6 * s, z, 0x605062);
+      if ([228, 1805, 612, 3316].includes(-z)) cabin(x + 6 * s, z, 0x605062);
       const day = z > -800;
       box(x + 1.3 * s, y + 2.63, z, 3.2, 0.19, 5.3, color);
       box(x + 0.3 * s, y + 2.46, z, 0.19, 0.12, 4.9, day ? lamp : gold);
@@ -159,7 +159,7 @@ for (const start of [264, 372, 480, 564]) {
     41,
   );
 }
-for (let i = 864; i < 2070; i += 96) {
+for (let i = 2210; i < 3250; i += 96) {
   const x = ridge(-i),
     h = elevation(-i),
     side = i % 192 ? 1 : -1;
@@ -175,7 +175,7 @@ for (let i = 864; i < 2070; i += 96) {
         if (
           nearStall(z, side, 9) ||
           wayside.some(([base, v]) => Math.abs(z - v) < 10) ||
-          Math.abs(z + 1400) < 12
+          Math.abs(z + 2860) < 12
         )
           continue;
         const height = 3 + Math.cos(k * 0.6) * 1.5;

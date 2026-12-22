@@ -226,21 +226,21 @@ spots.push(
 );
 spots.push(
   [
-    -5,
+    campusX - 5,
     campusZ,
     "Gerbang UII",
     "Pandang bulevar",
     "Dari balik pohon, kubah keemasan tampak samar.",
   ],
   [
-    -17,
+    campusX - 17,
     campusZ - 7,
     "Selasar Jakal",
     "Berteduh sebentar",
     "Hujan mengetuk atap selasar.",
   ],
   [
-    -35,
+    campusX - 35,
     campusZ + 3,
     "Masjid Ulil Albab",
     "Amati kubah",
@@ -297,17 +297,23 @@ spots.push(
     "Dengar sungai",
     "Arus sungai mengalir deras di bawah jembatan.",
   ],
-  [-8, -684, "Bengkel EDAN", "Cek ban", "Tekanan ban sudah pas."],
   [
-    8,
-    -702,
+    ridge(-1992) - 4,
+    -1992,
+    "Bengkel EDAN",
+    "Cek ban",
+    "Tekanan ban sudah pas.",
+  ],
+  [
+    ridge(-2022) + 4,
+    -2022,
     "SPBU Pakem",
     "Isi bensin",
     "Parkir EDAN di samping pompa untuk mengisi.",
   ],
   [
-    -8,
-    -738,
+    791,
+    -2131,
     "Pasar Pakem",
     "Beli buah",
     "Salak pondoh dibungkus untuk perjalanan.",
@@ -315,35 +321,47 @@ spots.push(
 );
 spots.push(
   [
-    Math.round(ridge(-996)) + 4,
-    -996,
+    Math.round(ridge(-2450)) + 4,
+    -2450,
     "Pos Pinus",
     "Istirahat",
     "Suara hujan teredam pohon pinus.",
   ],
   [
-    Math.round(ridge(-1596)) + 4,
-    -1596,
+    Math.round(ridge(-3070)) + 4,
+    -3070,
     "Vila Pinus",
     "Ketuk pintu",
     "Penjaga vila membukakan pintu.",
   ],
   [
-    -5,
-    -2112,
+    ridge(-3480) - 5,
+    -3480,
     "Jadah tempe",
     "Pesan jadah",
     "Jadah hangat dibalut daun pisang.",
   ],
   [
-    5,
-    -2132,
-    "Telaga Putri",
+    1078,
+    -3716,
+    "Tlogo Putri",
     "Duduk di tepi telaga",
     "Hujan membentuk lingkaran di air.",
   ],
-  [9, -2234, "Gardu Pandang", "Duduk melihat kota", "Lampu Jogja di kejauhan."],
-  [0, -2257, "Pos Merapi", "Lihat Merapi", "Merapi terlihat di antara kabut."],
+  [
+    910,
+    -3711,
+    "Gardu Pandang",
+    "Duduk melihat kota",
+    "Lampu Jogja di kejauhan.",
+  ],
+  [
+    910,
+    -3721,
+    "Pos Merapi",
+    "Lihat Merapi",
+    "Merapi terlihat di antara kabut.",
+  ],
 );
 spots.push([
   -135,
@@ -377,7 +395,7 @@ function mapCenter() {
 const mapPages = Math.ceil((northEnd - 245) / 290) + 2;
 // East-facing landmarks are viewed from the opposite curb, looking west.
 const tours = [
-  ["UII Jakal", 5, campusZ, Math.PI / 2, 0.17, "#91cbff"],
+  ["UII Jakal", campusX + 5, campusZ, Math.PI / 2, 0.17, "#91cbff"],
   ["Tugu Jogja", 0, 17, 0, 0.2, "#ffcc72"],
   ["Stasiun Tugu", 5, 35, Math.PI / 2, 0.166, "#8ff2c7"],
   ["Malioboro", 9, 47, -Math.PI, 0.074, "#ffa993"],
@@ -389,12 +407,12 @@ tours.push(
 );
 tours.push(
   ["Jakal Atas", Math.round(ridge(-310)), -310, 0, 0, "#8dfccc"],
-  ["Pakem", 0, -703, 0, 0, "#f7dd90"],
+  ["Pakem", 791, -2131, 0, 0, "#f7dd90"],
 );
 tours.push(
-  ["Vila Pinus", Math.round(ridge(-1596)) + 4, -1596, -1.57, 0.08, "#e7bcfa"],
-  ["Telaga Putri", 5, -2132, -1.57, -0.13, "#8bdaff"],
-  ["Gardu", 9, -2234, -1.57, -0.18, "#ffcd70"],
+  ["Vila Pinus", Math.round(ridge(-3070)) + 4, -3070, -1.57, 0.08, "#e7bcfa"],
+  ["Tlogo Putri", 1078, -3716, -1.57, -0.13, "#8bdaff"],
+  ["Gardu", 910, -3711, 1.57, -0.18, "#ffcd70"],
 );
 tours.push(
   ["Nol KM", 0, 164, -Math.PI / 2, 0.16, "#ffda99"],
@@ -402,7 +420,7 @@ tours.push(
   ["Pantai", 0, 392, Math.PI, -0.14, "#a0deff"],
 );
 const tourLabels = [
-  [28, campusZ],
+  [campusX + 28, campusZ],
   [0, -10],
   [-27, 31],
   [18, 64],
@@ -411,9 +429,9 @@ const tourLabels = [
   [-140, -169],
   [0, -310],
   [0, -703],
-  [0, -1596],
-  [0, -2132],
-  [0, -2234],
+  [0, -3070],
+  [0, -3716],
+  [0, -3711],
   [0, 164],
   [0, 216],
   [0, 392],

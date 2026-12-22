@@ -13,21 +13,21 @@ const viaUTY = [
 ];
 const pass = (dist, label, stop = false) => [ridge(-dist), -dist, label, stop];
 const climb = [
-  pass(-campusZ, "UII"),
-  pass(244, "Jakal Atas"),
-  pass(324, "Warung kopi"),
+  pass(324, "Jakal"),
   pass(438, "Jembatan"),
-  pass(684, "Pakem"),
-  pass(738, "Pasar"),
-  pass(824, "Mulai menanjak"),
-  pass(996, "Pos Pinus"),
-  pass(1140, "Hutan berkabut"),
-  pass(1296, "Vila barat"),
-  pass(1440, "Jalan pinus"),
-  pass(1596, "Vila Pinus"),
-  pass(1820, "Bukit"),
-  pass(2132, "Telaga Putri"),
-  [9, -2234, "Gardu Pandang", true],
+  pass(942, "Gentan"),
+  pass(1357, "Besi"),
+  pass(-campusZ, "UII"),
+  pass(1715, "Degolan"),
+  [749, -2138, "Labasan"],
+  [791, -2131, "Pasar Pakem"],
+  pass(2450, "Pos Pinus"),
+  pass(2720, "Vila barat"),
+  pass(2860, "Jalan pinus"),
+  pass(3070, "Vila Pinus"),
+  pass(3316, "Gerbang wisata"),
+  [954, -3651, "Simpang Kaliurang"],
+  [910, -3711, "Gardu Pandang", true],
 ];
 const routesNorth = {
   mountain: [
@@ -54,19 +54,19 @@ const routesNorth = {
       [-2, -36, "Jakal Bawah"],
       [0, -154, "Ring Road"],
       ...climb.slice(0, 11),
-      [ridge(-1596) + 4, -1596, "Serahkan kopi", true],
+      [ridge(-3070) + 4, -3070, "Serahkan kopi", true],
     ],
   ],
   fog: [
     "Di Balik Kabut",
     "Berangkat pukul 01.00 dari Pos Pinus. Ikuti motor biru.",
     [
-      pass(1060, "Ikuti cahaya"),
-      pass(1190, "Pinus"),
-      pass(1296, "Lewati vila"),
-      pass(1400, "Belok kanan"),
-      [ridge(-1400) + 16, -1400, "Jalan rahasia"],
-      [ridge(-1400) + 27, -1400, "Di balik kabut", true],
+      pass(2530, "Ikuti cahaya"),
+      pass(2620, "Pinus"),
+      pass(2720, "Lewati vila"),
+      pass(2860, "Belok kanan"),
+      [ridge(-2860) + 16, -2860, "Jalan rahasia"],
+      [ridge(-2860) + 27, -2860, "Di balik kabut", true],
     ],
   ],
   down: [
@@ -104,7 +104,7 @@ let lastOdo = historyBike.meters,
 function rideProgress(distance) {
   if (eventMode !== 2) return;
   if (Math.hypot(player.x + 117, player.y + 138) < 9) unlockRide("campus");
-  if (player.y < -2216) unlockRide("summit");
+  if (Math.hypot(player.x - 910, player.y + 3711) < 12) unlockRide("summit");
   if (!mounted) {
     jakalStart = false;
     return;
@@ -117,7 +117,7 @@ function rideProgress(distance) {
   if (historyBike.meters >= 50330) unlockRide("miles");
   if (player.y < -150 && player.y > -190 && Math.abs(player.x) < 8)
     jakalStart = true;
-  if (jakalStart && player.y < -720) unlockRide("jakal");
+  if (jakalStart && player.y < -2130) unlockRide("jakal");
 }
 window.addEventListener("pagehide", () => saveBike());
 function journeyMenu(onlyRoutes = false) {
@@ -160,8 +160,8 @@ function journeyMenu(onlyRoutes = false) {
 }
 function startJourney(id) {
   const [title, desc, gates] = routesNorth[id];
-  const from = id === "fog" ? -996 : id === "down" ? -2234 : 16;
-  bikePin.x = from === 16 ? -6.1 : ridge(from);
+  const from = id === "fog" ? -2450 : id === "down" ? -3711 : 16;
+  bikePin.x = from === 16 ? -6.1 : id === "down" ? 910 : ridge(from);
   bikePin.z = from;
   bikeYaw = id === "down" ? 0 : Math.PI;
   mountBike();

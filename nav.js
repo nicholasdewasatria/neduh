@@ -69,41 +69,35 @@ function free(x, z) {
     (x > 9.8 && x < 13.75 && z < -6.45 && z > -9)
   );
 }
-const cols = 226,
+const cols = stripWidth,
   rows = northEnd + 400,
   cells = cols * rows;
-const wx = (k) => (k % cols) - 152,
-  wz = (k) => Math.floor(k / cols) - northEnd - 1;
-// The mountain is one narrow winding road. Only sample cells near its centre.
+const wz = (k) => Math.floor(k / cols) - northEnd - 1;
+const offsets = Int16Array.from(
+  { length: rows },
+  (_, i) => Math.round(stripOrigin(northEnd + 1 - i)) - 152,
+);
+const wx = (k) => (k % cols) + offsets[Math.floor(k / cols)];
+function gridCell(x, z) {
+  const row = Math.round(z) + northEnd + 1;
+  return row * cols + Math.round(x) - offsets[row];
+}
+function gridStep(k, dx, dz) {
+  const row = Math.floor(k / cols);
+  return k + dx + dz * cols + offsets[row] - offsets[row + dz];
+}
 const grid = new Uint8Array(cells);
 let openCells = 0;
 for (let row = 0; row < rows; row++) {
   const z = wz(row * cols);
-  const left =
-    (z >= -168 && z <= -160) ||
-    Math.abs(z - campusZ) < 10 ||
-    Math.abs(z + 506) < 4
-      ? -45
-      : z < -166
-        ? Math.floor(ridge(z) - roadWidth(z))
-        : -149;
-  const right =
-    z < -166
-      ? Math.ceil(
-          ridge(z) +
-            roadWidth(z) +
-            (Math.abs(z + 1400) < 4
-              ? 38
-              : Math.abs(z + 600) < 9 || Math.abs(z + 702) < 9
-                ? 11
-                : 0),
-        )
-      : 71;
-  for (let x = left; x <= right; x++)
+  for (let col = 1; col < cols - 1; col++) {
+    const x = col + offsets[row];
+    if (z < -175 && Math.abs(x - ridge(z)) > 50 && z > -3480) continue;
     if (free(x, z)) {
-      grid[row * cols + x + 152] = 1;
+      grid[row * cols + col] = 1;
       openCells++;
     }
+  }
 }
 // Store a one-step offset to the parent, not a full map index.
 const back = new Int16Array(cells),
@@ -125,9 +119,7 @@ function findRoad(x, z) {
   return gridPath(x, z, grid, null);
 }
 function gridPath(x, z, mask, origin) {
-  const start =
-    origin ??
-    Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
+  const start = origin ?? gridCell(player.x, player.y);
   // Through traffic keeps left around Tugu, away from oncoming cars.
   const crossing =
     mask === laneGrid &&
@@ -155,7 +147,7 @@ function gridPath(x, z, mask, origin) {
       if (d < 0.25) break;
     }
     for (const [dx, dy] of roadSteps) {
-      let j = k + dx + dy * cols;
+      let j = gridStep(k, dx, dy);
       if (!mask[j] || back[j] !== 0) continue;
       if (
         crossing &&
@@ -175,7 +167,7 @@ function gridPath(x, z, mask, origin) {
         wx(j) * laneSide < 1
       )
         continue;
-      if (dx && dy && (!mask[k + dx] || !mask[k + dy * cols])) continue;
+      if (dx && dy && (!mask[k + dx] || !mask[gridStep(k, 0, dy)])) continue;
       back[j] = k - j;
       frontier[count++] = j;
     }
@@ -194,7 +186,7 @@ const laneGrid = new Uint8Array(cells);
 function driveable(x, z) {
   // Leave a metre for the smoothed turn around the square at Titik Nol.
   if (Math.max(Math.abs(x), Math.abs(z - 104)) < 6) return false;
-  if (z < -2190) return Math.abs(x) <= 8;
+  if (z < -160 && x > -16) return roadGap(x, z) < 3.55 || inPlaza(x, z);
   if (z < -166)
     return (
       Math.abs(x - ridge(z)) <= 3.35 &&
@@ -222,12 +214,11 @@ for (let k = 0; k < cells; k++)
     grid[k] &&
     driveable(wx(k), wz(k)) &&
     ((Math.abs(wz(k) - 104) <= 10 && Math.abs(wx(k)) <= 6) ||
-      roadSteps.every(([dx, dz]) => grid[k + dx + dz * cols]))
+      roadSteps.every(([dx, dz]) => grid[gridStep(k, dx, dz)]))
   )
     laneGrid[k] = 1;
 function motorRoute(x, z) {
-  const entry =
-    Math.round(player.x) + 152 + (Math.round(player.y) + northEnd + 1) * cols;
+  const entry = gridCell(player.x, player.y);
   // Join the bike network from a curb without crossing walls.
   let lead = [],
     start = entry;
@@ -243,7 +234,7 @@ function motorRoute(x, z) {
         break;
       }
       for (const [dx, dz] of roadSteps.slice(0, 4)) {
-        const j = k + dx + dz * cols;
+        const j = gridStep(k, dx, dz);
         if (grid[j] && !back[j]) {
           back[j] = k - j;
           frontier[n++] = j;

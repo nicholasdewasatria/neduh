@@ -80,7 +80,7 @@ for (let start of [250, 350, 470, 530, 630]) {
         const z = -start - 10 * i;
         for (const s of [-1, 1]) {
           const n = start / 10 + i + (s === 1 ? 5 : 0);
-          if (s < 0 && (Math.abs(z + 506) < 12 || start === 630)) continue;
+          if (s < 0 && (Math.abs(z + 1506) < 12 || start === 630)) continue;
           if (s > 0 && start === 630 && i === 4) continue;
           // Gaps between the shophouses give the street a green canopy.
           if (
@@ -103,7 +103,7 @@ for (let start of [250, 350, 470, 530, 630]) {
 }
 // Add lamp halos to the existing glow buffer once, outside the streaming callbacks.
 for (let i = 192; i < 2180; i += 24) {
-  if (Math.abs(i + campusZ) < 18 || Math.abs(i - 600) < 9 || i === 696)
+  if (Math.abs(i + campusZ) < 18 || Math.abs(i - 1524) < 9 || i === 696)
     continue;
   const s = i % 48 ? 1 : -1;
   shine(
@@ -115,7 +115,7 @@ for (let i = 192; i < 2180; i += 24) {
   );
 }
 // Low understory to break up the flat ground between the pine trunks.
-for (let start = 800; start < 2070; start += 48) {
+for (let start = 2176; start < 3456; start += 48) {
   sector(
     ridge(-start - 24),
     -start - 24,
@@ -124,9 +124,9 @@ for (let start = 800; start < 2070; start += 48) {
         const z = -start - 4 * i,
           y = elevation(z);
         for (const s of [-1, 1]) {
-          if (s > 0 && Math.abs(z + 1400) < 13) continue;
+          if (s > 0 && Math.abs(z + 2860) < 13) continue;
           if (nearStall(z, s, 8)) continue;
-          if ([834, 996, 1296, 1596, 1860].some((v) => Math.abs(z + v) < 8))
+          if ([3316, 2450, 2720, 3070, 3220].some((v) => Math.abs(z + v) < 8))
             continue;
           const x = ridge(z) + s * (8.92 + Math.sin(i * 4));
           box(

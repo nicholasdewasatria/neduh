@@ -1,28 +1,30 @@
 // Cache one pixel per walkable metre. The same collision grid drives GPS.
 const gps_tiles = document.createElement("canvas");
-gps_tiles.width = cols;
-gps_tiles.height = rows;
+gps_tiles.width = 226;
+gps_tiles.height = 570;
 {
-  const gps_brush = gps_tiles.getContext("2d"),
-    pixels = gps_brush.createImageData(cols, rows);
-  grid.forEach((open, k) => {
-    const road =
-      open &&
-      (wz(k) < -71 || wz(k) > 123 || offset(wx(k)) < 4 || offset(wz(k)) < 4);
-    const rgb = road
-      ? 0x8795a5
-      : open
-        ? 0x515e72
-        : wz(k) < -170
-          ? 0x223a38
-          : 0x283043;
-    const i = k * 4;
-    pixels.data[i] = rgb >> 16;
-    pixels.data[i + 1] = (rgb >> 8) & 255;
-    pixels.data[i + 2] = rgb & 255;
-    pixels.data[i + 3] = 255;
-  });
-  gps_brush.putImageData(pixels, 0, 0);
+  const ctx = gps_tiles.getContext("2d");
+  const image = ctx.createImageData(226, 570);
+  for (let z = -170; z < 400; z++)
+    for (let x = -152; x < 74; x++) {
+      const open = grid[gridCell(x, z)];
+      const color = open
+        ? z < -71 || z > 123 || offset(x) < 4 || offset(z) < 4
+          ? 0x8795a5
+          : 0x515e72
+        : 0x283043;
+      const i = ((z + 170) * 226 + x + 152) * 4;
+      image.data[i] = color >> 16;
+      image.data[i + 1] = (color >> 8) & 255;
+      image.data[i + 2] = color & 255;
+      image.data[i + 3] = 255;
+    }
+  ctx.putImageData(image, 0, 0);
+}
+const jakalMap = new Path2D();
+for (const road of roadsNorth) {
+  jakalMap.moveTo(...road[0]);
+  for (let i = 1; i < road.length; i++) jakalMap.lineTo(...road[i]);
 }
 let destination = null,
   trackRoad = [],
@@ -35,16 +37,16 @@ const gps_points = [
   [9, 47, "Malioboro", "M"],
   [0, 164, "Titik Nol KM", "0"],
   [-117, -138, "UTY", "U"],
-  [-5, campusZ, "UII", "U"],
+  [campusX - 5, campusZ, "UII", "U"],
   ...studentStops.map((p, i) => [...p, ["⌂", "☕", "A"][i]]),
   ...pumps.map((p) => [...p, "F"]),
-  [0, -738, "Pasar Pakem", "P"],
-  [ridge(-996) + 3, -996, "Pos Pinus", "S"],
-  [5, -2132, "Telaga Putri", "T"],
-  [9, -2234, "Gardu Pandang", "▲"],
+  [791, -2131, "Pasar Pakem", "P"],
+  [ridge(-2450) + 3, -2450, "Pos Pinus", "S"],
+  [1078, -3716, "Tlogo Putri", "T"],
+  [910, -3711, "Gardu Pandang", "▲"],
   [0, 392, "Pantai", "≈"],
   [0, 226, "Alun-alun Kidul", "K"],
-  [-7, -684, "Bengkel", "⚙"],
+  [ridge(-1992) - 4, -1992, "Bengkel", "⚙"],
   ...hillStalls.map(({ stop: [x, z, name] }) => [x, z, name, "☕"]),
 ];
 const distanceTo = ([x, z]) => Math.hypot(player.x - x, player.y - z);
@@ -129,7 +131,7 @@ function mapPins() {
   });
   if (missionPin) list.push(missionPin);
   if (jobPin) list.push(jobPin);
-  if (quest.chapter === 8) list.push([fork + 26, -1400, "Warung Bulan", "☕"]);
+  if (quest.chapter === 8) list.push([fork + 26, -2860, "Warung Bulan", "☕"]);
   return list;
 }
 function drawStreets(c, x, z, k, a, selected = null, filter = "") {
@@ -143,7 +145,24 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
   c.rotate(a);
   c.scale(k, k);
   c.translate(-x, -z);
-  c.drawImage(gps_tiles, -152.5, -northEnd - 1.5);
+  c.fillStyle = "#203838";
+  c.fillRect(x - w / k, z - h / k, (2 * w) / k, (2 * h) / k);
+  c.drawImage(gps_tiles, -152.5, -170.5);
+  if (z - h / k < -150) {
+    c.lineWidth = 11;
+    c.lineJoin = "round";
+    c.strokeStyle = "#8999ac";
+    c.stroke(jakalMap);
+    c.fillStyle = "#687c8d";
+    for (const [a, b, width, height] of [
+      [campusX - 36, campusZ - 8, 34, 16],
+      [ridge(-1506) - 15, -1509, 15, 6],
+      [ridge(-2860), -2864, 34, 8],
+      [900, -3724, 20, 26],
+      [1070, -3723, 16, 14],
+    ])
+      c.fillRect(a, b, width, height);
+  }
   if (runBike) rideMap(c);
   const trail = trackRoad.length ? trackRoad : path;
   if (trail.length && !runBike) {
@@ -297,7 +316,7 @@ function mapOpen() {
     draw();
   };
   function scale(f) {
-    k = clamp(k * f, 0.23, 14);
+    k = clamp(k * f, 0.12, 14);
     draw();
   }
   $("outMap").onclick = () => scale(0.55);
@@ -327,7 +346,7 @@ function mapOpen() {
     const d = hands.size === 2 ? gap() : 0;
     hands.set(e.pointerId, [e.clientX, e.clientY]);
     if (d) return scale(gap() / d);
-    x = clamp(x - (dx * 640) / canvas.clientWidth / k, -152, 72);
+    x = clamp(x - (dx * 640) / canvas.clientWidth / k, -152, 1140);
     z = clamp(z - (dy * 650) / canvas.clientHeight / k, -northEnd, 396);
     draw();
   };

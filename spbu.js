@@ -130,7 +130,7 @@ function stationSheet() {
 const stationPrint = stationSheet();
 // Return null off site so the regular road rules apply.
 function stationGround(x, z, roofOnly = false) {
-  if (z > -104 || z < -713 || (z < -171 && z > -589)) return null;
+  if (z > -104 || z < -2034 || (z < -171 && z > -1512)) return null;
   for (const [px, pz] of pumps) {
     const ring = pz === -160;
     const a = ring ? pz - z : x - px,

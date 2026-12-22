@@ -7,7 +7,7 @@ const photoSpots = [
   [6, 48, "Malioboro", -Math.PI / 2, 2],
   [0, 164, "Titik Nol KM", -Math.PI / 2, 9],
 ];
-const fork = ridge(-1400);
+const fork = ridge(-2860);
 const chapters = [
   [
     "Stasiun Tugu",
@@ -28,7 +28,7 @@ const chapters = [
   [
     "Kostan Ungu",
     [
-      [ridge(-506) - 4, -506, "Cari gang berplang ungu", "alley"],
+      [ridge(-1506) - 4, -1506, "Cari gang berplang ungu", "alley"],
       [...homeStop.slice(0, 2), "Buka kamar", "key"],
       [...homeStop.slice(0, 2), "Simpan koper", "unpack"],
     ],
@@ -43,9 +43,9 @@ const chapters = [
   [
     "UII Jakal",
     [
-      [-4, campusZ, "Masuk gerbang UII", "campus"],
-      [-17, campusZ - 7, "Baca denah selasar", "plan"],
-      [-35, campusZ + 3, "Ambil KTM", "card"],
+      [campusX - 4, campusZ, "Masuk gerbang UII", "campus"],
+      [campusX - 17, campusZ - 7, "Baca denah selasar", "plan"],
+      [campusX - 35, campusZ + 3, "Ambil KTM", "card"],
     ],
   ],
   [
@@ -64,10 +64,10 @@ const chapters = [
   [
     "Kabut Kaliurang",
     [
-      [ridge(-996), -996, "Singgah di Pos Pinus", "forest"],
-      [fork, -1400, "Cari lampu biru", "trail"],
-      [fork + 26, -1400, "Buka kotak kode", "code"],
-      [9, -2234, "Duduk di gardu", "finish"],
+      [ridge(-2450), -2450, "Singgah di Pos Pinus", "forest"],
+      [fork, -2860, "Cari lampu biru", "trail"],
+      [fork + 26, -2860, "Buka kotak kode", "code"],
+      [910, -3711, "Duduk di gardu", "finish"],
     ],
   ],
 ];
@@ -128,14 +128,26 @@ window.addEventListener("pagehide", checkpoint);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) checkpoint();
 });
-// Bring saves made inside the previous campus along with the new boulevard.
+// Move both rider and EDAN when loading a save from the short map.
 function migrateCampusSave() {
   const pos = quest.position;
   if (!pos || quest.campusZ === campusZ) return;
   const old = quest.campusZ ?? -650;
-  if (Math.abs(pos[1] - old) < 10 && (pos[0] < -5.8 || quest.chapter === 4)) {
-    pos[1] += campusZ - old;
-    if (Math.abs(pos[4] - old) < 15) pos[4] += campusZ - old;
+  for (const i of [0, 3]) {
+    const x = pos[i],
+      z = pos[i + 1];
+    if (Math.abs(z - old) < 12 && (x < -5.8 || quest.chapter === 4)) {
+      pos[i] = campusX + x;
+      pos[i + 1] = campusZ + z - old;
+      if (!free(pos[i], pos[i + 1])) {
+        pos[i] = campusX - 4;
+        pos[i + 1] = campusZ;
+      }
+    } else if (z < -166) {
+      const point = projectOldStop(z);
+      pos[i] = point[0];
+      pos[i + 1] = point[1];
+    }
   }
   quest.campusZ = campusZ;
 }
@@ -220,7 +232,7 @@ function advance(item) {
   if (quest.chapter === 8) beginFinale();
 }
 function showFreeRoam() {
-  aim = -Math.PI / 2;
+  aim = Math.PI / 2;
   pitch = -0.14;
   cityPanel(
     "Free Roam",
@@ -233,9 +245,9 @@ function returnHome() {
   panel.close();
   if (mounted) parkBike();
   player.x = homeStop[0];
-  player.y = -506;
+  player.y = -1506;
   bikePin.x = player.x + 3;
-  bikePin.z = -506;
+  bikePin.z = -1506;
   bikeYaw = 1.57;
   aim = angle = 1.57;
   pitch = 0;
@@ -516,7 +528,7 @@ function performStep(kind) {
       break;
     case "campus":
       advance(
-        Math.hypot(bikePin.x + 4, bikePin.z - campusZ) < 6
+        Math.hypot(bikePin.x - campusX + 4, bikePin.z - campusZ) < 6
           ? "Tiket parkir UII"
           : "Akses pejalan kaki UII",
       );
@@ -675,22 +687,22 @@ function roomView() {
   panel.close();
   perspective(true);
   inRoom = true;
-  seatView = { x: ridge(-506) - 19.5, z: -505.65 };
+  seatView = { x: ridge(-1506) - 19.5, z: -1505.65 };
   aim = angle = -1.85;
   pitch = -0.09;
   relax();
 }
-landmark(fork + 26, -1400, (g) => {
-  const y = elevation(-1400);
-  box(fork + 28, y, -1400, 1, 1.36, 1.48, 0x583d4e);
-  box(fork + 27.45, y + 0.83, -1400, 0.14, 0.37, 1.12, cyan);
+landmark(fork + 26, -2860, (g) => {
+  const y = elevation(-2860);
+  box(fork + 28, y, -2860, 1, 1.36, 1.48, 0x583d4e);
+  box(fork + 27.45, y + 0.83, -2860, 0.14, 0.37, 1.12, cyan);
   for (let i = -2; i <= 2; i++)
-    box(fork + 27.35, y + 0.87, -1400 + i * 0.19, 0.08, 0.26, 0.1, ink);
+    box(fork + 27.35, y + 0.87, -2860 + i * 0.19, 0.08, 0.26, 0.1, ink);
   printBoard(
     g,
     fork + 27.4,
     y + 1.58,
-    -1400,
+    -2860,
     -Math.PI / 2,
     2,
     0.42,

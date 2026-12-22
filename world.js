@@ -837,6 +837,7 @@ const mirror = new T.WebGLRenderTarget(512, 256);
 const floorMat = new T.ShaderMaterial({
   uniforms: {
     tex: { value: mirror.texture },
+    roadMap: { value: roadTexture() },
     haze: { value: 0 },
     fogRange: { value: 148 },
     wetness: { value: 0.78 },
@@ -852,7 +853,7 @@ const floorMat = new T.ShaderMaterial({
 const floor = new T.Mesh(roadSurface(), floorMat);
 function roadSurface() {
   const length = Math.ceil((northEnd + 730) / 4) * 4;
-  const geo = new T.PlaneGeometry(540, length, 3, length / 4);
+  const geo = new T.PlaneGeometry(3000, length, 3, length / 4);
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0, 560 - length / 2);
   const p = geo.attributes.position,
@@ -860,11 +861,11 @@ function roadSurface() {
   for (let i = 0; i < p.count; i++) {
     const z = p.getZ(i);
     const col = i % 4;
-    if (col === 1) p.setX(i, 12.5);
-    if (col === 2) p.setX(i, 36);
+    if (col === 1) p.setX(i, 879);
+    if (col === 2) p.setX(i, 900);
     p.setY(
       i,
-      elevation(z) - (col >= 2 ? 15 * clamp((-z - 2160) / 36, 0, 1) : 0),
+      elevation(z) - (col <= 1 ? 15 * clamp((-z - 3650) / 36, 0, 1) : 0),
     );
     line.push(ridge(z), roadWidth(z));
   }
@@ -1002,8 +1003,11 @@ function camera(dt) {
       : 0;
     const campusView =
       portrait && !mounted && !third
-        ? clamp(1 - Math.hypot(player.x - 5, player.y - campusZ) / 6, 0, 1) *
-          clamp((Math.sin(angle) - 0.57) / 0.4, 0, 1)
+        ? clamp(
+            1 - Math.hypot(player.x - campusX - 5, player.y - campusZ) / 6,
+            0,
+            1,
+          ) * clamp((Math.sin(angle) - 0.57) / 0.4, 0, 1)
         : 0;
     const junctionView = portrait
       ? clamp(1 - Math.abs(player.y + 154) / 16, 0, 1) *
@@ -1041,7 +1045,7 @@ function camera(dt) {
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov + rideFov;
-    if (finaleAt !== null) focus.set(9, finaleHeight, -2234);
+    if (finaleAt !== null) focus.set(910, finaleHeight, -3711);
     eye.position.copy(focus);
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");

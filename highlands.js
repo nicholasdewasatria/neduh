@@ -1,28 +1,3 @@
-// Terrain, map, steering and checkpoint placement use the same centre line.
-function ridge(z) {
-  if (z < -800) {
-    const u = -z - 800;
-    return (
-      (26 * Math.sin(u / 78) + 8 * Math.sin(u / 30)) *
-      clamp(u / 75, 0, 1) *
-      clamp((1280 - u) / 72, 0, 1)
-    );
-  }
-  const d = Math.max(0, -z - 176);
-  return (
-    (12 * Math.sin(d / 52) + 5 * Math.sin(d / 24)) *
-    clamp((d - 28) / 38, 0, 1) *
-    clamp((484 - d) / 65, 0, 1)
-  );
-}
-function elevation(z) {
-  const u = clamp(-z - 800, 0, 1280);
-  return u * 0.084 + 1.65 * Math.sin((u * Math.PI) / 80);
-}
-function roadWidth(z) {
-  if (z < -2200) return 11.5;
-  return z <= -674 && z >= -790 ? 9 : 5.8;
-}
 function pine(x, y, z, i) {
   const h = (z < -800 ? 8 : 5) + Math.abs(i % 4);
   box(x, y - 0.45, z, 0.58, h + 0.5, 0.66, 0x423242);
@@ -110,40 +85,36 @@ for (let start = 168; start < northEnd; start += 48) {
             ((i > 245 && i < 303) ||
               (i > 345 && i < 403) ||
               (i > 465 && i < 590) ||
-              [228, 324, 525, 612, 834].some((u) => Math.abs(i - u) < 9))
+              [228, 324, 1525, 612, 3316].some((u) => Math.abs(i - u) < 9))
           )
             continue;
           if (
             Math.abs(i + campusZ) < 18 ||
             (s < 0 && i <= 174) ||
-            Math.abs(i - 600) < 9
+            Math.abs(i - 1524) < 9 ||
+            Math.abs(i - 1805) < 10 ||
+            Math.abs(i - 3316) < 12 ||
+            Math.abs(i - 1992) < 10
           )
             continue;
-          if (Math.abs(i - 1400) < 8 && s === 1) continue;
+          if (Math.abs(i - 2860) < 8 && s === 1) continue;
           if (nearStall(z, s, 11)) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
-          if (i >= 2200 || (s === 1 && i >= 2100)) continue;
+          if (
+            i >= 3490 ||
+            (i > 2060 && i < 2165) ||
+            Math.abs(i - 2022) < 15 ||
+            (i > 1486 && i < 1590)
+          )
+            continue;
           if (
             i > 800 &&
-            [996, 1296, 1596, 1860, 2112].some((d) => Math.abs(i - d) < 14)
+            [2450, 2720, 3070, 3220, 3480].some((d) => Math.abs(i - d) < 14)
           )
             continue;
           if (i > 800 && index % 3 === 0) {
             box(x + s * 5.92, y - 0.23, z, 0.19, 1, 0.19, cream);
             box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
-          }
-          if (i >= 666 && i < 796) {
-            if (
-              i % 18 === 12 &&
-              i !== 732 &&
-              i !== 750 &&
-              i !== 696 &&
-              i !== 714
-            )
-              shadeTree(x + s * 10.36, y, z, s, index);
-            if (i % 18 === 0 && !(s > 0 && i === 702))
-              cabin(16 * s, z, s > 0 ? slate : 0x785350);
-            continue;
           }
           if (i >= 420 && i < 462) {
             box(x + s * 5.95, y, z, 0.28, 0.82, 6.2, slate);
@@ -155,7 +126,8 @@ for (let start = 168; start < northEnd; start += 48) {
             continue;
           }
           if (i > 312 && i < 336 && s === 1) continue;
-          const edge = x + s * (w + 1.92 + Math.sin(index));
+          const edge = x + s * (w + 2.5 + Math.sin(index));
+          if (roadGap(edge, z) < 6.35) continue;
           if (i >= 238 && index % 4 !== 1) shadeTree(edge, y, z, s, index);
           else pine(edge, y, z, index);
           pine(x + s * (w + 9 + 4 * Math.sin(index * 3)), y, z + 1, index + 2);
@@ -167,7 +139,10 @@ for (let start = 168; start < northEnd; start += 48) {
         }
         if (
           i % 24 === 0 &&
-          i !== 600 &&
+          i < 3490 &&
+          (i < 2060 || i > 2165) &&
+          i !== 1512 &&
+          i !== 1536 &&
           i !== 696 &&
           Math.abs(i + campusZ) > 13
         )
@@ -200,21 +175,21 @@ for (const x of [0, 52])
         );
   });
 for (const [name, x, z, a] of [
-  ["← UII     ↑ KALIURANG", 5.3, -169, -0.55],
+  ["← UII     ↑ KALIURANG", campusX + 6, campusZ + 16, -0.55],
   ["MIE  &  KOPI", ridge(-324) + 7, -324, -1.4],
-  ["BENGKEL EDAN", -10, -684, 1.36],
-  ["PASAR PAKEM", -10, -738, 1.42],
-  ["KALIURANG  ↑", 8, -768, -0.7],
+  ["BENGKEL EDAN", ridge(-1992) - 10, -1992, 1.36],
+  ["PASAR PAKEM", 801, -2126, -1.1],
+  ["KALIURANG  ↑", ridge(-2190) + 8, -2190, -0.7],
   ["CONDONGCATUR", 58, -138, -0.8],
   ["JL. KALIURANG", 6, -105, -0.6],
 ])
   streetBoard(name, x, z, a);
 batch();
-sector(0, -710, () => {
+sector(800, -2120, () => {
   for (let j = 0; j < 5; j++) {
-    const z = -734 - j * 3;
+    const z = -2113 - j * 3;
     const part = (a, b, c, w, h, d, tint) =>
-      box(-10.7 - a, b, z + c, w, h, d, tint);
+      box(800 + a, b, z + c, w, h, d, tint);
     regular(
       part,
       1.4,
@@ -239,7 +214,7 @@ sector(0, -710, () => {
         );
     }
     part(-0.6, 2.2, 0, 0.2, 0.11, 2.26, lamp);
-    box(-10.7, 0, -734 - j * 3, 2, 1, 2.7, 0x815147);
-    box(-10.7, 2.3, -734 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);
+    box(800, 0, -2113 - j * 3, 2, 1, 2.7, 0x815147);
+    box(800, 2.3, -2113 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);
   }
 });

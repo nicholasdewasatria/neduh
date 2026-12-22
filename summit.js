@@ -1,11 +1,11 @@
 // A plaza overlooking the valley, with warm street lights beyond the railing.
-sector(ridge(-1400) + 20, -1400, () => {
-  const y = elevation(-1400);
+sector(ridge(-2860) + 20, -2860, () => {
+  const y = elevation(-2860);
   for (let j = 0; j < 6; j++)
     for (const s of [-1, 1]) {
-      const x = ridge(-1400) + 8 + 5 * j;
-      box(x, y - 0.7, -1400 + s * 3, 0.16, 1.8, 0.16, 0x328bfd);
-      box(x, y + 1.1, -1400 + s * 3, 0.4, 0.4, 0.4, cyan);
+      const x = ridge(-2860) + 8 + 5 * j;
+      box(x, y - 0.7, -2860 + s * 3, 0.16, 1.8, 0.16, 0x328bfd);
+      box(x, y + 1.1, -2860 + s * 3, 0.4, 0.4, 0.4, cyan);
     }
 });
 streetBoard("FOTOKOPI", -132, -60, -1.57);
@@ -15,8 +15,8 @@ const mistBand = new T.Fog(0x607f96, 9, 58);
 function summitWeather() {
   leafFrame();
   const d = -player.y;
-  const rising = T.MathUtils.smoothstep(d, 505, 945);
-  const clearing = T.MathUtils.smoothstep(d, 2020, 2210);
+  const rising = T.MathUtils.smoothstep(d, 1910, 2480);
+  const clearing = T.MathUtils.smoothstep(d, 3490, 3710);
   // Moving banks of mist open up at bends and at the valley lookout.
   const bank =
     0.5 +
@@ -34,11 +34,11 @@ function summitWeather() {
   floorMat.uniforms.fogRange.value = range;
 }
 for (const [z, side] of [
-  [-996, 1],
-  [-1296, -1],
-  [-1596, 1],
-  [-1860, -1],
-  [-2112, -1],
+  [-2450, 1],
+  [-2720, -1],
+  [-3070, 1],
+  [-3220, -1],
+  [-3480, -1],
 ]) {
   sector(ridge(z), z, () => {
     const x = ridge(z) + side * 13;
@@ -48,20 +48,22 @@ for (const [z, side] of [
       box(x - side * 6, elevation(z) - 0.5, z + s * 4, 0.24, 3.65, 0.24, cream);
   });
 }
-sector(0, -2140, () => {
-  const h = elevation(-2140);
-  // Rings of reeds frame the water, leaving its reflection to the road shader.
+sector(1094, -3710, () => {
+  const h = elevation(-3710);
   for (let k = 0; k < 44; k++) {
     const a = (k * Math.PI) / 22,
-      x = 21 + 13 * Math.cos(a),
-      z = -2132 + 19 * Math.sin(a);
+      x = 1094 + 12 * Math.cos(a),
+      z = -3710 + 18 * Math.sin(a);
+    if (roadGap(x, z) < 5) continue;
     box(x, h, z, 1.7, 0.36 + (k % 3) * 0.15, 2.6, 0x435362);
     if (k % 6 === 0) lantern(x, z, h);
   }
-  for (let i = 0; i < 12; i++) pine(37 + (i % 3), h, -2110 - i * 4, i);
+  for (let i = 0; i < 12; i++) pine(1110 + (i % 3), h, -3690 - i * 4, i);
 });
-sector(0, -2240, () => {
-  const h = elevation(-2240);
+sector(910, -3711, () => {
+  const start = data.length,
+    firstLight = lights.length;
+  const h = elevation(-3711);
   for (let i = -6; i <= 6; i++) {
     if (i !== 0) box(12, h, -2234 + i * 3, 0.18, 1, 0.18, 0x906547);
     if (i % 3 === 0 && i !== 0) lantern(12, -2234 + i * 3, h);
@@ -102,12 +104,22 @@ sector(0, -2240, () => {
   box(0, h, -2261, 28, 1, 0.43, slate);
   for (let i = -3; i <= 3; i++)
     box(i * 4, h + 1, -2261, 0.52, 0.36, 0.44, gold);
+  for (let i = start; i < data.length; i++) {
+    data[i][0] = 919 - data[i][0];
+    data[i][2] -= 1477;
+    data[i][1] += elevation(-3711) - h;
+  }
+  for (let i = firstLight; i < lights.length; i++) {
+    lights[i][0] = 919 - lights[i][0];
+    lights[i][2] -= 1477;
+    lights[i][1] += elevation(-3711) - h;
+  }
 });
 for (const [name, x, z, a] of [
-  ["VILA PINUS", ridge(-1596) + 6, -1596, -1.4],
-  ["TELAGA PUTRI", 6, -2120, -0.6],
-  ["JADAH TEMPE", -7, -2112, 1.25],
-  ["GARDU PANDANG", 11, -2220, -0.7],
+  ["VILA PINUS", ridge(-3070) + 6, -3070, -1.4],
+  ["TLOGO PUTRI", 1084, -3711, -0.6],
+  ["JADAH TEMPE", ridge(-3480) - 8, -3480, 1.25],
+  ["GARDU PANDANG", 912, -3700, -0.7],
 ]) {
   const first = data.length;
   streetBoard(name, x, z, a);

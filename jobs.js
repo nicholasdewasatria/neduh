@@ -9,14 +9,14 @@ const errands = [
     "Helm tertukar",
     [
       [...homeStop.slice(0, 2), "Cek label helm"],
-      [-5, campusZ, "Tukar helm UII"],
+      [campusX - 5, campusZ, "Tukar helm UII"],
     ],
   ],
   [
     "Antar kopi",
     [
       [...coffeeStop.slice(0, 2), "Ambil kopi"],
-      [-5, campusZ, "Antar pesanan"],
+      [campusX - 5, campusZ, "Antar pesanan"],
     ],
     70,
   ],
@@ -54,9 +54,9 @@ const errands = [
   [
     "Jelajah kampus",
     [
-      [-4, campusZ, "Periksa gerbang"],
-      [-17, campusZ - 7, "Cek selasar"],
-      [-35, campusZ + 3, "Cari kubah"],
+      [campusX - 4, campusZ, "Periksa gerbang"],
+      [campusX - 17, campusZ - 7, "Cek selasar"],
+      [campusX - 35, campusZ + 3, "Cari kubah"],
     ],
   ],
   [
@@ -70,15 +70,15 @@ const errands = [
   [
     "Lampu mati",
     [
-      [-7, -684, "Pinjam sekring"],
-      [7, -702, "Perbaiki panel"],
+      [ridge(-1992) - 4, -1992, "Pinjam sekring"],
+      [ridge(-2022) + 4, -2022, "Perbaiki panel"],
     ],
   ],
   [
     "Paket gunung",
     [
       [...homeStop.slice(0, 2), "Ambil paket"],
-      [ridge(-1296) - 4, -1296, "Serahkan ke vila"],
+      [ridge(-2720) - 4, -2720, "Serahkan ke vila"],
     ],
     185,
   ],
@@ -93,8 +93,8 @@ const errands = [
   [
     "Parkir rahasia",
     [
-      [ridge(-996), -996, "Cari jejak ban"],
-      [fork + 18, -1400, "Parkir di lampu biru"],
+      [ridge(-2450), -2450, "Cari jejak ban"],
+      [fork + 18, -2860, "Parkir di lampu biru"],
     ],
   ],
 ];

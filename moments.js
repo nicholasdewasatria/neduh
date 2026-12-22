@@ -123,7 +123,7 @@ function startTable(coffee, side = 1) {
   if (!rest) relax();
   tableMode = coffee ? "coffee" : "meal";
   tableStart = t;
-  const z = coffee ? -548 : -578;
+  const z = coffee ? -1548 : -1578;
   seatView = { x: ridge(z) + 7.49, z: z + side * 0.98 };
   aim = angle = Math.PI / 2 + side * 0.12;
   pitch = -0.42;
@@ -190,7 +190,7 @@ function finaleFrame() {
   const sweep = matchMedia("(prefers-reduced-motion: reduce)").matches
     ? 0.5
     : 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, elapsed / 10));
-  angle = aim = -Math.PI / 2 - 0.28 + sweep * 0.56;
+  angle = aim = Math.PI / 2 - 0.28 + sweep * 0.56;
   pitch = -0.13 - 0.06 * sweep;
   finaleHeight = 1.39 + 2.7 * sweep;
   if (elapsed >= 6) finaleOverlay.classList.add("title");

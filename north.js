@@ -1,5 +1,5 @@
 // Keep the existing city grid and open three streets through its old perimeter.
-const northEnd = 2260;
+
 function northFree(x, z) {
   if (z > 123) {
     if (z > 396) return false;
@@ -11,35 +11,35 @@ function northFree(x, z) {
       );
     return Math.abs(x) < 6.2;
   }
-  if (z < -northEnd || x < -149 || x > 61 || z > 9) return false;
+  if (z < -northEnd || x < -149 || x > (z < -162 ? 1140 : 61) || z > 9)
+    return false;
   const station = stationGround(x, z);
   if (station !== null) return station;
-  if (z < -166) return highRoad(x, z);
+  if (z < -160 && x > -16) return highRoad(x, z);
   if (Math.abs(z + 154) < 9 && x >= -148) return true;
-  if (z < -162) return Math.abs(x) < 6;
+  if (z < -162) return false;
   if (Math.abs(x + 140) < 8 || (Math.abs(z) < 8 && x >= -140 && x < -71))
     return true;
   if (z < -71 && (Math.abs(x) < 6 || Math.abs(x - 52) < 6)) return true;
   return x >= -132 && x <= -105 && z >= -146 && z <= -132;
 }
 function highRoad(x, z) {
-  if (Math.abs(z - campusZ) < 9 && x >= -36 && x < -4)
+  if (Math.abs(z - campusZ) < 9 && x >= campusX - 36 && x < campusX - 4)
     return !solid.some(
       ([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d,
     );
-  if (Math.abs(z + 506) < 3 && x > ridge(-506) - 15 && x < ridge(z))
+  if (Math.abs(z + 1506) < 3 && x > ridge(-1506) - 15 && x < ridge(z))
     return true;
-  if (Math.abs(z + 1400) < 4 && x >= ridge(-1400) && x < ridge(-1400) + 34)
+  if (Math.abs(z + 2860) < 4 && x >= ridge(-2860) && x < ridge(-2860) + 34)
     return true;
-  return Math.abs(x - ridge(z)) < roadWidth(z);
+  return inPlaza(x, z) || roadGap(x, z) < roadWidth(z);
 }
 function northRegion(x, z) {
   if (z > 123) return z < 198 ? 19 : z < 266 ? 20 : 21;
-  if (z < -2190) return 18;
-  if (z < -2050) return 17;
-  if (z < -796) return 16;
+  if (z < -3650) return x < 980 ? 18 : 17;
+  if (z < -2180) return 16;
   if (Math.abs(z - campusZ) < 14) return 9;
-  if (z < -665) return 15;
+  if (z < -2010) return 15;
   if (z < campusZ) return 14;
   if (z < -166) return 22;
   if (x < -71 && z > -119) return 10;
@@ -51,12 +51,12 @@ function northMap(c) {
   c.strokeStyle = "#5c9489";
   c.lineWidth = 10;
   c.fillStyle = "#417674";
-  c.fillRect(-45, campusZ - 11, 40, 22);
+  c.fillRect(campusX - 45, campusZ - 11, 40, 22);
   c.fillStyle = "#77798d";
-  c.fillRect(-37, campusZ - 8, 34, 16);
+  c.fillRect(campusX - 37, campusZ - 8, 34, 16);
   c.fillStyle = "#417674";
-  c.fillRect(-35, campusZ - 1, 25, 2);
-  c.fillRect(ridge(-1400), -1404, 34, 8);
+  c.fillRect(campusX - 35, campusZ - 1, 25, 2);
+  c.fillRect(ridge(-2860), -2864, 34, 8);
   c.beginPath();
   const center = c === mini ? player.y : mapCenter();
   for (
@@ -101,7 +101,7 @@ function streamNorth() {
     }
     if (p.mesh)
       p.mesh.visible =
-        d < (player.y < -810 && player.y > -2040 && fps ? 48 : low ? 62 : 86);
+        d < (player.y < -2350 && player.y > -3500 && fps ? 48 : low ? 62 : 86);
     if (d > 156 && p.mesh) {
       cityGroup.remove(p.mesh);
       p.mesh.dispose();

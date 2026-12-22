@@ -16,8 +16,8 @@
   go.onclick = () => {
     casualRideMode = true;
     $("startTown").click();
-    bikePin.z = -1015;
-    bikePin.x = laneSample(1015);
+    bikePin.z = -2480;
+    bikePin.x = ridge(-2480) - 2;
     startCruise(0, 6.4, true);
   };
   $("venues").append($("switcher"), $("appPanel"));

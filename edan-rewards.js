@@ -80,6 +80,8 @@ function garage() {
 }
 function restorePark() {
   const p = historyBike.park;
+  if (Array.isArray(p) && p[1] < -166 && !free(p[0], p[1]))
+    [p[0], p[1]] = projectOldStop(p[1]);
   if (
     (historyBike.wins || historyBike.medals?.parked) &&
     Array.isArray(p) &&

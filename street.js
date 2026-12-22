@@ -195,8 +195,8 @@ const localWalks = [
   [8.57, 53, 8.57, 68],
   [-6.55, 35, -16, 35],
   [-6.7, 38, -6.7, 44],
-  [-17, campusZ - 5, -9, campusZ - 5],
-  [-22, campusZ + 4, -10, campusZ + 4],
+  [campusX - 17, campusZ - 5, campusX - 9, campusZ - 5],
+  [campusX - 22, campusZ + 4, campusX - 10, campusZ + 4],
   [6.55, -629, 6.55, -617],
   [-6.8, -574, -6.8, -543],
   [6.55, -539, 6.55, -529],
@@ -266,7 +266,7 @@ function pedestrianFrame() {
     const leg = Math.min(1, (trip % 1) * (1 + pause / duration));
     const f = trip < 1 ? leg : 1 - leg;
     const z = p.z + p.dz * f;
-    const x = p.x + p.dx * f + (z < -170 && z > -630 ? ridge(z) : 0);
+    const x = p.x + p.dx * f + (z < -170 && z > -800 ? ridge(z) : 0);
     const phase = leg === 1 ? 0 : Math.sin(f * p.length * 4.6);
     const height = (onPavement(x, z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
     const yaw =

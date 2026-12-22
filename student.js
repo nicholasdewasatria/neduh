@@ -1,17 +1,17 @@
 const studentStops = [
-  [ridge(-506) - 13, -506, "Kostan Ungu"],
-  [ridge(-548) + 4, -548, "Kopi & Roti"],
-  [ridge(-578) + 4, -578, "Ayam Rempah"],
+  [ridge(-1506) - 13, -1506, "Kostan Ungu"],
+  [ridge(-1548) + 4, -1548, "Kopi & Roti"],
+  [ridge(-1578) + 4, -1578, "Ayam Rempah"],
 ];
 const pumps = [
   [-134, -115, "SPBU Magelang"],
   [-32, -160, "SPBU Ring Road"],
-  [ridge(-600) + 4, -600, "SPBU Jakal"],
-  [7, -702, "SPBU Pakem"],
+  [ridge(-1524) + 4, -1524, "SPBU Jakal"],
+  [ridge(-2022) + 4, -2022, "SPBU Pakem"],
 ];
-landmark(ridge(-506) - 14, -506, (g) => {
-  const x = ridge(-506),
-    z = -506;
+landmark(ridge(-1506) - 14, -1506, (g) => {
+  const x = ridge(-1506),
+    z = -1506;
   box(x - 12, 0, z, 15, 0.08, 5.9, 0x545065);
   // Hollow room 07, seen from the bed through the front window.
   box(x - 18, 3.2, z, 6, 3.4, 14, 0x9167ba);

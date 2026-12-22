@@ -34,6 +34,12 @@ for (const name of ["2.5D", "3D"]) {
             .replace(
               "// LANDMARKS",
               () =>
+                read("jakal.js").replace("JAKAL_DATA", () =>
+                  read("jakal.json"),
+                ) +
+                "\n" +
+                read("corridor.js") +
+                "\n" +
                 read("landmarks.js") +
                 "\n" +
                 read("platform.js").replace("PA_CLIPS", () =>

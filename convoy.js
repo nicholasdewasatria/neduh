@@ -115,7 +115,8 @@ function convoyFrame(dt) {
     const z = car.origin;
     if (
       z > -69 ||
-      z < -2080 ||
+      z < -3280 ||
+      (z < -2070 && z > -2160) ||
       Math.abs(z - player.y) > 61 ||
       (player.y < -800 && ["bus", "rescue", "duo"].includes(kind))
     ) {
@@ -157,10 +158,10 @@ cityGroup.add(parkedCourier);
 const pedestrianSites = [
   [0, -36, 1],
   [-117, -138, 1],
-  [0, -738, -1],
+  [0, -2131, 1],
   ...wayside,
   ...hillStalls.map(({ z, s }) => [0, z, s]),
-  [0, -2112, -1],
+  [0, -3480, -1],
 ];
 function footTraffic() {
   animateStall();

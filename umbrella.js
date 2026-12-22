@@ -95,7 +95,11 @@ function drawUmbrella() {
       (W < H
         ? 0.7 +
           0.23 *
-            clamp(1 - Math.hypot(player.x - 5, player.y - campusZ) / 5, 0, 1)
+            clamp(
+              1 - Math.hypot(player.x - campusX - 5, player.y - campusZ) / 5,
+              0,
+              1,
+            )
         : 0.84) +
     0.012 * stride;
   grip.rotation.z = 0.076;
