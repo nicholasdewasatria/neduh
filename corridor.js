@@ -49,6 +49,44 @@ function traceRoad(points) {
     }
   }
 }
+// Short approaches at mapped intersections. Keep their ends inside the nav strip.
+roadsNorth.push(
+  [
+    [ridge(-1357), -1357],
+    [712, -1353],
+    [741, -1343],
+  ],
+  [
+    [779, -1539],
+    [803, -1551],
+    [812, -1555],
+  ],
+  [
+    [789, -1714],
+    [807, -1709],
+    [829, -1705],
+  ],
+  [
+    [789, -1714],
+    [749, -1720],
+  ],
+  [
+    [749, -2139],
+    [721, -2151],
+  ],
+  [
+    [782, -2092],
+    [821, -2083],
+  ],
+  [
+    [932, -3152],
+    [898, -3178],
+  ],
+  [
+    [966, -3501],
+    [927, -3505],
+  ],
+);
 for (const line of roadsNorth) traceRoad(line);
 function roadGap(x, z) {
   const d = Math.round(-z),

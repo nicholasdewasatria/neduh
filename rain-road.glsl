@@ -70,6 +70,7 @@ void main(){
 
     float verge=smoothstep(road.y-.15,road.y,side);
     if((abs(p.x-910.)<10.&&abs(d-3711.)<13.)||(abs(p.x-1078.)<8.&&abs(d-3716.)<7.))verge=0.;
+    if(abs(d-1642.)<6.&&p.x>776.&&p.x<road.x)verge=0.;
     if(abs(p.y+2860.)<4.&&p.x>road.x&&p.x<road.x+35.)verge=0.;
     bool shops=abs(p.y+270.)<25.||abs(p.y+370.)<25.||abs(p.y+520.)<55.||(p.x>0.&&abs(p.y+645.)<20.);
     float stripe=abs(side-road.y+.48);
@@ -88,7 +89,7 @@ void main(){
  if(shore<1.)c=vec3(.03,.16,.19)+light*.55+wave*.09+ripple*.46;
  }
  if(p.y < -3680.){
-   float pond=length((p-vec2(1094.,-3710.))/vec2(13.,19.));
+   float pond=length((p-vec2(1099.,-3704.))/vec2(13.,17.));
    if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
   }
   if(street&&haze>0.){

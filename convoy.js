@@ -230,7 +230,7 @@ for (let i = 0; i < 9; i++)
 let lastService = -1;
 function animateStall() {
   service.visible = false;
-  if (player.y > -608 || player.y < -2098 || eventMode !== 2) return;
+  if (player.y > -608 || player.y < -3220 || eventMode !== 2) return;
   const p = hillStalls.find(
     (site) => Math.abs(site.z - player.y) < (low ? 22 : 37),
   );

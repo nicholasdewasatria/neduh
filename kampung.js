@@ -71,7 +71,11 @@ function jakalBlock(z, s, i) {
     );
   }
 }
-for (let start of [250, 350, 470, 530, 630]) {
+const shopRuns = [
+  250, 350, 470, 530, 630, 710, 810, 910, 1000, 1060, 1190, 1290, 1370, 1430,
+  1600, 1730, 1850, 1910,
+];
+for (let start of shopRuns) {
   sector(
     ridge(-start - 24),
     -start - 24,
@@ -79,6 +83,12 @@ for (let start of [250, 350, 470, 530, 630]) {
       for (let i = 0; i < 5; i++) {
         const z = -start - 10 * i;
         for (const s of [-1, 1]) {
+          if (
+            Math.abs(z - campusZ) < 18 ||
+            nearStall(z, s, 10) ||
+            [-5, 0, 5].some((d) => roadGap(ridge(z) + s * 10, z + d) < 6.6)
+          )
+            continue;
           const n = start / 10 + i + (s === 1 ? 5 : 0);
           if (s < 0 && (Math.abs(z + 1506) < 12 || start === 630)) continue;
           if (s > 0 && start === 630 && i === 4) continue;
@@ -102,10 +112,12 @@ for (let start of [250, 350, 470, 530, 630]) {
   );
 }
 // Add lamp halos to the existing glow buffer once, outside the streaming callbacks.
-for (let i = 192; i < 2180; i += 24) {
+for (let i = 192; i < 3490; i += 24) {
   if (Math.abs(i + campusZ) < 18 || Math.abs(i - 1524) < 9 || i === 696)
     continue;
   const s = i % 48 ? 1 : -1;
+  if ((i > 2060 && i < 2165) || roadGap(ridge(-i) + s * 6.48, -i) < 5.8)
+    continue;
   shine(
     ridge(-i) + s * (roadWidth(-i) + 0.68),
     elevation(-i) + 4.44,
@@ -129,6 +141,7 @@ for (let start = 2176; start < 3456; start += 48) {
           if ([3316, 2450, 2720, 3070, 3220].some((v) => Math.abs(z + v) < 8))
             continue;
           const x = ridge(z) + s * (8.92 + Math.sin(i * 4));
+          if (roadGap(x, z) < 7.2) continue;
           box(
             x,
             y - 0.45,

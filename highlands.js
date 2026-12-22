@@ -81,11 +81,12 @@ for (let start = 168; start < northEnd; start += 48) {
           w = roadWidth(z);
         for (const s of [-1, 1]) {
           if (
-            i < 870 &&
-            ((i > 245 && i < 303) ||
-              (i > 345 && i < 403) ||
-              (i > 465 && i < 590) ||
-              [228, 324, 1525, 612, 3316].some((u) => Math.abs(i - u) < 9))
+            shopRuns.some((start) => i >= start - 5 && i <= start + 45) ||
+            (i < 870 &&
+              ((i > 245 && i < 303) ||
+                (i > 345 && i < 403) ||
+                (i > 465 && i < 590) ||
+                [228, 324, 1525, 612, 3316].some((u) => Math.abs(i - u) < 9)))
           )
             continue;
           if (
@@ -102,7 +103,7 @@ for (let start = 168; start < northEnd; start += 48) {
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (
             i >= 3490 ||
-            (i > 2060 && i < 2165) ||
+            (i > 2040 && i < 2165) ||
             Math.abs(i - 2022) < 15 ||
             (i > 1486 && i < 1590)
           )
@@ -112,7 +113,7 @@ for (let start = 168; start < northEnd; start += 48) {
             [2450, 2720, 3070, 3220, 3480].some((d) => Math.abs(i - d) < 14)
           )
             continue;
-          if (i > 800 && index % 3 === 0) {
+          if (i > 800 && index % 3 === 0 && roadGap(x + s * 5.92, z) > 5.55) {
             box(x + s * 5.92, y - 0.23, z, 0.19, 1, 0.19, cream);
             box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
           }
@@ -139,6 +140,7 @@ for (let start = 168; start < northEnd; start += 48) {
         }
         if (
           i % 24 === 0 &&
+          roadGap(x + (i % 48 ? 1 : -1) * (w + 0.68), z) > 5.8 &&
           i < 3490 &&
           (i < 2060 || i > 2165) &&
           i !== 1512 &&

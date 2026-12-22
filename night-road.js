@@ -97,6 +97,7 @@ const nightStops = [
   [ridge(-2450) + 4, -2450, "Pos Pinus", "Pesan susu jahe"],
   [ridge(-3070) + 4, -3070, "Vila Pinus", "Menginap sampai pukul 01.00"],
   [ridge(-3480) - 4, -3480, "Jadah tempe", "Pesan jadah hangat"],
+  [1078, -3716, "Tlogo Putri", "Lihat telaga"],
   [910, -3711, "Gardu Pandang", "Duduk melihat kota"],
   [ridge(-2860) + 27, -2860, "Warung Bulan", "Duduk di tepi danau"],
 ];
@@ -142,7 +143,10 @@ function visitStop(stop, skip = false) {
 
   if (z === -3070) timeOffset = (timeOffset + 1500 - nightMinutes()) % 1440;
   if (!fps || third) perspective(true, false);
-  if (z === -3711) {
+  if (z === -3716) {
+    aim = angle = -1.1;
+    pitch = -0.13;
+  } else if (z === -3711) {
     aim = angle = Math.PI / 2;
     pitch = -0.18;
   } else {

@@ -14,7 +14,7 @@ const wayside = [
   [0, -1578, 1, "AYAM REMPAH", 0xc53839],
   [0, -1805, 1, "JAGUNG BAKAR", 0xb6443a],
   [0, -612, -1, "POS RONDA", 0x216b51],
-  [0, -3316, 1, "RETRIBUSI", 0x217a69],
+
   [0, -2450, 1, "SUSU JAHE", 0xab4837],
   [0, -2720, -1, "WISMA", 0x25374c],
   [0, -3070, 1, "VILA PINUS", 0x327b74],
@@ -28,7 +28,7 @@ for (const [base, z, s, name, color] of wayside) {
     x,
     z,
     () => {
-      if ([228, 1805, 612, 3316].includes(-z)) cabin(x + 6 * s, z, 0x605062);
+      if ([228, 1805, 612].includes(-z)) cabin(x + 6 * s, z, 0x605062);
       const day = z > -800;
       box(x + 1.3 * s, y + 2.63, z, 3.2, 0.19, 5.3, color);
       box(x + 0.3 * s, y + 2.46, z, 0.19, 0.12, 4.9, day ? lamp : gold);
