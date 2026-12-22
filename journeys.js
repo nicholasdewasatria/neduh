@@ -73,7 +73,10 @@ const routesNorth = {
     "Turun Gunung",
     "Dari gardu ke Tugu tanpa benturan.",
     [
-      ...climb.slice(0, -1).reverse(),
+      ...climb
+        .slice(0, -1)
+        .reverse()
+        .map((p) => (p[2] === "Labasan" ? [784, -2093, "Terminal Pakem"] : p)),
       [0, -154, "Jakal"],
       [0, -35, "Jakal Bawah"],
       [0, -8, "Tugu", true],
@@ -181,6 +184,28 @@ function startJourney(id) {
 const guideRider = blueRider.clone();
 cityGroup.add(guideRider);
 guideRider.visible = false;
+// Follow the road between gates, including east-west legs and returning bends.
+// Rebuild only on a new gate or when the rider has left the suggested path.
+function journeyLine(r, x, z) {
+  if (z > -161 || player.y > -160) return null;
+  if (r.leg !== r.index || (!r.route?.length && t >= r.retryAt)) {
+    r.leg = r.index;
+    r.route = (r.id === "fog" ? findRoad : motorRoute)(x, z);
+    r.retryAt = t + 2;
+  }
+  const line = r.route;
+  for (let i = line.length - 1; i >= Math.max(0, line.length - 12); i--) {
+    if (distanceTo(line[i]) < 1.8) {
+      line.length = i;
+      break;
+    }
+  }
+  if (line.length && distanceTo(line.at(-1)) > 7 && t >= r.retryAt) {
+    r.leg = -1;
+    return null;
+  }
+  return line.length ? line : null;
+}
 function journeyTick(dt) {
   const r = runBike,
     [x, z, name, stop] = r.gates[r.index];
@@ -202,9 +227,9 @@ function journeyTick(dt) {
   waypoint.circle.position.set(x, high + 0.09, z);
   waypoint.sprite.position.set(x, high + 2.5 + Math.sin(t * 3) * 0.16, z);
   waypoint.circle.rotation.x = -Math.PI / 2 + grade(z);
-  const road = z < -165 && player.y < -165 && Math.abs(z - player.y) > 13;
-  const front = road ? player.y + Math.sign(z - player.y) * 12 : z;
-  const targetX = road ? ridge(front) : x;
+
+  const line = journeyLine(r, x, z);
+  const [targetX, front] = line?.at(-Math.min(11, line.length)) || [x, z];
   if (r.id === "fog") {
     guideRider.visible = true;
     guideRider.position.set(targetX, elevation(front) + 0.1, front);

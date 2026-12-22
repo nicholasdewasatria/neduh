@@ -92,7 +92,13 @@ for (let row = 0; row < rows; row++) {
   const z = wz(row * cols);
   for (let col = 1; col < cols - 1; col++) {
     const x = col + offsets[row];
-    if (z < -175 && Math.abs(x - ridge(z)) > 50 && z > -3480) continue;
+    if (
+      z < -175 &&
+      Math.abs(x - ridge(z)) > 50 &&
+      z > -3480 &&
+      roadGap(x, z) > 6
+    )
+      continue;
     if (free(x, z)) {
       grid[row * cols + col] = 1;
       openCells++;
@@ -132,6 +138,16 @@ function gridPath(x, z, mask, origin) {
     mask === laneGrid && Math.abs(z - wz(start)) > 22
       ? Math.sign(z - wz(start))
       : 0;
+  // Through rides follow Labasan uphill and the shorter terminal road downhill.
+  // Never restrict a trip starting or ending in the junction itself.
+  const pakem =
+    mask !== laneGrid
+      ? 0
+      : wz(start) > -2083 && z <= -2130
+        ? -1
+        : wz(start) <= -2130 && z > -2083
+          ? 1
+          : 0;
   back.fill(0);
   back[start] = 1;
   frontier[0] = start;
@@ -149,6 +165,8 @@ function gridPath(x, z, mask, origin) {
     for (const [dx, dy] of roadSteps) {
       let j = gridStep(k, dx, dy);
       if (!mask[j] || back[j] !== 0) continue;
+      if (pakem && wz(j) === -2106 && (pakem < 0 ? wx(j) > 770 : wx(j) < 770))
+        continue;
       if (
         crossing &&
         Math.abs(wz(j)) < 12 &&

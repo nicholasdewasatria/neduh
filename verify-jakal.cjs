@@ -1,9 +1,18 @@
 const fs = require("fs"),
   assert = require("node:assert/strict");
-const { roadsNorth, roadProfile, sampleRoad } = new Function(
+const {
+  roadsNorth,
+  roadProfile,
+  sampleRoad,
+  roadGap,
+  roadWidth,
+  projectOldStop,
+} = new Function(
   "JAKAL_DATA",
   fs.readFileSync("jakal.js", "utf8") +
-    ";return {roadsNorth,roadProfile,sampleRoad}",
+    "\n" +
+    fs.readFileSync("corridor.js", "utf8") +
+    "\nreturn {roadsNorth,roadProfile,sampleRoad,roadGap,roadWidth,projectOldStop}",
 )(require("./jakal.json"));
 for (const [i, goal] of [
   [1, 4111],
@@ -17,3 +26,16 @@ for (const [i, goal] of [
   assert.deepEqual(sampleRoad(path, length), roadsNorth[i].at(-1));
   console.log(i === 1 ? "Gardu" : "Tlogo", Math.round(length), "m");
 }
+
+for (const road of roadsNorth) {
+  for (const [x, z] of roadProfile(road)) {
+    assert.ok(roadGap(x, z) < 1, "Road raster missing at " + [x, z]);
+  }
+}
+for (const z of [
+  -166, -324, -506, -548, -578, -600, -738, -996, -1400, -1596, -2140, -2234,
+]) {
+  const [x, v] = projectOldStop(z);
+  assert.ok(roadGap(x, v) < roadWidth(v), "Unreachable saved position at " + z);
+}
+console.log("Road raster and migrated stops OK");

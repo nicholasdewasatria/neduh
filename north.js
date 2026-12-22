@@ -57,15 +57,7 @@ function northMap(c) {
   c.fillStyle = "#417674";
   c.fillRect(campusX - 35, campusZ - 1, 25, 2);
   c.fillRect(ridge(-2860), -2864, 34, 8);
-  c.beginPath();
-  const center = c === mini ? player.y : mapCenter();
-  for (
-    let z = Math.min(-159, Math.ceil(center + 175));
-    z >= Math.max(-northEnd, center - 175);
-    z -= 3
-  )
-    c.lineTo(ridge(z), z);
-  c.stroke();
+  c.stroke(jakalMap);
   c.fillStyle = "#536b8b";
   c.fillRect(-6, 123, 12, 272);
   c.fillRect(-15, 198, 30, 64);

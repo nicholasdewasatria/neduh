@@ -54,17 +54,18 @@ function cruiseMenu() {
   const wrap = document.createElement("details");
   wrap.id = "cruiseOptions";
   wrap.innerHTML =
-    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><p id="departFrom"></p><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Kontrol memudar otomatis. Ketuk layar untuk menampilkannya lagi.</p>';
+    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><label>Berangkat<select id="departFrom"><option value="resume">Posisi EDAN</option><option value="city">Tugu Jogja</option><option value="jakal">Kentungan</option></select></label><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Kontrol memudar otomatis. Ketuk layar untuk menampilkannya lagi.</p>';
   $("mount").after(wrap);
   rideDestinations.forEach(([name], i) =>
     $("rideDest").add(new Option(name, i)),
   );
   const refresh = () => {
-    $("departFrom").textContent = canResume(
-      rideDestinations[+$("rideDest").value][1],
-    )
-      ? "Lanjut dari posisi EDAN"
-      : "Berangkat dari Tugu Jogja";
+    const menu = $("departFrom"),
+      end = rideDestinations[+$("rideDest").value][1];
+    menu.options[0].disabled = !canResume(end);
+    menu.options[2].disabled = end <= 154;
+    if (menu.selectedIndex === -1 || menu.options[menu.selectedIndex].disabled)
+      menu.value = "city";
   };
   $("rideDest").onchange = refresh;
   refresh();
@@ -73,6 +74,7 @@ function cruiseMenu() {
       +$("rideDest").value,
       +$("paceBike").value,
       $("cruiseCam").value === "third",
+      $("departFrom").value,
     );
 }
 // Use travelled metres, rather than latitude, to follow both switchbacks
@@ -102,7 +104,23 @@ function cruiseRoad(end) {
         );
       return [x + (shift * (bz - az)) / len, z - (shift * (bx - ax)) / len];
     });
-    const line = roadProfile(roundBends(stem).concat(lane));
+    // Filter the lane once, by distance. The kernel tapers at each end
+    // and across the short U-turns, where the steering would otherwise snap.
+    const base = roadProfile(roundBends(stem).concat(lane));
+    const line = roadProfile(
+      base.map(([x, z, d]) => {
+        const span = Math.min(3.8, d, base.at(-1)[2] - d);
+        if (d < 28 || span < 0.05) return [x, z];
+        const [a, b] = sampleRoad(base, d - span),
+          [u, v] = sampleRoad(base, d + span);
+        const [k, l] = sampleRoad(base, d - span * 0.5),
+          [m, n] = sampleRoad(base, d + span * 0.5);
+        return [
+          (a + u + 2 * (k + m) + 3 * x) / 9,
+          (b + v + 2 * (l + n) + 3 * z) / 9,
+        ];
+      }),
+    );
     routeCache = { line, branch };
   }
   return routeCache.line;
@@ -154,9 +172,14 @@ function laneYaw(c, d) {
   return Math.atan2(u - a, v - b);
 }
 const yawDelta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-function startCruise(i, pace, follow) {
+function startCruise(i, pace, follow, departure = "resume") {
   const [name, end, side] = rideDestinations[i];
   const plan = cruisePlan(end, side);
+  if (departure === "city") plan.start = 0;
+  if (departure === "jakal" && end > 154) {
+    plan.start = nearestDistance(plan.line, 0, -154).d;
+    [bikePin.x, bikePin.z] = sampleRoad(plan.line, plan.start);
+  }
   const { line, start, finish, target } = plan;
   const [x, z] = sampleRoad(line, start),
     [u, v] = sampleRoad(line, finish);
@@ -213,11 +236,15 @@ function ambientDrive(dt) {
   const c = cruise;
   if (c.guided) return guidedDrive(c, dt);
   const remaining = c.finish - c.d;
-  const curve = Math.abs(
-    yawDelta(laneYaw(c, Math.min(c.finish, c.d + 8)) - laneYaw(c, c.d)),
-  );
+  const local = laneYaw(c, c.d),
+    ahead = laneYaw(c, Math.min(c.finish, c.d + 4));
+  const curve =
+    Math.abs(yawDelta(ahead - local)) +
+    Math.abs(yawDelta(laneYaw(c, Math.min(c.finish, c.d + 8)) - ahead));
+  const curvature = Math.abs(yawDelta(ahead - laneYaw(c, c.d - 2))) / 6;
   let target = Math.min(
     c.pace / (1 + curve * 0.58),
+    Math.sqrt(3.7 / Math.max(0.01, curvature)),
     Math.sqrt(Math.max(0, 4 * remaining)),
     player.y > -14 ? 4.45 : 12,
   );
@@ -286,11 +313,16 @@ function ambientDrive(dt) {
   c.d = next;
   player.x = bikePin.x = x;
   player.y = bikePin.z = z;
-  bikeYaw = heading = bikeYaw + yawDelta(yaw - bikeYaw);
+  bikeYaw = heading =
+    bikeYaw + clamp(yawDelta(yaw - bikeYaw), -1.48 * dt, 1.48 * dt);
   rollBike += (speedBike * dt) / 0.3;
   if (!lookDrag && !rearView && !keys.b && t > rideLookUntil) {
     const look = laneYaw(c, Math.min(c.finish, next + 1.7)) + Math.PI - aim;
-    aim += Math.atan2(Math.sin(look), Math.cos(look)) * (1 - Math.exp(-dt * 5));
+    aim += clamp(
+      yawDelta(look) * (1 - Math.exp(-dt * 4.5)),
+      -1.22 * dt,
+      1.22 * dt,
+    );
     pitch += ((third ? -0.18 : -0.09) - pitch) * (1 - Math.exp(-dt * 2.2));
   }
   if (speedBike > 0.02) mirrorTick = -1;

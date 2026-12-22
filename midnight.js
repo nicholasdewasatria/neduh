@@ -112,17 +112,12 @@ function rideMap(c) {
   c.beginPath();
   c.moveTo(player.x, player.y);
   const gates = runBike.gates || circuit;
-  if (
-    runBike.id &&
-    player.y < -165 &&
-    Math.abs(player.y - gates[runBike.index][1]) > 18
-  ) {
-    const side = Math.sign(gates[runBike.index][1] - player.y);
-    for (let i = 1; i < 60; i += 3) {
-      const z = player.y + side * i;
-      c.lineTo(ridge(z), z);
-    }
-  } else
+  if (runBike.id && runBike.leg === runBike.index && runBike.route?.length) {
+    const line = runBike.route;
+    for (let i = line.length - 1; i >= 0; i -= 2) c.lineTo(...line[i]);
+    c.lineTo(...line[0]);
+  } else if (runBike.id) c.lineTo(...gates[runBike.index].slice(0, 2));
+  else
     for (let i = runBike.index; i < gates.length; i++)
       c.lineTo(gates[i][0], gates[i][1]);
   c.stroke();

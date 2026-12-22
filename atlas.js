@@ -385,6 +385,12 @@ spots.push(
   ...studentStops.map(([x, z, n]) => [x, z, n, "Singgah", "Singgah di " + n]),
 );
 let northPage = 0;
+function pageX() {
+  if (northPage < 1) return 0;
+  if (northPage === 1) return -44;
+  if (northPage === mapPages - 1) return 998;
+  return ridge(mapCenter());
+}
 function mapCenter() {
   return northPage === -1
     ? 258
@@ -406,12 +412,12 @@ tours.push(
   ["Jombor", -140, -150, -Math.PI / 2, 0, "#90cbff"],
 );
 tours.push(
-  ["Jakal Atas", Math.round(ridge(-310)), -310, 0, 0, "#8dfccc"],
+  ["Jakal Atas", Math.round(ridge(-1714)), -1714, 0, 0, "#8dfccc"],
   ["Pakem", 791, -2131, 0, 0, "#f7dd90"],
 );
 tours.push(
   ["Vila Pinus", Math.round(ridge(-3070)) + 4, -3070, -1.57, 0.08, "#e7bcfa"],
-  ["Tlogo Putri", 1078, -3716, -1.57, -0.13, "#8bdaff"],
+  ["Tlogo Putri", 1078, -3716, -1.1, -0.13, "#8bdaff"],
   ["Gardu", 910, -3711, 1.57, -0.18, "#ffcd70"],
 );
 tours.push(
@@ -427,11 +433,11 @@ const tourLabels = [
   [-48, 17],
   [-112, -125],
   [-140, -169],
-  [0, -310],
-  [0, -703],
-  [0, -3070],
-  [0, -3716],
-  [0, -3711],
+  [ridge(-1714), -1714],
+  [791, -2131],
+  [ridge(-3070), -3070],
+  [1078, -3716],
+  [910, -3711],
   [0, 164],
   [0, 216],
   [0, 392],
@@ -475,7 +481,7 @@ function paintMap(c, big) {
   const width = c.canvas.width,
     height = c.canvas.height;
   const unit = big ? (northPage ? width / 244 : width / 160) : 2.45;
-  const x0 = big ? (northPage ? -44 : 0) : player.x,
+  const x0 = big ? pageX() : player.x,
     z0 = big ? mapCenter() : player.y;
   c.save();
   c.fillStyle = "#0b112a";
@@ -666,7 +672,7 @@ function walkingAtlas() {
   atlas.onclick = (e) => {
     const r = atlas.getBoundingClientRect();
     const mx =
-      (northPage ? -44 : 0) +
+      pageX() +
       ((e.clientX - r.left) / r.width - 0.5) * (northPage ? 244 : 160);
     const mz =
       mapCenter() +
