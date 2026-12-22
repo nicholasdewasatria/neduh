@@ -334,7 +334,7 @@ function parkBike() {
   for (const side of [-1, 1]) {
     const x = bikePin.x + side * Math.cos(bikeYaw) * 1.15,
       z = bikePin.z - side * Math.sin(bikeYaw) * 1.15;
-    if (free(x, z)) {
+    if (free(x, z) && !livingBlocks(x, z)) {
       player.x = x;
       player.y = z;
       break;
@@ -422,7 +422,7 @@ function drive(dt) {
       const moveAside = (offset < 0 ? -1 : 1) * (0.86 - Math.abs(offset));
       const dx = side === "x" ? moveAside : 0,
         dz = side === "z" ? moveAside : 0;
-      if (free(x + dx, z + dz)) {
+      if (free(x + dx, z + dz) && !livingBlocks(x + dx, z + dz)) {
         player.x = bikePin.x = x + dx;
         player.y = bikePin.z = z + dz;
         speedBike *= 0.7;

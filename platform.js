@@ -1,5 +1,42 @@
-// Platform 1 lies behind the historic eastern entrance. Keep the canopy separate
-// so that the overhead view can see the people and platform furniture.
+// World-space limits sit inside the two covered entrances. The train,
+// crossing signals and collision tests all use the same stretch of track.
+const railCrossing = {
+  west: -8.25,
+  east: 10.35,
+  z: 29.06,
+  gate: 3.4,
+  stop: 6.1,
+};
+const stationTrack = { west: -44.4, east: -19.6 };
+landmark(0, railCrossing.z, () => {
+  const { west, east, z, gate } = railCrossing;
+  for (const sign of [-1, 1]) {
+    const x = sign < 0 ? west : east;
+    const mid = x + sign * 0.12;
+    // Deep recesses hide the clipped ends from riders and overhead cameras.
+    box(x + sign * 0.32, 0.02, z, 0.26, 4.48, 3.82, 0x0a1021);
+    for (const k of [-1, 1]) {
+      box(mid, 0.02, z + k * 1.81, 1.38, 4.59, 0.26, 0x304155);
+      box(mid, 0.04, z + k * 1.98, 1.52, 1.21, 0.13, 0x9c846b);
+      box(mid, 4.51, z + k * 1.98, 1.6, 0.16, 0.14, gold);
+    }
+    box(mid, 4.25, z, 1.54, 0.46, 4.03, 0x253847);
+    box(x - sign * 0.68, 4.29, z, 0.09, 0.13, 3.31, lamp);
+    barrier(mid, z, 1.38, 3.94);
+    const postX = sign * 5.72;
+    box(postX, 0, z + sign * gate, 0.22, 1.76, 0.22, ink);
+    box(postX, 1.68, z + sign * gate, 0.48, 0.39, 0.31, 0x4d2732);
+    barrier(postX, z + sign * gate, 0.23, 0.23);
+    for (const [a, b, h] of [
+      [west, -6, 0.2],
+      [-6, 6, 0.014],
+      [6, east, 0.2],
+    ]) {
+      box((a + b) / 2, h, z + sign * 0.79, b - a, 0.05, 0.11, 0xb0b4ce);
+    }
+  }
+});
+// Hide the canopy separately so the overhead view can see platform furniture.
 let stationRoof;
 landmark(-31, 35, (g) => {
   const teal = 0x174350,
@@ -33,7 +70,12 @@ landmark(-31, 35, (g) => {
   }
   barrier(-32, 25.8, 26, 0.46);
   for (const x of [-44.65, -19.35]) {
-    box(x, 0.2, 29, 0.52, 4.6, 3.96, ink);
+    box(x, 0.2, 29, 0.45, 4.6, 3.96, ink);
+    const mouth = x < -32 ? -44 : -20;
+    for (const k of [-1, 1])
+      box(mouth, 0.2, 29.06 + k * 1.75, 1.51, 4.3, 0.21, teal);
+    box(mouth, 4.21, 29.06, 1.51, 0.6, 3.7, teal);
+    box(mouth, 4.27, 29.06, 1.6, 0.1, 2.9, lamp);
     box(x, 4.8, 29, 0.65, 0.58, 4.46, teal);
   }
   for (const x of [-43, -37, -29, -21]) {
@@ -175,7 +217,7 @@ platformSpots.push(
     "Sebuah tangan melambai dari balik kaca.",
     0,
   ],
-  [-24, 39, "Kotak pos", "Kirim kartu pos", "Kartu pos terkirim.", Math.PI],
+  [-24, 40, "Kotak pos", "Kirim kartu pos", "Kartu pos terkirim.", Math.PI],
 );
 const railMemory = new Map();
 const seenRail = (n) => found.has(spots.indexOf(platformSpots[n]));
@@ -382,7 +424,8 @@ function displayDeparture() {
   departureBoard.needsUpdate = true;
 }
 const doorCenters = [-37.7, -26.3];
-const sliding = new Map();
+const sliding = new Map(),
+  stepsRail = new Set();
 for (const center of doorCenters) {
   const z = 29.06;
   box(center, 0.53, z, 11.22, 0.54, 2.75, 0x24304a);
@@ -421,6 +464,8 @@ for (const center of doorCenters) {
   }
   box(center, 3.17, 30.32, 1.39, 0.36, 0.18, 0x142641);
   box(center, 3.27, 30.43, 1.1, 0.12, 0.07, gold);
+  stepsRail.add(data.length);
+  stepsRail.add(data.length + 1);
   box(center, 0.65, 30.48, 1.45, 0.16, 0.68, slate);
   box(center, 0.39, 30.76, 1.45, 0.14, 0.57, cream);
 }
@@ -429,6 +474,11 @@ box(-20.8, 1, 29.06, 0.6, 2.51, 2.68, cream);
 box(-20.43, 1.83, 29.06, 0.26, 1.32, 2.38, 0x16304c);
 box(-20.45, 0.68, 29.06, 0.41, 0.8, 2.69, 0xe6411b);
 for (const z of [28.16, 29.96]) box(-20.2, 1.13, z, 0.12, 0.32, 0.42, lamp);
+// The road faces the back of the platform train. Give it matching doors and windows.
+for (const [x, y, z, w, h, d, c] of data.slice()) {
+  if (z >= 30.3 && d < 0.35)
+    box(x, y - h / 2, 2 * railCrossing.z - z - 0.07, w, h, d, c);
+}
 const coachParts = data;
 const express = batch(railGroup);
 express.frustumCulled = false;
@@ -439,16 +489,28 @@ function rollTrain(offset, door) {
   if (!express.visible || (offset === lastOffset && door === lastDoor)) return;
   lastOffset = offset;
   lastDoor = door;
+  positionCoaches(express, stationTrack, offset, door);
+}
+function positionCoaches(mesh, bounds, offset, door) {
   for (let i = 0; i < coachParts.length; i++) {
     const [x, y, z, w, h, d] = coachParts[i];
     const u = x + offset + (sliding.get(i) || 0) * door * 0.695;
-    const a = Math.max(-44.45, u - w / 2),
-      b = Math.min(-19.65, u + w / 2);
-    if (b <= a) m.makeScale(0, 0, 0);
-    else m.makeScale(b - a, h, d).setPosition((a + b) / 2, y, z);
-    express.setMatrixAt(i, m);
+    const a = Math.max(bounds.west, u - w / 2),
+      b = Math.min(bounds.east, u + w / 2);
+    if (b <= a || (stepsRail.has(i) && !door)) m.makeScale(0, 0, 0);
+    else {
+      const step = stepsRail.has(i);
+      const face = sliding.has(i) ? door * 0.28 : 0;
+      const depth = step ? d * door : d;
+      m.makeScale(b - a, h, depth).setPosition(
+        (a + b) / 2,
+        y,
+        z + face - (d - depth) / 2,
+      );
+    }
+    mesh.setMatrixAt(i, m);
   }
-  express.instanceMatrix.needsUpdate = true;
+  mesh.instanceMatrix.needsUpdate = true;
 }
 function platformFrame(dt) {
   railGroup.visible =

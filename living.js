@@ -178,7 +178,8 @@ function livingFrame(dt, allowed) {
     return dropLiving();
   const y = elevation(e.z);
   livingRoot.position.set(e.x, y, e.z);
-  livingMark.sprite.visible = livingMark.circle.visible = d < 46;
+  livingMark.sprite.visible = livingMark.circle.visible =
+    d < 46 && !crossingClosed();
   livingMark.sprite.position.set(
     e.x,
     y + (e.def.height || 2.65) + 0.1 * Math.sin(t * 2),
@@ -437,9 +438,9 @@ function livingBlocks(x, z) {
   const e = living;
   if (e.def.id === "rail" && e.bell != null)
     return (
-      Math.abs(x) < 7 &&
-      Math.abs(z - e.z) < 5.2 &&
-      Math.abs(z - e.z) < Math.abs(player.y - e.z)
+      betweenPortals(x, z, mounted ? 5.2 : 4.45) &&
+      (!betweenPortals(player.x, player.y, mounted ? 5.2 : 4.45) ||
+        Math.abs(z - e.z) < Math.abs(player.y - e.z))
     );
   if (e.def.id === "tree")
     return (
@@ -507,23 +508,45 @@ registerLiving(
   [-842, -1150, -1740].map((z) => [ridge(z) - 2.3, z]),
 );
 
-// Use the station coach layout, but a separate static batch so no train matrices are rewritten.
-for (const [x, y, z, w, h, d, c] of coachParts)
-  box(x + 32, y - h / 2, z - 29.06, w, h, d, c);
-const passingCoach = batch();
+// Clip this train to the two portals in the station district. It uses
+// the same local vertices as Peron 1, but never moves that train's doors.
+const passingCoach = express.clone();
+passingCoach.position.set(0, -0.266, -railCrossing.z);
+passingCoach.frustumCulled = false;
 passingCoach.visible = false;
 for (const side of [-1, 1]) {
-  box(0, 0.05, side * 0.8, 21, 0.055, 0.08, slate);
-  box(side * 5, 0, side * 3, 0.24, 1.55, 0.24, dark);
-  box(side * 5, 1.55, side * 3, 0.38, 0.32, 0.24, 0xff3544);
+  const z = side * railCrossing.gate;
+  box(side * 5.72, 1.7, z, 0.33, 0.31, 0.35, 0xff3333);
 }
-const tracks = batch();
-tracks.visible = false;
-for (const side of [-1, 1])
-  for (let i = -5; i <= 5; i++)
-    box(i, 1.06, side * 3, 0.99, 0.14, 0.16, i % 2 ? white : 0xd93235);
+const crossingLights = batch();
+for (const side of [-1, 1]) {
+  const z = side * railCrossing.gate;
+  for (let i = -6; i <= 6; i++)
+    box(i * 0.86, 1.06, z, 0.855, 0.14, 0.16, i % 2 ? white : 0xd93235);
+}
 const barriers = batch();
 barriers.visible = false;
+
+function crossingClosed() {
+  return living?.def.id === "rail" && living.bell != null;
+}
+function betweenPortals(x, z, margin) {
+  return (
+    x > railCrossing.west - 1 &&
+    x < railCrossing.east + 1 &&
+    Math.abs(z - railCrossing.z) < margin
+  );
+}
+function crossingOccupied() {
+  // Check the simulated position, even when a vehicle is outside the camera.
+  return traffic.some(
+    (car) =>
+      car.vertical &&
+      !car.highway &&
+      Math.abs(car.s * car.direction - railCrossing.z) <
+        railCrossing.stop - 0.001,
+  );
+}
 registerLiving(
   {
     id: "rail",
@@ -532,32 +555,52 @@ registerLiving(
     action: "Tunggu kereta",
     when: () => Math.abs(player.x) < 15,
     spawn(e) {
-      livingRoot.add(tracks, passingCoach, barriers);
-      tracks.visible = true;
-      passingCoach.visible = barriers.visible = false;
+      livingRoot.add(crossingLights, passingCoach, barriers);
+      crossingLights.visible = passingCoach.visible = barriers.visible = false;
       e.bell = null;
+      e.elapsed = 0;
     },
-    frame(e) {
+    frame(e, dt) {
       const gap = Math.abs(player.y - e.z);
       if (e.bell === null) {
-        if (gap > 20 || gap < 5.3 || Math.abs(player.x) > 7) return;
+        if (
+          gap > 20 ||
+          gap < 5.35 ||
+          Math.abs(player.x) > 7 ||
+          (!mounted && betweenPortals(bikePin.x, bikePin.z, 4.6))
+        )
+          return;
         e.bell = t;
         e.ping = 0;
       }
-      const age = t - e.bell;
+      // Announce the closure, then let committed vehicles clear the rails.
+      // The animation clock stops in menus or while the crossing is occupied.
+      const waiting = e.elapsed < 0.5 && crossingOccupied();
+      if (waiting && t - e.bell > 6) return dropLiving(2);
+      if (!waiting) e.elapsed += dt;
+      const age = e.elapsed;
       if (age >= 8) {
         if (gap < 18) finishLiving(e, "Palang terbuka · silakan lanjut");
         else dropLiving();
         return;
       }
-      e.action = "Tunggu · " + Math.ceil(8 - age) + " dtk";
-      barriers.visible = true;
-      barriers.position.y = clamp(Math.max(1 - age, age - 7), 0, 1) * 1.9;
-      passingCoach.visible = age > 1 && age < 7;
-      passingCoach.position.x = (age - 4) * 8;
-      if (age >= e.ping) {
-        bikeTone(e.ping % 2 ? 523 : 392, 0.45, 0.062);
-        e.ping++;
+      e.action = waiting
+        ? "Tunggu kendaraan lewat"
+        : "Tunggu · " + Math.ceil(8 - age) + " dtk";
+      crossingLights.visible = Math.floor((t - e.bell) * 4) % 2 === 0;
+      barriers.visible = age >= 0.5;
+      barriers.position.y = clamp(Math.max(1.5 - age, age - 7), 0, 1) * 1.9;
+      passingCoach.visible = age > 1.5 && age < 7;
+      if (passingCoach.visible)
+        positionCoaches(
+          passingCoach,
+          railCrossing,
+          32 + (age - 4.25) * 8.25,
+          0,
+        );
+      if (t >= e.ping) {
+        bikeTone(Math.floor((t - e.bell) / 0.46) % 2 ? 523 : 392, 0.45, 0.062);
+        e.ping = t + 0.46;
       }
     },
     open(e) {
@@ -568,7 +611,7 @@ registerLiving(
       );
     },
   },
-  [[0, 29]],
+  [[0, railCrossing.z]],
 );
 
 const ghostBike = fleet[4].mesh.clone();

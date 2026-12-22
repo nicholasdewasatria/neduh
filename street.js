@@ -155,12 +155,15 @@ function streetFrame() {
           target = Math.min(target, Math.max(0, (headway - 5) * 1.5));
       }
     }
-    if (vertical && living?.def.id === "rail" && living.bell !== null) {
-      const remaining = d * (living.z - z) - 5;
-      if (remaining >= 0) target = Math.min(target, Math.sqrt(24 * remaining));
-    }
+    const lineGap =
+      vertical && crossingClosed()
+        ? d * railCrossing.z - railCrossing.stop - s
+        : -1;
+    if (lineGap >= 0) target = Math.min(target, Math.sqrt(24 * lineGap));
     car.speed += clamp(target - car.speed, -18 * dt, 5 * dt);
-    car.s += stop && gap >= 0 ? Math.min(gap, dt * car.speed) : dt * car.speed;
+    const step = Math.min(stop && gap >= 0 ? gap : Infinity, dt * car.speed);
+    car.s += lineGap >= 0 ? Math.min(lineGap, step) : step;
+    if (lineGap >= 0 && step >= lineGap) car.speed = 0;
     if (cruise && vertical && d < 0 && s < -player.y && -player.y - s < 12)
       car.s = Math.min(car.s, Math.max(s, -player.y - 7));
     const limit = vertical ? (d > 0 ? 92 : 68) : 88;

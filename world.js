@@ -631,6 +631,7 @@ box(30, 5, railZ, 136, 0.82, 3.1, slate);
 for (let j = -36; j <= 92; j += 8)
   if (Math.abs(j - 52) > 6) box(j, 0, railZ, 1.12, 5, 1.12, blue);
 for (const a of [-1, 1]) {
+  box(30, 5.82, railZ + a * 0.76, 136, 0.13, 0.11, slate);
   box(30, 6.2, railZ + a * 1.48, 136, 0.1, 0.11, blue);
   for (let j = -38; j <= 96; j += 2)
     box(j, 5.8, railZ + a * 1.48, 0.1, 0.43, 0.1, blue);
@@ -1172,7 +1173,7 @@ function move(dt) {
     player.x = clamp(x, -6, 6);
     player.y = clamp(y, -11, -3.3);
   } else if (!auto && livingBlocks(x, y)) {
-    if (free(x, player.y)) player.x = x;
+    if (free(x, player.y) && !livingBlocks(x, player.y)) player.x = x;
   } else if (auto || free(x, y)) {
     player.x = x;
     player.y = y;
@@ -1258,7 +1259,7 @@ function draw() {
 
   pedestrianFrame();
   train.position.set(
-    -35 + (1 - Math.cos(((t - trainAt) * Math.PI) / 22)) * 53,
+    -34 + (1 - Math.cos(((t - trainAt) * Math.PI) / 22)) * 52.5,
     0,
     railZ,
   );

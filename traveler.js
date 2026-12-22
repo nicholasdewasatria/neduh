@@ -523,7 +523,19 @@ function followPlayer(dt) {
   if (Math.abs(before - followDistance) > 0.001) mirrorTick = -1;
   const viewPitch = clamp(pitch, -1.15, 0.37);
   const orbit = clamp(0.236 - viewPitch, 0.04, 1.35);
-  const back = followDistance * Math.cos(orbit);
+  let back = followDistance * Math.cos(orbit);
+  // Don't place the chase camera behind the lowered gate or in a moving car.
+  if (
+    crossingClosed() &&
+    betweenPortals(x, z, 10) &&
+    (z - railCrossing.z) * sz < 0
+  ) {
+    back = Math.min(
+      back,
+      Math.max(0, Math.abs(z - railCrossing.z) - railCrossing.gate - 0.25) /
+        Math.abs(sz),
+    );
+  }
   const rise = Math.sin(orbit) * followDistance;
   const ceiling =
     sheltered(x, z) || sheltered(x + sx * back, z + sz * back) ? 2.73 : 6;

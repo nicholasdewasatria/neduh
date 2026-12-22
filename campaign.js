@@ -8,6 +8,7 @@ const photoSpots = [
   [0, 164, "Titik Nol KM", -Math.PI / 2, 9],
 ];
 const fork = ridge(-2860);
+const stationParking = [-5.7, 39.5];
 const chapters = [
   [
     "Stasiun Tugu",
@@ -20,8 +21,8 @@ const chapters = [
   [
     "EDAN",
     [
-      [-5.8, 29, "Temukan kunci", "plate"],
-      [-5.8, 29, "Naik EDAN", "ride"],
+      [...stationParking, "Temukan kunci", "plate"],
+      [...stationParking, "Naik EDAN", "ride"],
       [-32, -160, "Isi bensin di SPBU Ring Road", "pump"],
     ],
   ],
@@ -164,8 +165,7 @@ function startCampaign() {
     -23,
     37,
     0.4,
-    -5.8,
-    29,
+    ...stationParking,
     Math.PI,
     false,
   ];
@@ -173,8 +173,13 @@ function startCampaign() {
   player.y = z;
   angle = aim = yaw;
   pitch = 0;
-  bikePin.x = bx;
-  bikePin.z = bz;
+  // Old saves left EDAN on the track outside the station.
+  if (!ride && bx === -5.8 && bz === 29)
+    [bikePin.x, bikePin.z] = stationParking;
+  else {
+    bikePin.x = bx;
+    bikePin.z = bz;
+  }
   bikeYaw = by;
   if (ride) mountBike();
   else exitCruise();
@@ -497,8 +502,7 @@ function performStep(kind) {
       );
       break;
     case "ride":
-      bikePin.x = -5.8;
-      bikePin.z = 29;
+      [bikePin.x, bikePin.z] = stationParking;
       bikeYaw = Math.PI;
       mountBike();
       ok();
