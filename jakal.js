@@ -1,0 +1,66 @@
+// © OpenStreetMap contributors, ODbL 1.0. See README and peta-jakal.html.
+// Local metres at 1:5. Kentungan is (0,-154), north is negative Z.
+// Preserve long straight stretches. Only round the immediate corners.
+const survey = JAKAL_DATA;
+function roundBends(points) {
+  let list = points;
+  for (let pass = 0; pass < 3; pass++) {
+    const out = [list[0]];
+    for (let i = 1; i < list.length - 1; i++) {
+      const [x, z] = list[i];
+      for (const index of [i - 1, i + 1]) {
+        const [u, v] = list[index],
+          ratio = Math.min(
+            0.265,
+            4.8 / (1 << pass) / (Math.hypot(u - x, v - z) || 1),
+          );
+        out.push([x + ratio * (u - x), z + ratio * (v - z)]);
+      }
+    }
+    out.push(list.at(-1));
+    list = out;
+  }
+  return list;
+}
+const spine = roundBends(survey.utama);
+const roadsNorth = [
+  spine,
+  roundBends(survey.gardu),
+  roundBends(survey.tlogo),
+  roundBends(survey.balik),
+];
+// Arc length along the actual trace, independent of compass direction.
+function roadProfile(points) {
+  const path = [],
+    end = points.length - 1;
+  let distance = 0;
+  for (let i = 0; i < end; i++) {
+    const [x, z] = points[i],
+      [u, v] = points[i + 1],
+      len = Math.hypot(u - x, v - z);
+    for (let j = 0; j < len; j += 1) {
+      if (!path.length || distance + j - path.at(-1)[2] > 0.38)
+        path.push([
+          x + ((u - x) * j) / len,
+          z + ((v - z) * j) / len,
+          distance + j,
+        ]);
+    }
+    distance += len;
+  }
+  path.push([...points[end], distance]);
+  return path;
+}
+function sampleRoad(line, d) {
+  let l = 0,
+    r = line.length - 1;
+  while (l + 1 < r) {
+    const k = (l + r) >> 1;
+    if (line[k][2] < d) l = k;
+    else r = k;
+  }
+  const [x, z, a] = line[l],
+    [u, v, b] = line[r],
+    f = Math.max(0, Math.min(1, (d - a) / (b - a || 1)));
+  return [x + (u - x) * f, z + (v - z) * f];
+}

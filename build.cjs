@@ -2,6 +2,7 @@ const fs = require("fs"),
   read = (f) => fs.readFileSync(f, "utf8"),
   base = (f) => fs.readFileSync(f).toString("base64");
 fs.mkdirSync("dist", { recursive: true });
+fs.copyFileSync("peta-jakal.html", "dist/peta-jakal.html");
 const assets = [
   "manifest.webmanifest",
   "icon-180.png",
