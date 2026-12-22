@@ -167,17 +167,34 @@ function fuelStation(pump) {
   speedBike = 0;
   cityPanel(
     pump[2],
-    '<div class="balance">EDAN · AB 5033 UY<strong>' +
+    '<div class="balance stationCard"><span><canvas id="fuelLogo" width="64" height="60" aria-hidden="true"></canvas> PERTAMINA</span>EDAN · AB 5033 UY<strong>' +
       account.fuel.toFixed(3) +
       " / 12 L</strong>" +
       rupiah(account.cash) +
-      '</div><div class="gpsBar"><select id="fuelGrade"><option value="10000">Pertalite · Rp10.000/L</option><option value="13000">Pertamax · Rp13.000/L</option><option value="15000">Turbo · Rp15.000/L</option></select></div><div class="gpsBar" id="fuelQty"></div><p id="quote"></p>',
+      '</div><div class="gpsBar"><select aria-label="Jenis BBM" id="fuelGrade">' +
+      grades
+        .map(
+          ([name, price]) =>
+            '<option value="' +
+            price +
+            '">' +
+            name +
+            " · " +
+            rupiah(price) +
+            "/L</option>",
+        )
+        .join("") +
+      '</select></div><div class="gpsBar" id="fuelQty"></div><p id="quote" aria-live="polite"></p>',
   );
+  fuelMark($("fuelLogo").getContext("2d"), 0, 0, 64);
   const grade = $("fuelGrade");
   let amount = Infinity,
     litres,
     cost;
   function quote() {
+    grade.style.borderLeftColor = grades[grade.selectedIndex][2];
+    for (const b of $("fuelQty").children)
+      b.setAttribute("aria-pressed", String(+b.value === amount));
     litres = Math.min(12 - account.fuel, amount / +grade.value);
     cost = Math.round(litres * grade.value);
     $("quote").textContent = litres.toFixed(3) + " L · " + rupiah(cost);
@@ -188,6 +205,7 @@ function fuelStation(pump) {
       amount = a;
       quote();
     });
+    b.value = String(a);
     $("fuelQty").append(b);
   }
   const fill = cityChoice(
@@ -195,7 +213,7 @@ function fuelStation(pump) {
     () => {
       if (fueling || !litres || account.cash < cost) return;
       const before = account.fuel,
-        kind = grade.selectedOptions[0].textContent.split(" ·")[0];
+        kind = grades[grade.selectedIndex][0];
       const remount = mounted;
       if (remount) parkBike();
       fueling = true;

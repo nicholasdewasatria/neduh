@@ -473,3 +473,40 @@
   letter-spacing: 0.27em;
   padding-left: 0.27em;
 }
+
+#entries .stationCard {
+  background: #19283b;
+  padding: 0 14px 12px;
+  overflow: hidden;
+}
+#entries .stationCard span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(116deg, #fff 65%, #e3122a 65.4%);
+  margin: 0 -14px 10px;
+  padding: 6px 14px;
+  color: #172139;
+  font:
+    900 14px Arial,
+    sans-serif;
+  letter-spacing: 0.4px;
+}
+#fuelLogo {
+  width: 26px;
+  height: 24px;
+  position: static;
+}
+#fuelGrade {
+  border-left-width: 7px;
+}
+#entries #fuelQty button[aria-pressed="true"] {
+  background: #fae4ad;
+  color: #191f2d;
+}
+#entries #quote {
+  text-align: center;
+  font: 700 17px/1.3 monospace;
+  color: #c3f2dc;
+  margin: 6px 0;
+}

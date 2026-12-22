@@ -71,7 +71,10 @@ function guidedDrive(c, dt) {
       speed = Math.min(speed, Math.max(0, (gap - 2) * 1.3));
   }
   c.wait = speed < 0.1 ? (c.wait || 0) + dt : 0;
-  if (c.wait > 15) {
+  // At Tugu a red light alone can last 17 s. Allow a full signal cycle
+  // and time for queued vehicles to move before handing control back.
+  const atSignal = Math.max(Math.abs(player.x), Math.abs(player.y)) < 34;
+  if (c.wait > (atSignal ? 36 : 15)) {
     exitCruise();
     speedBike = 0;
     say("Jalur terhalang · ambil kendali atau coba lagi");

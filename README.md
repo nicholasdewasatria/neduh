@@ -2,6 +2,10 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## SPBU di edisi 3D
+
+Cari ikon **F** di peta dan berhentikan EDAN dekat pompa di Ring Road, Magelang, Jakal, atau Pakem. Ketuk **Isi bensin**, pilih jenis BBM dan nominal, lalu konfirmasi. Harga di papan dan menu memakai data simulasi yang sama. Toko dan toilet merupakan bagian dari dekorasi. Di Motoran Santai, bensin tetap tak terbatas.
+
 ## Suasana kota di edisi 3D
 
 Coba **Jalan kaki di Tugu** untuk melihat siluet kota dan pantulan kendaraan. Di Malioboro, ikuti deretan lampion di bawah atap pertokoan. Berkendara ke utara melewati ruko Jakal, kampus, dan hutan pinus. Dekorasi baru mengikuti pemuatan per ruas jalan. Mode Hemat daya mengurangi jumlah pejalan kaki dan jangkauan efek.
