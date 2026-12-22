@@ -10,7 +10,7 @@
 
 Pilih **Naik EDAN** untuk langsung menikmati Auto Ride ke Gardu Pandang. Ambil alih dengan gas, rem, atau setir. Untuk singgah, berhenti di depan warung dan ketuk **Singgah**. Sentuh layar lagi untuk kembali. Sepuluh warung baru termasuk Bakmi Jawa, Kopi Arang dan Wedang Ronde bisa dicari lewat filter **Kuliner** di peta.
 
-Untuk menempuh koridor penuh, buka menu **EDAN → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 4,08 km ke Gardu Pandang dan 4,14 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
+Untuk menempuh koridor penuh, ketuk layar saat berkendara lalu buka **••• → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 4,08 km ke Gardu Pandang dan 4,14 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
 
 Kabut menebal setelah Pakem dan menipis di dekat gardu. Mode HP membatasi permainan ke 30 FPS. Mode Hemat Daya memakai batas 20 FPS dan mematikan lapisan kabut bergerak di bahu jalan.
 

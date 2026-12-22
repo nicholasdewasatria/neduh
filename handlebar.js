@@ -12,8 +12,16 @@ roadTools.innerHTML =
 bikeHud.append(roadTools);
 $("toolRow").insertAdjacentHTML(
   "afterbegin",
-  '<button id="rideMissions">Misi</button>',
+  '<button id="rideRoute">Auto Ride</button><button id="rideMissions">Misi</button>',
 );
+$("rideRoute").onclick = () => {
+  if (runBike) return;
+  $("toolRow").hidden = true;
+  $("extrasBike").setAttribute("aria-expanded", "false");
+  gas = brake = rearView = false;
+  rideMenu();
+  $("cruiseOptions").open = true;
+};
 $("rideMissions").onclick = () => {
   if (runBike) return;
   $("toolRow").hidden = true;
@@ -31,7 +39,7 @@ $("rideMissions").onclick = () => {
 };
 $("extrasBike").onclick = () => {
   const row = $("toolRow");
-  $("rideMissions").hidden = !!runBike;
+  $("rideRoute").hidden = $("rideMissions").hidden = !!runBike;
   row.hidden = !row.hidden;
   $("extrasBike").setAttribute("aria-expanded", String(!row.hidden));
 };
