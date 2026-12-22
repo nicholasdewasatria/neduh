@@ -125,6 +125,7 @@ for (let start = 800; start < 2070; start += 48) {
           y = elevation(z);
         for (const s of [-1, 1]) {
           if (s > 0 && Math.abs(z + 1400) < 13) continue;
+          if (nearStall(z, s, 8)) continue;
           if ([834, 996, 1296, 1596, 1860].some((v) => Math.abs(z + v) < 8))
             continue;
           const x = ridge(z) + s * (8.92 + Math.sin(i * 4));

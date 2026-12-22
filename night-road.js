@@ -86,6 +86,7 @@ function weatherTick(dt) {
 }
 let lastRainSound = -1;
 const nightStops = [
+  ...hillStalls.map((p) => p.stop),
   [-117, -138, "Burjo UTY", "Pesan mi dan kopi"],
   [4, -81, "Kopi Jakal", "Duduk dekat jendela"],
   [-4, -105, "Minimarket", "Berteduh di teras"],
@@ -147,7 +148,12 @@ function visitStop(stop, skip = false) {
   } else {
     const side = x > ridge(z) ? 1 : -1;
     const a = z === -1400 ? -Math.PI / 2 : (side * Math.PI) / 2;
-    const u = z === -1400 ? x + 3 : x + side * 2.25;
+    const stopSite = hillStalls.find((p) => p.stop === stop);
+    const u = stopSite
+      ? stopSite.x + side * 1.46
+      : z === -1400
+        ? x + 3
+        : x + side * 2.25;
     seatView = { x: u, z, y: elevation(z) + 1.39 };
     booth.visible = true;
     booth.position.set(u, elevation(z), z);
@@ -305,6 +311,12 @@ function roadsideTick(dt) {
   const stop = nightStops.find(
     ([x, u]) =>
       Math.hypot(player.x - x, z - u) < (mounted ? 9 : 4.5) &&
+      !(
+        casualRideMode &&
+        mounted &&
+        Math.abs(speedBike) > 2 &&
+        hillStalls.some((p) => p.z === u)
+      ) &&
       (u !== -1400 ||
         nightMinutes() < 180 ||
         account.bag.includes("Akses gardu rahasia")),

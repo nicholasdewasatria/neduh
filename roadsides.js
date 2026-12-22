@@ -56,6 +56,19 @@ for (const [base, z, s, name, color] of wayside) {
     },
     10,
   );
+  stallBoard(x, y + 3.14, z, -s * 1.22, name, color);
+}
+for (const p of hillStalls) {
+  stallBoard(
+    p.x - p.s * 1.18,
+    p.y + 4.16,
+    p.z,
+    -p.s * 1.28,
+    p.name.toUpperCase(),
+    p.color,
+  );
+}
+function stallBoard(x, y, z, yaw, name, color) {
   const sheet = document.createElement("canvas");
   sheet.width = 384;
   sheet.height = 80;
@@ -74,8 +87,8 @@ for (const [base, z, s, name, color] of wayside) {
     new T.PlaneGeometry(4.3, 0.91),
     new T.MeshBasicMaterial({ map }),
   );
-  board.position.set(x, y + 3.14, z);
-  board.rotation.y = -s * 1.22;
+  board.position.set(x, y, z);
+  board.rotation.y = yaw;
   cityGroup.add(board);
   shopBoards.push(board);
 }
@@ -160,6 +173,7 @@ for (let i = 864; i < 2070; i += 96) {
           u = ridge(z),
           a = u + side * 9.75;
         if (
+          nearStall(z, side, 9) ||
           wayside.some(([base, v]) => Math.abs(z - v) < 10) ||
           Math.abs(z + 1400) < 12
         )

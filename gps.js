@@ -45,6 +45,7 @@ const gps_points = [
   [0, 392, "Pantai", "≈"],
   [0, 226, "Alun-alun Kidul", "K"],
   [-7, -684, "Bengkel", "⚙"],
+  ...hillStalls.map(({ stop: [x, z, name] }) => [x, z, name, "☕"]),
 ];
 const distanceTo = ([x, z]) => Math.hypot(player.x - x, player.y - z);
 function setGPS(pin) {

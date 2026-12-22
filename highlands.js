@@ -120,6 +120,7 @@ for (let start = 168; start < northEnd; start += 48) {
           )
             continue;
           if (Math.abs(i - 1400) < 8 && s === 1) continue;
+          if (nearStall(z, s, 11)) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (i >= 2200 || (s === 1 && i >= 2100)) continue;
           if (
