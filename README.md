@@ -12,7 +12,7 @@ Ketuk minimap lalu **Kota** untuk melihat pusat Jogja. Cubit untuk memperbesar p
 
 Peta game memadatkan jarak dan menyederhanakan simpang. Rujukan kawasan meliputi [peta Terban dan Sagan](https://jdih.jogjakota.go.id/asset/naskah/2020pw3405139.pdf#page=7), [Prambanan](https://prambanan.slemankab.go.id/candi-prambanan/) dan [Alun-alun Utara](https://sonobudoyo.jogjaprov.go.id/id/tulisan/read/alun-alun-utara-lapangan-pasir--beringin--dan-jejak-sejarah-di-depan-keraton).
 
-## Garasi dan mini game (3D v1.3)
+## Midnight Racing dan Garasi (3D v1.4)
 
 Masuk **Garasi** dari menu awal atau layar hasil balapan. Pilih motor, geser preview untuk memutarnya, lalu ketuk **Beli** dan konfirmasi. Item yang sudah dibeli bisa dipasang kembali gratis. Koleksi, saldo, prestasi dan rekor tersimpan di browser perangkat ini. Menghapus data situs juga menghapus progres.
 
@@ -23,27 +23,43 @@ Masuk **Garasi** dari menu awal atau layar hasil balapan. Pilih motor, geser pre
 | Aerox       | 20.000 poin | Akselerasi cepat            |
 | XSR 155     | 50.000 poin | Retro dan stabil            |
 
-Tab **Modifikasi** khusus EDAN. Coba cat, livery, velg, lampu, spion, knalpot dan neon. Memasang part mengaktifkan EDAN. **Standar pabrik** mengembalikan tampilan awal dan mempertahankan semua pembelian. Motor yang dipilih bisa dipakai di Motoran Santai, berkendara manual dan mini game. Semuanya memiliki batas 60 km/jam.
+Tab **Modifikasi** khusus EDAN. Coba cat, livery, velg, lampu, spion, knalpot dan neon. Memasang part mengaktifkan EDAN. **Standar pabrik** mengembalikan tampilan awal dan mempertahankan semua pembelian. Motor yang dipilih bisa dipakai di Motoran Santai, berkendara manual dan mini game. Batas normal 60 km/jam. Nitro khusus balapan bisa mencapai 85 km/jam.
 
-Poin Sprint lama otomatis menjadi saldo. Level dihitung dari total poin karier sebelum belanja, terpisah dari saldo rupiah dan hadiah misi EDAN. Tab **Prestasi** menampilkan syarat dan progres. Motoran Santai tetap bebas dimainkan sejak awal.
+Poin Sprint lama otomatis menjadi saldo. Race XP awal setara seperlima poin karier lama dengan jaminan level lama tetap terbuka. Belanja tidak mengurangi XP. Tab **Prestasi** menampilkan syarat dan progres. Motoran Santai tetap bebas dimainkan sejak awal.
 
 Pilih **Mini Game**, pilih mode lalu **Mulai balapan**. Semua mode berbagi saldo dengan rekor terpisah.
 
-| Mode               | Rute                                        | Gerbang | Batas waktu |
-| ------------------ | ------------------------------------------- | ------: | ----------: |
-| Sprint Jakal       | Kentungan → UII, 2 lawan                    |       8 |    75 detik |
-| Downhill Kaliurang | Kaliurang → Pos Pinus, 2 lawan              |      12 |    95 detik |
-| Time Attack        | UII → Kentungan, solo melawan rekor sendiri |      10 |    45 detik |
+| Mode               | Rute                                                                       |        Gerbang | Batas waktu |
+| ------------------ | -------------------------------------------------------------------------- | -------------: | ----------: |
+| Sprint Jakal       | Kentungan → UII, 2 lawan                                                   |              8 |    75 detik |
+| Downhill Kaliurang | Kaliurang → Pos Pinus, 2 lawan                                             |             12 |    95 detik |
+| Time Attack        | UII → Kentungan, solo melawan rekor sendiri                                |             10 |    45 detik |
+| Traffic Rush       | Salip kendaraan, +150 poin atau +200 untuk near miss                       |              — |    60 detik |
+| Elimination        | Posisi terakhir gugur setiap 20 detik                                      | sepanjang rute |    40 detik |
+| Midnight Delivery  | Lewati tiga gerbang maksimal 35 km/jam lalu finis                          |              3 |    68 detik |
+| Endless Ride       | Bertahan dengan tiga nyawa, satu hilang per benturan atau gerbang terlewat | 14 per putaran | tanpa batas |
 
 Motor mengikuti belokan jalan. Tahan **Gas** dengan jempol kanan dan ketuk **◀ ▶** dengan jempol kiri untuk berpindah satu jalur. Di komputer, gunakan **W** untuk gas, **S** untuk rem, **A/D** untuk pindah jalur dan **P** untuk jeda.
 
+- Ketuk **⚡** atau tekan **Spasi** saat penuh. Nitro aktif tiga detik. Gerbang memberi 10%, setiap kombo kelipatan lima memberi tambahan 25%, menyalip 5%, dan near miss 15% lagi.
+- Hindari jalur merah. Perhatikan bus, mobil yang berpindah jalur, lampu kedip perbaikan jalan dan genangan. Kabut dan hujan bisa menguat. Time Attack memakai lintasan tetap. Setelah mencatat waktu di v1.4, tekan **Ghost Rider** untuk menampilkan atau menyembunyikan rekaman terbaik.
 - Tiga garis di bawah petunjuk menunjukkan jalur pilihanmu. Panah emas di aspal menunjuk ke depan. Ikuti petunjuk kiri atau kanan di layar. ×2 berarti ketuk dua kali, dan ↑ Lurus berarti jalurmu sudah tepat.
 - Setiap gerbang emas bernilai 250 poin. Mulai gerbang kedua berturut-turut, bonus kombo bertambah 25 poin hingga maksimal 100 poin per gerbang. Melewatkan gerbang tetap memberi 100 poin, tetapi motor melambat dan kombo terputus.
 - Di Time Attack, saat melewati tiap gerbang, selisih negatif berarti lebih cepat dari rekor sendiri. Finis tepat waktu mendapat bonus posisi pertama.
 - Bonus finis untuk posisi 1, 2 dan 3 masing-masing 500, 250 dan 100 poin, ditambah 5 poin per detik tersisa (dibulatkan ke atas).
 - Saat waktu habis, poin gerbang tetap masuk tanpa bonus finis. Mengulang atau keluar sebelum selesai membatalkan poin putaran itu. Total poin, rekor skor dan waktu tercepat disimpan di browser perangkat ini.
 
-Kecepatan maksimum EDAN kini 60 km/jam. Auto Ride dengan pilihan **Cepat** tetap melambat saat mendekati tikungan.
+Easy, Normal dan Hard mengalikan skor balapan dengan 0,85, 1 atau 1,4. Time Attack selalu memakai pengali 1. Traffic Rush memakai skor salipan tanpa bonus finis. Di Endless Ride, setiap putaran baru dimulai lagi di Kentungan dengan jalur gerbang acak dan lalu lintas lebih padat. Mode Motoran Santai tetap terpisah.
+
+### Tantangan dan peringkat
+
+Buka **★ Harian** untuk melihat tiga tantangan dan koleksi medali. Ketuk tugas untuk memilih mode. Tiga set tugas bergantian pada tengah malam sesuai tanggal perangkat. Hadiah dibayar sekali per tugas saat hasil balapan muncul. Selesaikan ketiga tugas untuk bonus 5.000 poin. Bonus harian tidak mengubah rekor lintasan.
+
+XP per balapan dihitung dari skor dibagi enam dan dibulatkan, ditambah 75 XP untuk kemenangan. Peringkat dimulai dari Rookie. Cat EDAN gratis tersedia di **Garasi → Modifikasi** saat mencapai Street Rider (1.000 XP), Night Rider (3.000), Jakal Racer (7.500), Midnight King (15.000), dan Legend of Jogja (30.000).
+
+Medali terbaik tersimpan per mode. Untuk Platinum, menangkan Sprint, Downhill, Elimination atau Time Attack tanpa benturan dan tanpa melewatkan gerbang yang dilalui. Di Traffic Rush salip 16 kendaraan. Selesaikan Delivery tanpa benturan dalam waktu kurang dari 55 detik, atau capai 2.200 meter di Endless.
+
+Jalankan `node verify-racing.cjs` untuk menguji aturan hadiah, progres dan mode baru.
 
 ## Peta rujukan Jakal
 

@@ -561,3 +561,157 @@
   color: #101428;
   box-shadow: 0 3px #a76929;
 }
+
+#startMenu.raceOpen #racePanel {
+  gap: 11px;
+  padding: 18px 19px;
+}
+#startMenu.raceOpen #racePanel .raceKicker {
+  font: 700 11px system-ui;
+  letter-spacing: 1.45px;
+}
+#startMenu #racePanel #chooseMode {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#startMenu #racePanel #mode-endless {
+  grid-column: auto;
+}
+#startMenu #racePanel #chooseMode button {
+  font: 650 12px/1.1 system-ui;
+  min-height: 41px;
+}
+#startMenu #racePanel #chooseMode #raceDaily {
+  color: #ffce79;
+  border: 1px solid #987344;
+  border-radius: 8px;
+  background: #332639;
+}
+#startMenu #racePanel #dailyTasks button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 600 14px system-ui;
+  gap: 12px;
+  color: white;
+  box-shadow: none;
+  padding: 12px;
+  background: #122141;
+  border: 1px solid #41546f;
+  margin: 6px auto;
+  text-align: left;
+}
+#dailyTasks b,
+.medalBoard .tier3 {
+  color: #ffd680;
+}
+#dailyTasks small {
+  display: block;
+  margin-top: 4px;
+}
+.medalBoard {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0a132bc9;
+  color: #adc3dd;
+  font: 14px system-ui;
+}
+.medalBoard :is(b, strong):nth-child(even) {
+  text-align: right;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.medalBoard .tier1:nth-child(even) {
+  color: #ffab75;
+}
+.medalBoard .tier3:nth-child(even) {
+  color: #ffdd7f;
+}
+.medalBoard .tier4:nth-child(even),
+.raceAward b {
+  color: #8dffec;
+}
+.raceAward {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#racePanel #raceBack {
+  color: #c2cee5;
+  background: #0d172e;
+  box-shadow: none;
+}
+#racePanel .racePath {
+  font: 600 14px system-ui;
+}
+@media (max-height: 700px) {
+  #startMenu.raceOpen #racePanel {
+    padding: 12px;
+    gap: 7px;
+  }
+  #racePanel .raceStats {
+    padding: 7px 0;
+  }
+}
+@media (max-width: 360px) {
+  #startMenu #racePanel #chooseMode button {
+    font-size: 11px;
+  }
+  #startMenu.raceOpen #racePanel {
+    padding: 12px;
+  }
+  #startMenu #racePanel #raceLevels button {
+    font-size: 11px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #startMenu.raceOpen #racePanel {
+    gap: 6px;
+    width: min(670px, 95vw);
+  }
+  #startMenu #racePanel #chooseMode {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  #startMenu #racePanel #chooseMode button {
+    font-size: 11px;
+  }
+  #startMenu.raceOpen #racePanel:has(#raceStart) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+  #racePanel:has(#raceStart)
+    > :is(#chooseMode, h2, .raceStats, #raceLevels, #ghostSwitch, small) {
+    grid-column: 1/-1;
+  }
+  #racePanel:has(#raceStart) > p:not(.racePath) {
+    grid-column: 1/-1;
+  }
+  #racePanel:has(#raceStart) > .racePath {
+    grid-row: 2;
+    grid-column: 2;
+    text-align: right;
+    align-self: center;
+  }
+  #racePanel:has(#raceStart) > h2 {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  #racePanel:has(#raceStart) > #raceBack {
+    grid-column: auto;
+  }
+}
+
+#laneGuide i.blocked {
+  background: #e54145;
+  border-color: #ff9889;
+}
+@media (min-width: 560px) and (orientation: landscape) {
+  #raceHUD #boostRace {
+    left: auto;
+    right: calc(max(14px, env(safe-area-inset-right)) + 142px);
+    transform: none;
+  }
+}

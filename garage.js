@@ -1,12 +1,5 @@
 // Earned points never go down. Only the cost of permanent unlocks is debited.
-const riderRanks = [
-  [0, "Rookie"],
-  [5000, "Street Rider"],
-  [15000, "Night Rider"],
-  [30000, "Rain Rider"],
-  [60000, "Midnight Rider"],
-  [100000, "Jogja Legend"],
-];
+
 const locker = (historyBike.locker ??= {
   spent: 0,
   owned: [],
@@ -19,7 +12,7 @@ function balancePts() {
   return raceBook.total - locker.spent;
 }
 function rankIndex() {
-  return riderRanks.findLastIndex(([goal]) => raceBook.total >= goal);
+  return riderRanks.findLastIndex(([goal]) => historyBike.midnight.xp >= goal);
 }
 const awardsList = () => [
   [
@@ -87,6 +80,17 @@ const stockParts = [
     color: "#ca335d",
     desc: "Cat bodi EDAN",
   },
+  ...riderRanks
+    .slice(1)
+    .map(([xp, name, paint, color], i) => ({
+      id: "rankDye" + i,
+      slot: "paint",
+      price: 0,
+      xp,
+      name: paint,
+      color,
+      desc: name + " · " + pointsText(xp) + " XP",
+    })),
   ...tuningKits,
   {
     id: "reset",
@@ -120,7 +124,9 @@ let shopPage = 0,
   choice,
   confirming = false;
 function ownedPart(part) {
-  return !part.price || locker.owned.includes(part.id);
+  return part.xp
+    ? historyBike.midnight.xp >= part.xp
+    : !part.price || locker.owned.includes(part.id);
 }
 function wearing(part) {
   if (part.slot === "motor") return (locker.gear.motor || "edan") === part.id;
@@ -147,10 +153,12 @@ function updateShopHead() {
   $("shopLevel").textContent = "Lv. " + (i + 1) + " · " + riderRanks[i][1];
   $("availablePts").textContent = pointsText(balancePts()) + " poin";
   $("rankGoal").textContent =
-    pointsText(raceBook.total) +
-    (next ? " / " + pointsText(next) : " poin karier");
+    pointsText(historyBike.midnight.xp) +
+    (next ? " / " + pointsText(next) : "") +
+    " XP";
   $("rankLine").firstChild.style.width =
-    (next ? (100 * (raceBook.total - start)) / (next - start) : 100) + "%";
+    (next ? (100 * (historyBike.midnight.xp - start)) / (next - start) : 100) +
+    "%";
 }
 function renderStore(message = "") {
   updateShopHead();
@@ -212,7 +220,9 @@ function renderStore(message = "") {
         ? "Dipakai"
         : ownedPart(part)
           ? "Milikmu"
-          : pointsText(part.price) + " pt") +
+          : part.xp
+            ? "Terkunci"
+            : pointsText(part.price) + " pt") +
       "</b>";
     btn.onclick = () => {
       choice = part;
@@ -225,6 +235,12 @@ function renderStore(message = "") {
   const buy = $("getPart"),
     cost = ownedPart(choice) ? 0 : choice.price,
     gap = cost - balancePts();
+  if (choice.xp && !ownedPart(choice)) {
+    buy.disabled = true;
+    buy.textContent = "Terkunci";
+    $("shopMsg").textContent = choice.desc;
+    return;
+  }
   const removable = shopPage !== 0 && wearing(choice) && choice.price > 0;
   buy.disabled = (wearing(choice) && !removable) || gap > 0;
   buy.textContent = removable
@@ -248,6 +264,7 @@ function renderStore(message = "") {
           (shopPage === 1 && locker.gear.motor ? " · ganti ke EDAN" : ""));
 }
 $("getPart").onclick = () => {
+  if (choice.xp && !ownedPart(choice)) return;
   const cost = ownedPart(choice) ? 0 : choice.price;
   if (shopPage === 0 && wearing(choice)) return;
   const remove = wearing(choice);

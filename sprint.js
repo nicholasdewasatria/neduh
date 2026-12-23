@@ -5,6 +5,7 @@ const raceBook = (historyBike.jakalRace ??= {
   fast: 0,
   wins: 0,
 });
+historyBike.midnight ??= { xp: migrateXP(raceBook.total) };
 const startMini = document.createElement("button");
 startMini.id = "miniGames";
 startMini.innerHTML =
@@ -23,7 +24,7 @@ const raceClock = (seconds) =>
 function raceScreen(title, body, actions) {
   startMenu.classList.add("raceOpen");
   racePanel.innerHTML =
-    '<div class="raceKicker">MINI GAME &nbsp; / &nbsp; ' +
+    '<div class="raceKicker">MIDNIGHT RACING &nbsp; / &nbsp; ' +
     activeMotor.name +
     "</div><h2>" +
     title +
@@ -113,6 +114,9 @@ function raceLobby() {
       miniMode.path +
       " &nbsp; · &nbsp; " +
       (hasRivals() ? "2 lawan" : "Solo") +
+      (miniMode.record.medal
+        ? " · ◆ " + medalNames[miniMode.record.medal]
+        : "") +
       "</p>" +
       raceStats() +
       "<p>Tahan Gas dan ketuk ◀ ▶ untuk pindah jalur. " +
@@ -123,7 +127,7 @@ function raceLobby() {
           (solo ? "Pecahkan rekor dalam " : "Finis pertama dalam ") +
           miniMode.limit +
           " detik.") +
-      "</p><small>W gas · A/D pindah jalur · Spasi nitro. Isi nitro lewat gerbang, kombo dan salip rapat.</small>",
+      "</p><small>Hindari jalur merah. Ketuk ⚡ saat penuh untuk nitro 3 detik. Keyboard · W/S, A/D, Spasi.</small>",
     [
       ["raceStart", "Mulai balapan", startRace],
       ["raceBack", "Menu utama", raceHome],
@@ -151,6 +155,11 @@ function raceLobby() {
     };
     pick.append(tab);
   }
+  const daily = document.createElement("button");
+  daily.id = "raceDaily";
+  daily.textContent = "★ Harian " + dailyCount() + "/3";
+  daily.onclick = careerPage;
+  pick.append(daily);
   racePanel.querySelector("h2").before(pick);
   if (solo) {
     const ghost = document.createElement("button");
@@ -158,7 +167,10 @@ function raceLobby() {
     ghost.disabled = !miniMode.record.trace;
     ghost.textContent = ghost.disabled
       ? "Ghost · Catat waktu finis dulu"
-      : "Ghost Rider · " + (ghostEnabled ? "Aktif" : "Nonaktif");
+      : "Ghost Rider · " +
+        (ghostEnabled
+          ? raceClock(miniMode.record.ghostTime ?? miniMode.record.fast)
+          : "Nonaktif");
     ghost.onclick = () => {
       ghostEnabled = !ghostEnabled;
       raceLobby();
@@ -410,6 +422,8 @@ function startRace() {
       .filter((a) => !a[2])
       .map((a) => a[0]),
     hits: 0,
+    totalHits: 0,
+    missed: 0,
     elapsed: 0,
     count: 3,
     lane: 0,
@@ -464,14 +478,20 @@ function raceEnd(r, timeout) {
       ? 0
       : [0, 500, 250, 100][r.place] + Math.ceil(miniMode.limit - r.elapsed) * 5;
   r.points = Math.round((r.points + bonus) * r.level.mult);
-  raceBook.total += r.points;
+  const prize = creditRace(r, won, timeout);
   record.high = Math.max(record.high, r.points);
   if (personal) {
     record.fast = r.elapsed;
-    if (solo) {
-      record.splits = r.splits;
-      record.trace = r.trace;
-    }
+    if (solo) record.splits = r.splits;
+  }
+  // Pre-v1.4 saves may have a best time but no replay.
+  if (
+    solo &&
+    !timeout &&
+    (!record.trace || r.elapsed < (record.ghostTime ?? Infinity))
+  ) {
+    record.trace = r.trace;
+    record.ghostTime = r.elapsed;
   }
   if (won) {
     record.wins++;
@@ -482,7 +502,10 @@ function raceEnd(r, timeout) {
     .map((a) => a[0]);
   if (rankIndex() > r.startRank)
     earned.unshift(
-      "Lv. " + (rankIndex() + 1) + " " + riderRanks[rankIndex()][1],
+      riderRanks[rankIndex()][1] +
+        " · Cat " +
+        riderRanks[rankIndex()][2] +
+        " terbuka",
     );
   const saved = saveBike();
   leaveRace();
@@ -499,39 +522,7 @@ function raceEnd(r, timeout) {
             : won
               ? "Juara 1!"
               : "Finis #" + r.place),
-    '<div class="raceResult">+' +
-      r.points +
-      " poin</div><p>" +
-      raceClock(r.elapsed) +
-      " · " +
-      (miniMode.id === "rush"
-        ? r.passes + " salipan"
-        : (miniMode.id === "endless"
-            ? "Putaran " + r.lap
-            : miniMode.id === "elim"
-              ? r.hits + " gerbang"
-              : r.hits +
-                "/" +
-                r.gates.length +
-                (miniMode.id === "delivery" ? " paket" : " gerbang emas")) +
-          "<br>Kombo terbaik ×" +
-          r.bestStreak +
-          " · Bonus +" +
-          r.combo) +
-      "<br>Near miss " +
-      r.near +
-      " · " +
-      r.top +
-      " km/jam<br>Bonus finis dan waktu +" +
-      bonus +
-      "<br>" +
-      r.level.label +
-      " ×" +
-      r.level.mult +
-      " · " +
-      r.collisions +
-      " benturan" +
-      "</p>" +
+    scoreCard(r, bonus, prize, personal) +
       (earned.length
         ? '<p class="racePath">★ ' + earned.join(" · ") + "</p>"
         : "") +
@@ -699,12 +690,18 @@ function raceDraw(r) {
     r.count > 0 ? String(Math.ceil(r.count)) : r.elapsed < 0.72 ? "GAS!" : "",
   );
   raceText("racePlace", modeProgress(r));
-  if (r.lastLane !== r.lane || r.lastGate !== r.index) {
+  if (
+    r.lastLane !== r.lane ||
+    r.lastGate !== r.index ||
+    r.lastDanger !== r.danger?.lane
+  ) {
     const lanes = $("laneGuide").children;
     for (let j = 0; j < 3; j++) {
       lanes[j].classList.toggle("chosen", r.lane === j - 1);
       lanes[j].classList.toggle("target", next?.lane === j - 1);
+      lanes[j].classList.toggle("blocked", r.danger?.lane === j - 1);
     }
+    r.lastDanger = r.danger?.lane;
     r.lastLane = r.lane;
     r.lastGate = r.index;
   }
@@ -766,7 +763,7 @@ function raceDraw(r) {
   if (miniMode.id === "delivery" && next && next.d - r.d < 47) {
     raceText(
       "raceAlert",
-      (speedBike >= 10 ? "REM · " : "") +
+      (Math.round(speedBike * 3.6) > 35 ? "REM · " : "") +
         "Paket ke-" +
         (r.index + 1) +
         " · Maks 35 km/jam",
@@ -859,7 +856,7 @@ function raceDrive(r, dt) {
   if (gate && r.d >= gate.d) {
     const hit =
       Math.abs(r.offset - gate.lane * 3.12) < 1.52 &&
-      (miniMode.id !== "delivery" || speedBike * 3.6 < 36);
+      (miniMode.id !== "delivery" || Math.round(speedBike * 3.6) <= 35);
     r.index++;
     r.streak = hit ? r.streak + 1 : 0;
     r.bestStreak = Math.max(r.streak, r.bestStreak);
@@ -868,8 +865,12 @@ function raceDrive(r, dt) {
     r.points += hit ? 250 + extra : 100;
     if (hit) {
       r.hits++;
+      r.totalHits++;
       earnBoost(r, 10 + (r.streak % 5 === 0 ? 25 : 0));
-    } else speedBike *= 0.4;
+    } else {
+      r.missed++;
+      speedBike *= 0.4;
+    }
     r.message = hit
       ? extra
         ? "Kombo ×" + r.streak + "  +" + (250 + extra)

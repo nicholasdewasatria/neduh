@@ -14,7 +14,7 @@ function ghostMesh() {
       opacity: 0.34,
       depthWrite: false,
     });
-    if (part.isInstancedMesh) part.instanceColor = null;
+    part.instanceColor = null;
   });
   mesh.visible = false;
   raceScene.add(mesh);
@@ -84,7 +84,7 @@ function raceOptions() {
       -915,
       68,
       [-1, 1, -1],
-      "Antar 3 paket. Lewati setiap gerbang di bawah 36 km/jam, lalu capai finis dalam 68 detik. Satu paket terlewat berarti gagal.",
+      "Antar 3 paket. Lewati setiap gerbang maksimal 35 km/jam, lalu capai finis dalam 68 detik. Satu paket terlewat berarti gagal.",
     ),
     extraRace(
       "endless",
@@ -147,7 +147,7 @@ function modeFinish(r) {
     return "loss";
   }
   if (id === "endless") {
-    r.lives = Math.max(0, 3 - r.collisions - (r.index - r.hits));
+    r.lives = Math.max(0, 3 - r.collisions - r.missed);
     if (!r.lives) {
       r.result = raceDistance(r) + " meter";
       return "loss";

@@ -193,7 +193,10 @@ function roadChallenge(r, dt) {
     if (gap > 85) break;
     if (a.passed || gap < -5) continue;
     if (a.moving) {
-      a.d = Math.min(a.stop, a.d + dt * a.speed);
+      a.d = Math.min(
+        miniMode.id === "rush" ? a.stop + 42 : a.stop,
+        a.d + dt * a.speed,
+      );
       a.offset += clamp(a.lane * 3.12 - a.offset, -dt * 2.6, dt * 2.6);
     }
     if (gap < 53 && gap > 0 && !r.danger) {
