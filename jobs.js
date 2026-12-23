@@ -63,22 +63,22 @@ const errands = [
     "Tempat berteduh",
     [
       [4, -81, "Tandai teras"],
-      [ridge(-324) + 4, -324, "Tandai warung"],
+      [ridge(-216) + 4, -216, "Tandai warung"],
       [...coffeeStop.slice(0, 2), "Tandai kedai"],
     ],
   ],
   [
     "Lampu mati",
     [
-      [ridge(-1992) - 4, -1992, "Pinjam sekring"],
-      [ridge(-2022) + 4, -2022, "Perbaiki panel"],
+      [ridge(-1128) - 4, -1128, "Pinjam sekring"],
+      [ridge(-1158) + 4, -1158, "Perbaiki panel"],
     ],
   ],
   [
     "Paket gunung",
     [
       [...homeStop.slice(0, 2), "Ambil paket"],
-      [ridge(-2720) - 4, -2720, "Serahkan ke vila"],
+      [ridge(-1856) - 4, -1856, "Serahkan ke vila"],
     ],
     185,
   ],
@@ -93,8 +93,8 @@ const errands = [
   [
     "Parkir rahasia",
     [
-      [ridge(-2450), -2450, "Cari jejak ban"],
-      [fork + 18, -2860, "Parkir di lampu biru"],
+      [ridge(-1586), -1586, "Cari jejak ban"],
+      [fork + 18, -1996, "Parkir di lampu biru"],
     ],
   ],
 ];
@@ -199,8 +199,8 @@ function recordRide(distance) {
   if (!mileageTest) return;
   mileageTest[2] += distance;
   if (account.checks !== mileageTest[1]) mileageTest = null;
-  else if (player.y <= -2220) {
-    if (mileageTest[2] >= 2200) {
+  else if (player.y <= -1356) {
+    if (mileageTest[2] >= 1336) {
       honor("Anak Gunung");
       if (mileageTest[0] - account.fuel <= 0.065) honor("Hemat Bensin");
     }

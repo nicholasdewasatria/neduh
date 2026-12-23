@@ -61,18 +61,18 @@ void main(){
     vec2 seam=fract(p*vec2(1.25,1.9));
     c=(c*1.12+vec3(.17,.135,.126)+vec3(.31,.17,.035)*wave*exp(-abs(p.x-10.75)*1.5))*mix(.71,1.,step(.026,min(seam.x,seam.y)));
   }
-  if(p.y < -161. && p.y > -3770.){
+  if(p.y < -161. && p.y > -2906.){
     float d=-p.y;
-    float base=min(780.,max(0.,(d-154.)*.565))+max(0.,d-2080.)*.15;
+    float base=min(300.,max(0.,(d-154.)*.6))+max(0.,d-1216.)*.15;
     float u=2.*(160.+p.x-base);
-    float side=texture2D(roadMap,vec2((u+.5)/640.,(d+.5)/3771.)).r*12.75;
+    float side=texture2D(roadMap,vec2((u+.5)/640.,(d+.5)/2907.)).r*12.75;
     if(u<0.||u>639.)side=15.;
 
     float verge=smoothstep(road.y-.15,road.y,side);
-    if((abs(p.x-910.)<10.&&abs(d-3711.)<13.)||(abs(p.x-1078.)<8.&&abs(d-3716.)<7.))verge=0.;
-    if(abs(d-1642.)<6.&&p.x>776.&&p.x<road.x)verge=0.;
-    if(abs(p.y+2860.)<4.&&p.x>road.x&&p.x<road.x+35.)verge=0.;
-    bool shops=abs(p.y+270.)<25.||abs(p.y+370.)<25.||abs(p.y+520.)<55.||(p.x>0.&&abs(p.y+645.)<20.);
+    if((abs(p.x-430.)<10.&&abs(d-2847.)<13.)||(abs(p.x-598.)<8.&&abs(d-2852.)<7.))verge=0.;
+    if(abs(d-778.)<6.&&p.x>296.&&p.x<road.x)verge=0.;
+    if(abs(p.y+1996.)<4.&&p.x>road.x&&p.x<road.x+35.)verge=0.;
+    bool shops=d<1120.;
     float stripe=abs(side-road.y+.48);
     float mark=1.-smoothstep(.045,.1+min(.3,dist*.005),stripe);
     if(mod(-p.y,6.)<2.8)mark+=1.-smoothstep(.08,.48,side);
@@ -84,12 +84,12 @@ void main(){
       c=mix(brick*.76,brick,smoothstep(.0,.035,min(paving.x,paving.y)));
     }
   }
-  if(abs(p.y+2860.)<18.&&p.x>road.x+25.){
- float shore=length((p-vec2(road.x+42.,-2860.))/vec2(10.,16.));
+  if(abs(p.y+1996.)<18.&&p.x>road.x+25.){
+ float shore=length((p-vec2(road.x+42.,-1996.))/vec2(10.,16.));
  if(shore<1.)c=vec3(.03,.16,.19)+light*.55+wave*.09+ripple*.46;
  }
- if(p.y < -3680.){
-   float pond=length((p-vec2(1099.,-3704.))/vec2(13.,17.));
+ if(p.y < -2816.){
+   float pond=length((p-vec2(619.,-2840.))/vec2(13.,17.));
    if(pond<1.)c=base+light*(.7+wave*.4)+vec3(.03,.12,.17)+ripple*.42;
   }
   if(street&&haze>0.){

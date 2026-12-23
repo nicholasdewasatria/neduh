@@ -52,7 +52,7 @@ const driftLeaves = new T.InstancedMesh(cube, material, 18);
 driftLeaves.frustumCulled = false;
 cityGroup.add(driftLeaves);
 function leafFrame() {
-  driftLeaves.visible = player.y < -185 && player.y > -2080 && fps;
+  driftLeaves.visible = player.y < -185 && player.y > -1216 && fps;
   if (!driftLeaves.visible) return;
   for (let i = 0; i < 18; i++) {
     const z = player.y + ((i * 8.33 + player.y + 12000) % 30) - 15;
@@ -80,53 +80,36 @@ for (let start = 168; start < northEnd; start += 48) {
           y = elevation(z),
           w = roadWidth(z);
         for (const s of [-1, 1]) {
-          if (
-            shopRuns.some((start) => i >= start - 5 && i <= start + 45) ||
-            (i < 870 &&
-              ((i > 245 && i < 303) ||
-                (i > 345 && i < 403) ||
-                (i > 465 && i < 590) ||
-                [228, 324, 1525, 612, 3316].some((u) => Math.abs(i - u) < 9)))
-          )
+          if (shopRuns.some((start) => i >= start - 5 && i <= start + 45))
             continue;
           if (
             Math.abs(i + campusZ) < 18 ||
             (s < 0 && i <= 174) ||
-            Math.abs(i - 1524) < 9 ||
-            Math.abs(i - 1805) < 10 ||
-            Math.abs(i - 3316) < 12 ||
-            Math.abs(i - 1992) < 10
+            Math.abs(i - 660) < 9 ||
+            Math.abs(i - 941) < 10 ||
+            Math.abs(i - 2452) < 12 ||
+            Math.abs(i - 1128) < 10
           )
             continue;
-          if (Math.abs(i - 2860) < 8 && s === 1) continue;
+          if (Math.abs(i - 1996) < 8 && s === 1) continue;
           if (nearStall(z, s, 11)) continue;
           const index = i / 6 + (s === 1 ? 7 : 0);
           if (
-            i >= 3490 ||
-            (i > 2040 && i < 2165) ||
-            Math.abs(i - 2022) < 15 ||
-            (i > 1486 && i < 1590)
+            i >= 2626 ||
+            (i > 1176 && i < 1301) ||
+            Math.abs(i - 1158) < 15 ||
+            (i > 622 && i < 726)
           )
             continue;
           if (
             i > 800 &&
-            [2450, 2720, 3070, 3220, 3480].some((d) => Math.abs(i - d) < 14)
+            [1586, 1856, 2206, 2356, 2616].some((d) => Math.abs(i - d) < 14)
           )
             continue;
           if (i > 800 && index % 3 === 0 && roadGap(x + s * 5.92, z) > 5.55) {
             box(x + s * 5.92, y - 0.23, z, 0.19, 1, 0.19, cream);
             box(x + s * 5.92, y + 0.76, z, 0.22, 0.18, 0.22, gold);
           }
-          if (i >= 420 && i < 462) {
-            box(x + s * 5.95, y, z, 0.28, 0.82, 6.2, slate);
-            box(x + s * 5.95, y + 0.85, z, 0.29, 0.09, 6.2, gold);
-            continue;
-          }
-          if (i === 324 && s === 1) {
-            cabin(x + 13, z, 0x743e38);
-            continue;
-          }
-          if (i > 312 && i < 336 && s === 1) continue;
           const edge = x + s * (w + 2.5 + Math.sin(index));
           if (roadGap(edge, z) < 6.35) continue;
           if (i >= 238 && index % 4 !== 1) shadeTree(edge, y, z, s, index);
@@ -141,10 +124,10 @@ for (let start = 168; start < northEnd; start += 48) {
         if (
           i % 24 === 0 &&
           roadGap(x + (i % 48 ? 1 : -1) * (w + 0.68), z) > 5.8 &&
-          i < 3490 &&
-          (i < 2060 || i > 2165) &&
-          i !== 1512 &&
-          i !== 1536 &&
+          i < 2626 &&
+          (i < 1196 || i > 1301) &&
+          i !== 648 &&
+          i !== 672 &&
           i !== 696 &&
           Math.abs(i + campusZ) > 13
         )
@@ -178,20 +161,20 @@ for (const x of [0, 52])
   });
 for (const [name, x, z, a] of [
   ["← UII     ↑ KALIURANG", campusX + 6, campusZ + 16, -0.55],
-  ["MIE  &  KOPI", ridge(-324) + 7, -324, -1.4],
-  ["BENGKEL EDAN", ridge(-1992) - 10, -1992, 1.36],
-  ["PASAR PAKEM", 801, -2126, -1.1],
-  ["KALIURANG  ↑", ridge(-2190) + 8, -2190, -0.7],
+  ["MIE  &  KOPI", ridge(-216) + 7, -216, -1.4],
+  ["BENGKEL EDAN", ridge(-1128) - 10, -1128, 1.36],
+  ["PASAR PAKEM", 321, -1262, -1.1],
+  ["KALIURANG  ↑", ridge(-1326) + 8, -1326, -0.7],
   ["CONDONGCATUR", 58, -138, -0.8],
   ["JL. KALIURANG", 6, -105, -0.6],
 ])
   streetBoard(name, x, z, a);
 batch();
-sector(800, -2120, () => {
+sector(320, -1256, () => {
   for (let j = 0; j < 5; j++) {
-    const z = -2113 - j * 3;
+    const z = -1249 - j * 3;
     const part = (a, b, c, w, h, d, tint) =>
-      box(800 + a, b, z + c, w, h, d, tint);
+      box(320 + a, b, z + c, w, h, d, tint);
     regular(
       part,
       1.4,
@@ -216,7 +199,7 @@ sector(800, -2120, () => {
         );
     }
     part(-0.6, 2.2, 0, 0.2, 0.11, 2.26, lamp);
-    box(800, 0, -2113 - j * 3, 2, 1, 2.7, 0x815147);
-    box(800, 2.3, -2113 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);
+    box(320, 0, -1249 - j * 3, 2, 1, 2.7, 0x815147);
+    box(320, 2.3, -1249 - j * 3, 3.5, 0.27, 3, j % 2 ? 0x258b85 : 0xc74843);
   }
 });

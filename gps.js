@@ -40,13 +40,13 @@ const gps_points = [
   [campusX - 5, campusZ, "UII", "U"],
   ...studentStops.map((p, i) => [...p, ["⌂", "☕", "A"][i]]),
   ...pumps.map((p) => [...p, "F"]),
-  [791, -2131, "Pasar Pakem", "P"],
-  [ridge(-2450) + 3, -2450, "Pos Pinus", "S"],
-  [1078, -3716, "Tlogo Putri", "T"],
-  [910, -3711, "Gardu Pandang", "▲"],
+  [311, -1267, "Pasar Pakem", "P"],
+  [ridge(-1586) + 3, -1586, "Pos Pinus", "S"],
+  [598, -2852, "Tlogo Putri", "T"],
+  [430, -2847, "Gardu Pandang", "▲"],
   [0, 392, "Pantai", "≈"],
   [0, 226, "Alun-alun Kidul", "K"],
-  [ridge(-1992) - 4, -1992, "Bengkel", "⚙"],
+  [ridge(-1128) - 4, -1128, "Bengkel", "⚙"],
   ...hillStalls.map(({ stop: [x, z, name] }) => [x, z, name, "☕"]),
 ];
 const distanceTo = ([x, z]) => Math.hypot(player.x - x, player.y - z);
@@ -131,7 +131,7 @@ function mapPins() {
   });
   if (missionPin) list.push(missionPin);
   if (jobPin) list.push(jobPin);
-  if (quest.chapter === 8) list.push([fork + 26, -2860, "Warung Bulan", "☕"]);
+  if (quest.chapter === 8) list.push([fork + 26, -1996, "Warung Bulan", "☕"]);
   return list;
 }
 function drawStreets(c, x, z, k, a, selected = null, filter = "") {
@@ -156,10 +156,10 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
     c.fillStyle = "#687c8d";
     for (const [a, b, width, height] of [
       [campusX - 36, campusZ - 8, 34, 16],
-      [ridge(-1506) - 15, -1509, 15, 6],
-      [ridge(-2860), -2864, 34, 8],
-      [900, -3724, 20, 26],
-      [1070, -3723, 16, 14],
+      [ridge(-642) - 15, -645, 15, 6],
+      [ridge(-1996), -2000, 34, 8],
+      [420, -2860, 20, 26],
+      [590, -2859, 16, 14],
     ])
       c.fillRect(a, b, width, height);
   }
@@ -346,7 +346,7 @@ function mapOpen() {
     const d = hands.size === 2 ? gap() : 0;
     hands.set(e.pointerId, [e.clientX, e.clientY]);
     if (d) return scale(gap() / d);
-    x = clamp(x - (dx * 640) / canvas.clientWidth / k, -152, 1140);
+    x = clamp(x - (dx * 640) / canvas.clientWidth / k, -152, 660);
     z = clamp(z - (dy * 650) / canvas.clientHeight / k, -northEnd, 396);
     draw();
   };

@@ -9,16 +9,16 @@ const wayside = [
   [0, -105, -1, "MINIMARKET", 0xd63856],
   [0, -129, 1, "NASI GORENG", 0xb6363d],
   [0, -228, -1, "PECEL LELE", 0x188e89],
-  [0, -324, 1, "WARMINDO", 0x398368],
-  [0, -1548, 1, "KOPI & ROTI", 0x865432],
-  [0, -1578, 1, "AYAM REMPAH", 0xc53839],
-  [0, -1805, 1, "JAGUNG BAKAR", 0xb6443a],
-  [0, -612, -1, "POS RONDA", 0x216b51],
+  [0, -216, 1, "WARMINDO", 0x398368],
+  [0, -684, 1, "KOPI & ROTI", 0x865432],
+  [0, -714, 1, "AYAM REMPAH", 0xc53839],
+  [0, -941, 1, "JAGUNG BAKAR", 0xb6443a],
+  [0, -288, -1, "POS RONDA", 0x216b51],
 
-  [0, -2450, 1, "SUSU JAHE", 0xab4837],
-  [0, -2720, -1, "WISMA", 0x25374c],
-  [0, -3070, 1, "VILA PINUS", 0x327b74],
-  [0, -3220, -1, "PONDOK", 0x8a4658],
+  [0, -1586, 1, "SUSU JAHE", 0xab4837],
+  [0, -1856, -1, "WISMA", 0x25374c],
+  [0, -2206, 1, "VILA PINUS", 0x327b74],
+  [0, -2356, -1, "PONDOK", 0x8a4658],
 ];
 const shopBoards = [];
 for (const [base, z, s, name, color] of wayside) {
@@ -28,7 +28,7 @@ for (const [base, z, s, name, color] of wayside) {
     x,
     z,
     () => {
-      if ([228, 1805, 612].includes(-z)) cabin(x + 6 * s, z, 0x605062);
+      if ([216, 228, 941, 288].includes(-z)) cabin(x + 6 * s, z, 0x605062);
       const day = z > -800;
       box(x + 1.3 * s, y + 2.63, z, 3.2, 0.19, 5.3, color);
       box(x + 0.3 * s, y + 2.46, z, 0.19, 0.12, 4.9, day ? lamp : gold);
@@ -114,14 +114,14 @@ for (const x of [0, -140])
     },
     42,
   );
-for (const start of [264, 372, 480, 564]) {
+for (const start of [372, 913, 1094]) {
   sector(
     ridge(-start),
     -start,
     () => {
       const x = ridge(-start);
       for (const s of [-1, 1]) {
-        if (start === 564 && s === 1) continue;
+        if (start === 1094 && s === 1) continue;
         if (s > 0 && start === 372) {
           // Small prayer hall with a stepped roof and a lit minaret.
           box(x + 16, 0, -start, 11, 4, 14, 0x95aa96);
@@ -159,7 +159,7 @@ for (const start of [264, 372, 480, 564]) {
     41,
   );
 }
-for (let i = 2210; i < 3250; i += 96) {
+for (let i = 1346; i < 2386; i += 96) {
   const x = ridge(-i),
     h = elevation(-i),
     side = i % 192 ? 1 : -1;
@@ -175,7 +175,7 @@ for (let i = 2210; i < 3250; i += 96) {
         if (
           nearStall(z, side, 9) ||
           wayside.some(([base, v]) => Math.abs(z - v) < 10) ||
-          Math.abs(z + 2860) < 12
+          Math.abs(z + 1996) < 12
         )
           continue;
         const height = 3 + Math.cos(k * 0.6) * 1.5;

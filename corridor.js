@@ -1,10 +1,10 @@
 // A narrow sliding strip covers the corridor instead of allocating a full
 // city-sized rectangle. Shared by the road shader, navigation and scenery.
-const northEnd = 3770,
+const northEnd = 2906,
   stripWidth = 320;
 function stripOrigin(d) {
   return (
-    Math.min(780, Math.max(0, (d - 154) * 0.565)) + Math.max(0, d - 2080) * 0.15
+    Math.min(300, Math.max(0, (d - 154) * 0.6)) + Math.max(0, d - 1216) * 0.15
   );
 }
 const centerLine = new Float32Array(northEnd + 2);
@@ -14,7 +14,7 @@ for (let k = 1; k < spine.length; k++) {
   for (let d = Math.ceil(-z); d <= -v; d++)
     centerLine[d] = x + ((u - x) * (d + z)) / (z - v || 1);
 }
-for (let d = 3652; d < centerLine.length; d++) centerLine[d] = 954;
+for (let d = 2788; d < centerLine.length; d++) centerLine[d] = 474;
 function ridge(z) {
   const d = Math.min(northEnd, Math.max(0, -z)),
     i = d | 0;
@@ -52,39 +52,39 @@ function traceRoad(points) {
 // Short approaches at mapped intersections. Keep their ends inside the nav strip.
 roadsNorth.push(
   [
-    [ridge(-1357), -1357],
-    [712, -1353],
-    [741, -1343],
+    [ridge(-493), -493],
+    [232, -489],
+    [261, -479],
   ],
   [
-    [779, -1539],
-    [803, -1551],
-    [812, -1555],
+    [299, -675],
+    [323, -687],
+    [332, -691],
   ],
   [
-    [789, -1714],
-    [807, -1709],
-    [829, -1705],
+    [309, -850],
+    [327, -845],
+    [349, -841],
   ],
   [
-    [789, -1714],
-    [749, -1720],
+    [309, -850],
+    [269, -856],
   ],
   [
-    [749, -2139],
-    [721, -2151],
+    [269, -1275],
+    [241, -1287],
   ],
   [
-    [782, -2092],
-    [821, -2083],
+    [302, -1228],
+    [341, -1219],
   ],
   [
-    [932, -3152],
-    [898, -3178],
+    [452, -2288],
+    [418, -2314],
   ],
   [
-    [966, -3501],
-    [927, -3505],
+    [486, -2637],
+    [447, -2641],
   ],
 );
 for (const line of roadsNorth) traceRoad(line);
@@ -101,26 +101,26 @@ function roadTexture() {
   map.needsUpdate = true;
   return map;
 }
-const campusX = 782,
-  campusZ = -1642;
-const gardu = [910, -3711],
-  tlogo = [1078, -3716],
-  pasar = [791, -2131];
+const campusX = 302,
+  campusZ = -778;
+const gardu = [430, -2847],
+  tlogo = [598, -2852],
+  pasar = [311, -1267];
 function elevation(z) {
-  const u = clamp(-z - 2170, 0, 1370);
+  const u = clamp(-z - 1306, 0, 1370);
   return u * 0.084 + 1.65 * Math.sin((u * Math.PI) / 80);
 }
 function roadWidth(z) {
-  return z < -3630 ? 4.55 : 5.8;
+  return z < -2766 ? 4.55 : 5.8;
 }
 function inPlaza(x, z) {
   return (
-    (Math.abs(x - 910) < 10 && Math.abs(z + 3711) < 13) ||
-    (Math.abs(x - 1078) < 8 && Math.abs(z + 3716) < 7)
+    (Math.abs(x - 430) < 10 && Math.abs(z + 2847) < 13) ||
+    (Math.abs(x - 598) < 8 && Math.abs(z + 2852) < 7)
   );
 }
 function activeRidge(z) {
-  return z < -3650 ? player.x : ridge(z);
+  return z < -2786 ? player.x : ridge(z);
 }
 
 function projectOldStop(z) {
@@ -128,19 +128,19 @@ function projectOldStop(z) {
   if (z < -2080) return tlogo;
   const ties = [
     [166, 166],
-    [324, 324],
-    [438, 438],
-    [506, 1506],
-    [548, 1548],
-    [578, 1578],
-    [600, 1524],
-    [684, 1992],
-    [702, 2022],
-    [738, 2131],
-    [996, 2450],
-    [1400, 2860],
-    [1596, 3070],
-    [2080, 3500],
+    [324, 216],
+    [438, 258],
+    [506, 642],
+    [548, 684],
+    [578, 714],
+    [600, 660],
+    [684, 1128],
+    [702, 1158],
+    [738, 1267],
+    [996, 1586],
+    [1400, 1996],
+    [1596, 2206],
+    [2080, 2636],
   ];
   for (let i = 1; i < ties.length; i++) {
     const [a, b] = ties[i - 1],

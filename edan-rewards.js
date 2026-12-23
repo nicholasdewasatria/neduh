@@ -80,6 +80,13 @@ function garage() {
 }
 function restorePark() {
   const p = historyBike.park;
+  if (!historyBike.compactJakal) {
+    if (Array.isArray(p) && p[1] < -166) {
+      const point = compactJakal(p[0], p[1]);
+      if (free(...point)) [p[0], p[1]] = point;
+    }
+    historyBike.compactJakal = true;
+  }
   if (Array.isArray(p) && p[1] < -166 && !free(p[0], p[1]))
     [p[0], p[1]] = projectOldStop(p[1]);
   if (

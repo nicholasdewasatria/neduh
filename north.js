@@ -11,7 +11,7 @@ function northFree(x, z) {
       );
     return Math.abs(x) < 6.2;
   }
-  if (z < -northEnd || x < -149 || x > (z < -162 ? 1140 : 61) || z > 9)
+  if (z < -northEnd || x < -149 || x > (z < -162 ? 660 : 61) || z > 9)
     return false;
   const station = stationGround(x, z);
   if (station !== null) return station;
@@ -28,18 +28,18 @@ function highRoad(x, z) {
     return !solid.some(
       ([u, v, w, d]) => Math.abs(x - u) < w && Math.abs(z - v) < d,
     );
-  if (Math.abs(z + 1506) < 3 && x > ridge(-1506) - 15 && x < ridge(z))
+  if (Math.abs(z + 642) < 3 && x > ridge(-642) - 15 && x < ridge(z))
     return true;
-  if (Math.abs(z + 2860) < 4 && x >= ridge(-2860) && x < ridge(-2860) + 34)
+  if (Math.abs(z + 1996) < 4 && x >= ridge(-1996) && x < ridge(-1996) + 34)
     return true;
   return inPlaza(x, z) || roadGap(x, z) < roadWidth(z);
 }
 function northRegion(x, z) {
   if (z > 123) return z < 198 ? 19 : z < 266 ? 20 : 21;
-  if (z < -3650) return x < 980 ? 18 : 17;
-  if (z < -2180) return 16;
+  if (z < -2786) return x < 500 ? 18 : 17;
+  if (z < -1316) return 16;
   if (Math.abs(z - campusZ) < 14) return 9;
-  if (z < -2010) return 15;
+  if (z < -1146) return 15;
   if (z < campusZ) return 14;
   if (z < -166) return 22;
   if (x < -71 && z > -119) return 10;
@@ -56,7 +56,7 @@ function northMap(c) {
   c.fillRect(campusX - 37, campusZ - 8, 34, 16);
   c.fillStyle = "#417674";
   c.fillRect(campusX - 35, campusZ - 1, 25, 2);
-  c.fillRect(ridge(-2860), -2864, 34, 8);
+  c.fillRect(ridge(-1996), -2000, 34, 8);
   c.stroke(jakalMap);
   c.fillStyle = "#536b8b";
   c.fillRect(-6, 123, 12, 272);
@@ -93,7 +93,7 @@ function streamNorth() {
     }
     if (p.mesh)
       p.mesh.visible =
-        d < (player.y < -2350 && player.y > -3500 && fps ? 48 : low ? 62 : 86);
+        d < (player.y < -1486 && player.y > -2636 && fps ? 48 : low ? 62 : 86);
     if (d > 156 && p.mesh) {
       cityGroup.remove(p.mesh);
       p.mesh.dispose();

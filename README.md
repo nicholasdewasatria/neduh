@@ -4,13 +4,13 @@
 
 ## Peta rujukan Jakal
 
-[Buka peta interaktif](https://nicholasdewasatria.github.io/neduh/peta-jakal.html) untuk melihat koridor Kentungan, UII, Pakem, serta percabangan Gardu Pandang dan Tlogo Putri. Data jalan dan ilustrasi peta © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright). Data turunan `jakal.json` tersedia di bawah [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Jalur mengikuti contoh rute berkendara OSRM yang diproyeksikan dari 110.383348 BT dan 7.754829 LS, diperkecil 1:5 dan disederhanakan. Posisi gerbang, lebar jalan, elevasi, lalu lintas serta dekorasi disesuaikan untuk gameplay. Peta ini bukan panduan navigasi jalan raya.
+[Buka peta interaktif](https://nicholasdewasatria.github.io/neduh/peta-jakal.html) untuk melihat koridor Kentungan, UII, Pakem, serta percabangan Gardu Pandang dan Tlogo Putri. Data jalan dan ilustrasi peta © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright). Data turunan `jakal.json` tersedia di bawah [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Jalur mengikuti contoh rute berkendara OSRM yang diproyeksikan dari 110.383348 BT dan 7.754829 LS, diperkecil 1:5 dan disederhanakan. Versi permainan memadatkan Kentungan–Besi agar kota lebih dekat ke UII. Jalur di atas Besi mempertahankan ukuran dan belokan dari peta rujukan. Posisi gerbang, lebar jalan, elevasi, lalu lintas serta dekorasi disesuaikan untuk gameplay. Peta ini bukan panduan navigasi jalan raya.
 
 ## Jakal Atas dan Kaliurang
 
 Pilih **Naik EDAN** untuk langsung menikmati Auto Ride ke Gardu Pandang. Ambil alih dengan gas, rem, atau setir. Untuk singgah, berhenti di depan warung dan ketuk **Singgah**. Sentuh layar lagi untuk kembali. Sepuluh warung baru termasuk Bakmi Jawa, Kopi Arang dan Wedang Ronde bisa dicari lewat filter **Kuliner** di peta.
 
-Untuk menempuh koridor penuh, ketuk layar saat berkendara lalu buka **••• → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 4,08 km ke Gardu Pandang dan 4,14 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
+Untuk menempuh koridor penuh, ketuk layar saat berkendara lalu buka **••• → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 3,09 km ke Gardu Pandang dan 3,15 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
 
 Kabut menebal setelah Pakem dan menipis di dekat gardu. Mode HP membatasi permainan ke 30 FPS. Mode Hemat Daya memakai batas 20 FPS dan mematikan lapisan kabut bergerak di bahu jalan.
 

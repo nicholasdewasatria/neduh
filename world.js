@@ -862,11 +862,11 @@ function roadSurface() {
   for (let i = 0; i < p.count; i++) {
     const z = p.getZ(i);
     const col = i % 4;
-    if (col === 1) p.setX(i, 879);
-    if (col === 2) p.setX(i, 900);
+    if (col === 1) p.setX(i, 399);
+    if (col === 2) p.setX(i, 420);
     p.setY(
       i,
-      elevation(z) - (col <= 1 ? 15 * clamp((-z - 3650) / 36, 0, 1) : 0),
+      elevation(z) - (col <= 1 ? 15 * clamp((-z - 2786) / 36, 0, 1) : 0),
     );
     line.push(ridge(z), roadWidth(z));
   }
@@ -1046,7 +1046,7 @@ function camera(dt) {
     else focus.set(player.x, eyeHeight, player.y);
     eye.aspect = W / H;
     eye.fov = fov + rideFov;
-    if (finaleAt !== null) focus.set(910, finaleHeight, -3711);
+    if (finaleAt !== null) focus.set(430, finaleHeight, -2847);
     eye.position.copy(focus);
     if (mounted && !third) eye.position.y = 1.54;
     eye.rotation.set(pitch, angle, 0, "YXZ");

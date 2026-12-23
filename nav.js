@@ -95,7 +95,7 @@ for (let row = 0; row < rows; row++) {
     if (
       z < -175 &&
       Math.abs(x - ridge(z)) > 50 &&
-      z > -3480 &&
+      z > -2616 &&
       roadGap(x, z) > 6
     )
       continue;
@@ -143,9 +143,9 @@ function gridPath(x, z, mask, origin) {
   const pakem =
     mask !== laneGrid
       ? 0
-      : wz(start) > -2083 && z <= -2130
+      : wz(start) > -1219 && z <= -1266
         ? -1
-        : wz(start) <= -2130 && z > -2083
+        : wz(start) <= -1266 && z > -1219
           ? 1
           : 0;
   back.fill(0);
@@ -165,7 +165,7 @@ function gridPath(x, z, mask, origin) {
     for (const [dx, dy] of roadSteps) {
       let j = gridStep(k, dx, dy);
       if (!mask[j] || back[j] !== 0) continue;
-      if (pakem && wz(j) === -2106 && (pakem < 0 ? wx(j) > 770 : wx(j) < 770))
+      if (pakem && wz(j) === -1242 && (pakem < 0 ? wx(j) > 290 : wx(j) < 290))
         continue;
       if (
         crossing &&

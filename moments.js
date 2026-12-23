@@ -123,7 +123,7 @@ function startTable(coffee, side = 1) {
   if (!rest) relax();
   tableMode = coffee ? "coffee" : "meal";
   tableStart = t;
-  const z = coffee ? -1548 : -1578;
+  const z = coffee ? -684 : -714;
   seatView = { x: ridge(z) + 7.49, z: z + side * 0.98 };
   aim = angle = Math.PI / 2 + side * 0.12;
   pitch = -0.42;

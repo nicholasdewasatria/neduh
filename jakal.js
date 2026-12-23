@@ -1,7 +1,15 @@
 // © OpenStreetMap contributors, ODbL 1.0. See README and peta-jakal.html.
 // Local metres at 1:5. Kentungan is (0,-154), north is negative Z.
-// Preserve long straight stretches. Only round the immediate corners.
+// The interactive reference map retains the original scale.
+// Compress only Kentungan–Besi. Translate the upper districts as a unit
+// so junction widths, turns and building footprints are preserved.
 const survey = JAKAL_DATA;
+function compactJakal(x, z) {
+  const fraction = Math.min(1, Math.max(0, (-z - 154) / (1357 - 154)));
+  return [x - 480 * fraction, z + 864 * fraction];
+}
+for (const key of ["utama", "balik", "gardu", "tlogo"])
+  survey[key] = survey[key].map(([x, z]) => compactJakal(x, z));
 function roundBends(points) {
   let list = points;
   for (let pass = 0; pass < 3; pass++) {

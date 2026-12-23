@@ -65,58 +65,91 @@ function jakalBlock(z, s, i) {
       x - s * 2,
       3.85,
       z + 3,
-      z === -550 && s > 0 ? "ROTI" : names[i % 5],
+      names[i % 5],
       i % 2 ? 0xda3256 : 0x007d97,
       0.145,
     );
   }
 }
+// Align each frontage with its street. Test the two front corners in
+// that same frame, so diagonal shop rows are not rejected as off-grid.
 const shopRuns = [
-  250, 350, 470, 530, 630, 710, 810, 910, 1000, 1060, 1190, 1290, 1370, 1430,
-  1600, 1730, 1850, 1910,
+  180, 230, 280, 330, 380, 430, 480, 530, 580, 630, 680, 730, 800, 860, 960,
+  1010, 1060,
 ];
-for (let start of shopRuns) {
+for (const start of shopRuns)
   sector(
-    ridge(-start - 24),
-    -start - 24,
+    ridge(-start - 20),
+    -start - 20,
     () => {
       for (let i = 0; i < 5; i++) {
-        const z = -start - 10 * i;
+        const z = -start - 10 * i,
+          x = ridge(z);
+        const yaw = Math.atan2(ridge(z + 4) - ridge(z - 4), 8);
+        const c = Math.cos(yaw),
+          b = Math.sin(yaw);
         for (const s of [-1, 1]) {
           if (
-            Math.abs(z - campusZ) < 18 ||
+            Math.abs(z - campusZ) < 19 ||
             nearStall(z, s, 10) ||
-            [-5, 0, 5].some((d) => roadGap(ridge(z) + s * 10, z + d) < 6.6)
+            (s < 0 && Math.abs(z + 642) < 17) ||
+            (s > 0 && Math.abs(z + 660) < 13) ||
+            wayside.some(
+              ([base, v, k]) => !base && s === k && Math.abs(z - v) < 9,
+            ) ||
+            (s === 1 && Math.abs(z + 372) < 15) ||
+            [-5, 0, 5].some(
+              (v) =>
+                roadGap(x + s * 8.8 * c + v * b, z - s * 8.8 * b + v * c) <
+                6.45,
+            )
           )
             continue;
-          const n = start / 10 + i + (s === 1 ? 5 : 0);
-          if (s < 0 && (Math.abs(z + 1506) < 12 || start === 630)) continue;
-          if (s > 0 && start === 630 && i === 4) continue;
-          // Gaps between the shophouses give the street a green canopy.
-          if (
-            i > 0 &&
-            n % 2 === 0 &&
-            !(s === 1 && [530, 550, 570].includes(-z))
-          ) {
-            const v = z + 5;
-            shadeTree(ridge(v) + s * 7.87, 0, v, s, n);
+          const n = start / 10 + i + (s === 1 ? 5 : 0),
+            first = data.length;
+          if (n % 7 === 0) {
+            shadeTree(x + s * 8.7, 0, z, s, n);
+            cabin(x + s * 18, z, 0x56405c);
+          } else {
+            jakalBlock(z, s, n);
+            if (n % 3 === 1) {
+              // Parked scooters share the shophouse's static instance batch.
+              for (const k of [-2, 1]) {
+                for (const a of [-0.66, 0.66])
+                  box(x + s * 7.55, 0.08, z + k + a, 0.24, 0.55, 0.48, ink);
+                box(
+                  x + s * 7.55,
+                  0.51,
+                  z + k,
+                  0.54,
+                  0.42,
+                  1.55,
+                  k < 0 ? 0xbc454b : 0x34476a,
+                );
+                box(x + s * 7.55, 0.93, z + k - 0.21, 0.56, 0.13, 1.1, ink);
+                box(x + s * 7.55, 0.92, z + k + 0.55, 0.49, 0.32, 0.23, cream);
+              }
+            }
           }
-          if (((start === 250 || start === 350) && i === 2) || n % 7 === 0) {
-            pine(ridge(z) + s * 10, 0, z, n);
-            cabin(ridge(z) + s * 21, z, 0x533e57);
-          } else jakalBlock(z, s, n);
+          for (let j = first; j < data.length; j++) {
+            const part = data[j],
+              dx = part[0] - x,
+              dz = part[2] - z;
+            part[0] = x + c * dx + b * dz;
+            part[2] = z - b * dx + c * dz;
+            part[7] = (part[7] || 0) + yaw;
+          }
         }
       }
     },
-    31,
+    39,
   );
-}
 // Add lamp halos to the existing glow buffer once, outside the streaming callbacks.
-for (let i = 192; i < 3490; i += 24) {
-  if (Math.abs(i + campusZ) < 18 || Math.abs(i - 1524) < 9 || i === 696)
+for (let i = 192; i < 2626; i += 24) {
+  if (Math.abs(i + campusZ) < 18 || Math.abs(i - 660) < 9 || i === 696)
     continue;
   const s = i % 48 ? 1 : -1;
-  if ((i > 2060 && i < 2165) || roadGap(ridge(-i) + s * 6.48, -i) < 5.8)
+  if ((i > 1196 && i < 1301) || roadGap(ridge(-i) + s * 6.48, -i) < 5.8)
     continue;
   shine(
     ridge(-i) + s * (roadWidth(-i) + 0.68),
@@ -127,7 +160,7 @@ for (let i = 192; i < 3490; i += 24) {
   );
 }
 // Low understory to break up the flat ground between the pine trunks.
-for (let start = 2176; start < 3456; start += 48) {
+for (let start = 1312; start < 2592; start += 48) {
   sector(
     ridge(-start - 24),
     -start - 24,
@@ -136,9 +169,9 @@ for (let start = 2176; start < 3456; start += 48) {
         const z = -start - 4 * i,
           y = elevation(z);
         for (const s of [-1, 1]) {
-          if (s > 0 && Math.abs(z + 2860) < 13) continue;
+          if (s > 0 && Math.abs(z + 1996) < 13) continue;
           if (nearStall(z, s, 8)) continue;
-          if ([3316, 2450, 2720, 3070, 3220].some((v) => Math.abs(z + v) < 8))
+          if ([2452, 1586, 1856, 2206, 2356].some((v) => Math.abs(z + v) < 8))
             continue;
           const x = ridge(z) + s * (8.92 + Math.sin(i * 4));
           if (roadGap(x, z) < 7.2) continue;

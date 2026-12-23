@@ -505,7 +505,7 @@ registerLiving(
       livingChoice(e, "Lewati kerucut", () => panel.close());
     },
   },
-  [-842, -1150, -1740].map((z) => [ridge(z) - 2.3, z]),
+  [-842, -1150, -876].map((z) => [ridge(z) - 2.3, z]),
 );
 
 // Clip this train to the two portals in the station district. It uses
@@ -682,5 +682,5 @@ registerLiving(
       });
     },
   },
-  [-369, -752, -1310, -1850].map((z) => [ridge(z) - 1.7, z]),
+  [-369, -752, -1310, -986].map((z) => [ridge(z) - 1.7, z]),
 );

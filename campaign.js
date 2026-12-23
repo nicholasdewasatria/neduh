@@ -7,7 +7,7 @@ const photoSpots = [
   [6, 48, "Malioboro", -Math.PI / 2, 2],
   [0, 164, "Titik Nol KM", -Math.PI / 2, 9],
 ];
-const fork = ridge(-2860);
+const fork = ridge(-1996);
 const stationParking = [-5.7, 39.5];
 const chapters = [
   [
@@ -29,7 +29,7 @@ const chapters = [
   [
     "Kostan Ungu",
     [
-      [ridge(-1506) - 4, -1506, "Cari gang berplang ungu", "alley"],
+      [ridge(-642) - 4, -642, "Cari gang berplang ungu", "alley"],
       [...homeStop.slice(0, 2), "Buka kamar", "key"],
       [...homeStop.slice(0, 2), "Simpan koper", "unpack"],
     ],
@@ -65,10 +65,10 @@ const chapters = [
   [
     "Kabut Kaliurang",
     [
-      [ridge(-2450), -2450, "Singgah di Pos Pinus", "forest"],
-      [fork, -2860, "Cari lampu biru", "trail"],
-      [fork + 26, -2860, "Buka kotak kode", "code"],
-      [910, -3711, "Duduk di gardu", "finish"],
+      [ridge(-1586), -1586, "Singgah di Pos Pinus", "forest"],
+      [fork, -1996, "Cari lampu biru", "trail"],
+      [fork + 26, -1996, "Buka kotak kode", "code"],
+      [430, -2847, "Duduk di gardu", "finish"],
     ],
   ],
 ];
@@ -137,7 +137,10 @@ function migrateCampusSave() {
   for (const i of [0, 3]) {
     const x = pos[i],
       z = pos[i + 1];
-    if (Math.abs(z - old) < 12 && (x < -5.8 || quest.chapter === 4)) {
+    if (old === -1642 && z < -160) {
+      [pos[i], pos[i + 1]] = compactJakal(x, z);
+      if (!free(pos[i], pos[i + 1])) pos[i] = ridge(pos[i + 1]);
+    } else if (Math.abs(z - old) < 12 && (x < -5.8 || quest.chapter === 4)) {
       pos[i] = campusX + x;
       pos[i + 1] = campusZ + z - old;
       if (!free(pos[i], pos[i + 1])) {
@@ -250,9 +253,9 @@ function returnHome() {
   panel.close();
   if (mounted) parkBike();
   player.x = homeStop[0];
-  player.y = -1506;
+  player.y = -642;
   bikePin.x = player.x + 3;
-  bikePin.z = -1506;
+  bikePin.z = -642;
   bikeYaw = 1.57;
   aim = angle = 1.57;
   pitch = 0;
@@ -691,22 +694,22 @@ function roomView() {
   panel.close();
   perspective(true);
   inRoom = true;
-  seatView = { x: ridge(-1506) - 19.5, z: -1505.65 };
+  seatView = { x: ridge(-642) - 19.5, z: -641.65 };
   aim = angle = -1.85;
   pitch = -0.09;
   relax();
 }
-landmark(fork + 26, -2860, (g) => {
-  const y = elevation(-2860);
-  box(fork + 28, y, -2860, 1, 1.36, 1.48, 0x583d4e);
-  box(fork + 27.45, y + 0.83, -2860, 0.14, 0.37, 1.12, cyan);
+landmark(fork + 26, -1996, (g) => {
+  const y = elevation(-1996);
+  box(fork + 28, y, -1996, 1, 1.36, 1.48, 0x583d4e);
+  box(fork + 27.45, y + 0.83, -1996, 0.14, 0.37, 1.12, cyan);
   for (let i = -2; i <= 2; i++)
-    box(fork + 27.35, y + 0.87, -2860 + i * 0.19, 0.08, 0.26, 0.1, ink);
+    box(fork + 27.35, y + 0.87, -1996 + i * 0.19, 0.08, 0.26, 0.1, ink);
   printBoard(
     g,
     fork + 27.4,
     y + 1.58,
-    -2860,
+    -1996,
     -Math.PI / 2,
     2,
     0.42,

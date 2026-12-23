@@ -284,36 +284,36 @@ spots.push(
 );
 spots.push(
   [
-    Math.round(ridge(-324)) + 4,
-    -324,
+    Math.round(ridge(-216)) + 4,
+    -216,
     "Warung Jakal",
     "Pesan mi",
     "Mi rebus disajikan panas.",
   ],
   [
-    Math.round(ridge(-438)),
-    -438,
+    Math.round(ridge(-258)),
+    -258,
     "Jembatan Jakal",
     "Dengar sungai",
     "Arus sungai mengalir deras di bawah jembatan.",
   ],
   [
-    ridge(-1992) - 4,
-    -1992,
+    ridge(-1128) - 4,
+    -1128,
     "Bengkel EDAN",
     "Cek ban",
     "Tekanan ban sudah pas.",
   ],
   [
-    ridge(-2022) + 4,
-    -2022,
+    ridge(-1158) + 4,
+    -1158,
     "SPBU Pakem",
     "Isi bensin",
     "Parkir EDAN di samping pompa untuk mengisi.",
   ],
   [
-    791,
-    -2131,
+    311,
+    -1267,
     "Pasar Pakem",
     "Beli buah",
     "Salak pondoh dibungkus untuk perjalanan.",
@@ -321,43 +321,43 @@ spots.push(
 );
 spots.push(
   [
-    Math.round(ridge(-2450)) + 4,
-    -2450,
+    Math.round(ridge(-1586)) + 4,
+    -1586,
     "Pos Pinus",
     "Istirahat",
     "Suara hujan teredam pohon pinus.",
   ],
   [
-    Math.round(ridge(-3070)) + 4,
-    -3070,
+    Math.round(ridge(-2206)) + 4,
+    -2206,
     "Vila Pinus",
     "Ketuk pintu",
     "Penjaga vila membukakan pintu.",
   ],
   [
-    ridge(-3480) - 5,
-    -3480,
+    ridge(-2616) - 5,
+    -2616,
     "Jadah tempe",
     "Pesan jadah",
     "Jadah hangat dibalut daun pisang.",
   ],
   [
-    1078,
-    -3716,
+    598,
+    -2852,
     "Tlogo Putri",
     "Duduk di tepi telaga",
     "Hujan membentuk lingkaran di air.",
   ],
   [
-    910,
-    -3711,
+    430,
+    -2847,
     "Gardu Pandang",
     "Duduk melihat kota",
     "Lampu Jogja di kejauhan.",
   ],
   [
-    910,
-    -3721,
+    430,
+    -2857,
     "Pos Merapi",
     "Lihat Merapi",
     "Merapi terlihat di antara kabut.",
@@ -388,7 +388,7 @@ let northPage = 0;
 function pageX() {
   if (northPage < 1) return 0;
   if (northPage === 1) return -44;
-  if (northPage === mapPages - 1) return 998;
+  if (northPage === mapPages - 1) return 518;
   return ridge(mapCenter());
 }
 function mapCenter() {
@@ -412,13 +412,13 @@ tours.push(
   ["Jombor", -140, -150, -Math.PI / 2, 0, "#90cbff"],
 );
 tours.push(
-  ["Jakal Atas", Math.round(ridge(-1714)), -1714, 0, 0, "#8dfccc"],
-  ["Pakem", 791, -2131, 0, 0, "#f7dd90"],
+  ["Jakal Atas", Math.round(ridge(-850)), -850, 0, 0, "#8dfccc"],
+  ["Pakem", 311, -1267, 0, 0, "#f7dd90"],
 );
 tours.push(
-  ["Vila Pinus", Math.round(ridge(-3070)) + 4, -3070, -1.57, 0.08, "#e7bcfa"],
-  ["Tlogo Putri", 1078, -3716, -1.1, -0.13, "#8bdaff"],
-  ["Gardu", 910, -3711, 1.57, -0.18, "#ffcd70"],
+  ["Vila Pinus", Math.round(ridge(-2206)) + 4, -2206, -1.57, 0.08, "#e7bcfa"],
+  ["Tlogo Putri", 598, -2852, -1.1, -0.13, "#8bdaff"],
+  ["Gardu", 430, -2847, 1.57, -0.18, "#ffcd70"],
 );
 tours.push(
   ["Nol KM", 0, 164, -Math.PI / 2, 0.16, "#ffda99"],
@@ -433,11 +433,11 @@ const tourLabels = [
   [-48, 17],
   [-112, -125],
   [-140, -169],
-  [ridge(-1714), -1714],
-  [791, -2131],
-  [ridge(-3070), -3070],
-  [1078, -3716],
-  [910, -3711],
+  [ridge(-850), -850],
+  [311, -1267],
+  [ridge(-2206), -2206],
+  [598, -2852],
+  [430, -2847],
   [0, 164],
   [0, 216],
   [0, 392],

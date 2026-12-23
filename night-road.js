@@ -60,7 +60,7 @@ function weatherTick(dt) {
   const ring = Math.exp(-(((d - 154) / 49) ** 2));
   const high = clamp((d - 180) / 85, 0, 1);
   const cloud = clamp((d - 712) / 120, 0, 1);
-  const clear = clamp((d - 1990) / 168, 0, 1);
+  const clear = clamp((d - 1126) / 168, 0, 1);
   const goal =
     t < showerUntil
       ? 1.27
@@ -90,16 +90,16 @@ const nightStops = [
   [-117, -138, "Burjo UTY", "Pesan mi dan kopi"],
   [4, -81, "Kopi Jakal", "Duduk dekat jendela"],
   [-4, -105, "Minimarket", "Berteduh di teras"],
-  [ridge(-324) + 4, -324, "Warmindo", "Pesan mi rebus"],
-  [ridge(-1805) + 4, -1805, "Warung sawah", "Pesan jagung bakar"],
-  [ridge(-1992) - 4, -1992, "Bengkel EDAN", "Modifikasi EDAN"],
-  [ridge(-2022) + 4, -2022, "SPBU Pakem", "Isi bensin"],
-  [ridge(-2450) + 4, -2450, "Pos Pinus", "Pesan susu jahe"],
-  [ridge(-3070) + 4, -3070, "Vila Pinus", "Menginap sampai pukul 01.00"],
-  [ridge(-3480) - 4, -3480, "Jadah tempe", "Pesan jadah hangat"],
-  [1078, -3716, "Tlogo Putri", "Lihat telaga"],
-  [910, -3711, "Gardu Pandang", "Duduk melihat kota"],
-  [ridge(-2860) + 27, -2860, "Warung Bulan", "Duduk di tepi danau"],
+  [ridge(-216) + 4, -216, "Warmindo", "Pesan mi rebus"],
+  [ridge(-941) + 4, -941, "Warung sawah", "Pesan jagung bakar"],
+  [ridge(-1128) - 4, -1128, "Bengkel EDAN", "Modifikasi EDAN"],
+  [ridge(-1158) + 4, -1158, "SPBU Pakem", "Isi bensin"],
+  [ridge(-1586) + 4, -1586, "Pos Pinus", "Pesan susu jahe"],
+  [ridge(-2206) + 4, -2206, "Vila Pinus", "Menginap sampai pukul 01.00"],
+  [ridge(-2616) - 4, -2616, "Jadah tempe", "Pesan jadah hangat"],
+  [598, -2852, "Tlogo Putri", "Lihat telaga"],
+  [430, -2847, "Gardu Pandang", "Duduk melihat kota"],
+  [ridge(-1996) + 27, -1996, "Warung Bulan", "Duduk di tepi danau"],
 ];
 const roadsideAction = document.createElement("button");
 roadsideAction.id = "roadsideAction";
@@ -130,32 +130,32 @@ function leaveBooth() {
 }
 function visitStop(stop, skip = false) {
   let [x, z, name, action] = stop;
-  if (z === -2022) return fuelStation(pumps[3]);
-  if (!skip && (z === -1805 || z === -2450) && !casualRideMode)
+  if (z === -1158) return fuelStation(pumps[3]);
+  if (!skip && (z === -941 || z === -1586) && !casualRideMode)
     return kiosk(stop);
   if (mounted) parkBike();
-  if (z === -1992) {
+  if (z === -1128) {
     rideMenu();
     $("garageBox").open = true;
     $("garage").scrollIntoView({ block: "start" });
     return;
   }
 
-  if (z === -3070) timeOffset = (timeOffset + 1500 - nightMinutes()) % 1440;
+  if (z === -2206) timeOffset = (timeOffset + 1500 - nightMinutes()) % 1440;
   if (!fps || third) perspective(true, false);
-  if (z === -3716) {
+  if (z === -2852) {
     aim = angle = -1.1;
     pitch = -0.13;
-  } else if (z === -3711) {
+  } else if (z === -2847) {
     aim = angle = Math.PI / 2;
     pitch = -0.18;
   } else {
     const side = x > ridge(z) ? 1 : -1;
-    const a = z === -2860 ? -Math.PI / 2 : (side * Math.PI) / 2;
+    const a = z === -1996 ? -Math.PI / 2 : (side * Math.PI) / 2;
     const stopSite = hillStalls.find((p) => p.stop === stop);
     const u = stopSite
       ? stopSite.x + side * 1.46
-      : z === -2860
+      : z === -1996
         ? x + 3
         : x + side * 2.25;
     seatView = { x: u, z, y: elevation(z) + 1.39 };
@@ -287,7 +287,7 @@ function roadsideTick(dt) {
     !encounter &&
     Math.abs(speedBike) > 1 &&
     z < -110 &&
-    z > -3490 &&
+    z > -2626 &&
     Math.abs(player.x - ridge(z)) < 10
   ) {
     encounterWait -= dt;
@@ -321,7 +321,7 @@ function roadsideTick(dt) {
         Math.abs(speedBike) > 2 &&
         hillStalls.some((p) => p.z === u)
       ) &&
-      (u !== -2860 ||
+      (u !== -1996 ||
         nightMinutes() < 180 ||
         account.bag.includes("Akses gardu rahasia")),
   );
@@ -408,13 +408,13 @@ box(-2.52, 0.7, 0, 0.07, 1.8, 5, lamp);
 for (let i = -2; i <= 2; i++)
   box(-3, 2.5, i, 0.47, 0.57, 0.47, i % 2 ? pink : gold);
 batch(hiddenCafe);
-hiddenCafe.position.set(ridge(-2860) + 33, elevation(-2860), -2860);
+hiddenCafe.position.set(ridge(-1996) + 33, elevation(-1996), -1996);
 let nextMagic = 0;
 function roadMagic() {
   const z = player.y;
   hiddenCafe.visible =
     (nightMinutes() < 180 || account.bag.includes("Akses gardu rahasia")) &&
-    Math.abs(z + 2860) < 65;
+    Math.abs(z + 1996) < 65;
   glimmers.visible = z < -195 && eventMode === 2;
   if (!glimmers.visible) return;
   const y = elevation(z);
@@ -432,13 +432,13 @@ function roadMagic() {
         ),
     );
   }
-  const secretZone = Math.abs(z + 2860) < 43;
+  const secretZone = Math.abs(z + 1996) < 43;
   let n = 24;
   if (secretZone) {
     for (let j = 0; j < 6; j++) {
       const b = Math.floor(j / 2),
         s = j % 2 ? 1 : -1;
-      const x = ridge(-2860) + ((t * 2 + b * 6) % 17);
+      const x = ridge(-1996) + ((t * 2 + b * 6) % 17);
       glimmers.setMatrixAt(
         n++,
         m
@@ -446,8 +446,8 @@ function roadMagic() {
           .scale(v(0.21, 0.065, 0.09))
           .setPosition(
             x + 0.1 * s,
-            elevation(-2860) + 1.7 + 0.4 * Math.sin(t + b),
-            -2860 + b - 1,
+            elevation(-1996) + 1.7 + 0.4 * Math.sin(t + b),
+            -1996 + b - 1,
           ),
       );
     }
@@ -456,7 +456,7 @@ function roadMagic() {
       chime(true);
     }
   }
-  if (z < -2150 && t % 19 < 2) {
+  if (z < -1286 && t % 19 < 2) {
     const a = t % 19;
     for (let j = 0; j < 2; j++)
       glimmers.setMatrixAt(

@@ -1,16 +1,16 @@
 // Smooth northbound lane. Use distance along the street, not frame count.
 const rideDestinations = [
-  ["Gardu Pandang", 3711, 5.6],
-  ["Tlogo Putri", 3716, 3.9],
-  ["Vila Pinus", 3070, 3.7],
-  ["Pos Pinus", 2450, 3.6],
-  ["Pasar Pakem", 2131, -4.8],
-  ["Warmindo", 324, 3.8],
+  ["Gardu Pandang", 2847, 5.6],
+  ["Tlogo Putri", 2852, 3.9],
+  ["Vila Pinus", 2206, 3.7],
+  ["Pos Pinus", 1586, 3.6],
+  ["Pasar Pakem", 1267, -4.8],
+  ["Warmindo", 216, 3.8],
   ["Kopi Jakal", 81, 3.6],
   ["UII Jakal", -campusZ, -3.8],
-  ["Kostan Ungu", 1506, -3.8],
-  ["Ayam Rempah", 1578, 3.8],
-  ["Kopi & Roti", 1548, 3.8],
+  ["Kostan Ungu", 642, -3.8],
+  ["Ayam Rempah", 714, 3.8],
+  ["Kopi & Roti", 684, 3.8],
 ];
 let cruise = null,
   cinemaAt = null,
@@ -80,7 +80,7 @@ function cruiseMenu() {
 // Use travelled metres, rather than latitude, to follow both switchbacks
 // and the east/west legs of Pakem. Sample steering on a longer wheelbase.
 function cruiseRoad(end) {
-  const branch = end === 3716 ? 2 : 1;
+  const branch = end === 2852 ? 2 : 1;
   if (routeCache?.branch !== branch) {
     const stem = [
       [-6.15, 16],
@@ -140,15 +140,15 @@ function nearestDistance(line, x, z) {
 function cruisePlan(end, side = 0) {
   const line = cruiseRoad(end);
   const target =
-    end === 3711
+    end === 2847
       ? gardu
-      : end === 3716
+      : end === 2852
         ? tlogo
-        : end === 2131
+        : end === 1267
           ? pasar
           : [ridge(-end) + side, -end];
   const finish =
-    end >= 3711 ? line.at(-1)[2] : nearestDistance(line, ...target).d;
+    end >= 2847 ? line.at(-1)[2] : nearestDistance(line, ...target).d;
   const { d, gap } = nearestDistance(line, bikePin.x, bikePin.z);
   return {
     line,

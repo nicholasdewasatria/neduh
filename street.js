@@ -200,6 +200,14 @@ const localWalks = [
   [-6.7, 38, -6.7, 44],
   [campusX - 17, campusZ - 5, campusX - 9, campusZ - 5],
   [campusX - 22, campusZ + 4, campusX - 10, campusZ + 4],
+  [7.1, -181, 7.1, -198],
+  [-7.4, -236, -7.4, -249],
+  [7, -282, 7, -302],
+  [-7.1, -404, -7.1, -426],
+  [7.1, -460, 7.1, -482],
+  [-7, -790, -7, -806],
+  [7, -867, 7, -899],
+  [7, -1004, 7, -1021],
   [6.55, -629, 6.55, -617],
   [-6.8, -574, -6.8, -543],
   [6.55, -539, 6.55, -529],
@@ -246,7 +254,7 @@ const bodyMatrix = new T.Matrix4(),
   legMatrix = new T.Matrix4(),
   stepOffset = new T.Matrix4();
 function pedestrianFrame() {
-  walkers.visible = eventMode === 2 && player.y > -780 && player.y < 110;
+  walkers.visible = eventMode === 2 && player.y > -1180 && player.y < 110;
   if (!walkers.visible) return;
   let actor = 0,
     slot = 0,
@@ -257,7 +265,11 @@ function pedestrianFrame() {
     if (
       Math.abs(player.y - p.z - p.dz * 0.5) >
         (low ? 28 : 40) + Math.abs(p.dz * 0.5) ||
-      Math.abs(player.x - p.x) > 45
+      Math.abs(
+        player.x -
+          p.x -
+          (p.z < -170 && p.z > -1180 && Math.abs(p.x) < 15 ? ridge(p.z) : 0),
+      ) > 45
     )
       continue;
     const pause = p.local ? 1.9 : 0;
@@ -269,7 +281,10 @@ function pedestrianFrame() {
     const leg = Math.min(1, (trip % 1) * (1 + pause / duration));
     const f = trip < 1 ? leg : 1 - leg;
     const z = p.z + p.dz * f;
-    const x = p.x + p.dx * f + (z < -170 && z > -800 ? ridge(z) : 0);
+    const x =
+      p.x +
+      p.dx * f +
+      (z < -170 && z > -1180 && Math.abs(p.x) < 15 ? ridge(z) : 0);
     const phase = leg === 1 ? 0 : Math.sin(f * p.length * 4.6);
     const height = (onPavement(x, z) ? 0.2 : 0) + 0.042 * Math.abs(phase);
     const yaw =

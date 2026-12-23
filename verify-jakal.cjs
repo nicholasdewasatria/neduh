@@ -15,8 +15,8 @@ const {
     "\nreturn {roadsNorth,roadProfile,sampleRoad,roadGap,roadWidth,projectOldStop}",
 )(require("./jakal.json"));
 for (const [i, goal] of [
-  [1, 4111],
-  [2, 4163],
+  [1, 3090],
+  [2, 3150],
 ]) {
   const path = roadProfile(roadsNorth[0].concat(roadsNorth[i].slice(1)));
   const length = path.at(-1)[2];
