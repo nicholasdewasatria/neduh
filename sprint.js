@@ -16,7 +16,7 @@ startMenu.append(racePanel);
 const raceHUD = document.createElement("div");
 raceHUD.id = "raceHUD";
 raceHUD.innerHTML =
-  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceFeedback"></div><button id="boostRace" aria-label="Nitro" disabled><b>⚡</b><span>0%</span><i></i></button><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
+  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceAlert"></div><div id="raceFeedback"></div><button id="boostRace" aria-label="Nitro" disabled><b>⚡</b><span>0%</span><i></i></button><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
 game.append(raceHUD);
 const raceClock = (seconds) =>
   displayTime(seconds) + "." + String(Math.floor(seconds * 10) % 10);
@@ -121,6 +121,21 @@ function raceLobby() {
     pick.append(tab);
   }
   racePanel.querySelector("h2").before(pick);
+  if (!solo) {
+    const levels = document.createElement("div");
+    levels.id = "raceLevels";
+    raceLevels.forEach((level, index) => {
+      const b = document.createElement("button");
+      b.textContent = level.label + " ×" + level.mult;
+      b.setAttribute("aria-pressed", raceLevel === index);
+      b.onclick = () => {
+        raceLevel = index;
+        raceLobby();
+      };
+      levels.append(b);
+    });
+    $("raceStart").before(levels);
+  }
 }
 function raceHome() {
   startMenu.classList.remove("raceOpen");
@@ -275,7 +290,7 @@ function raceAssets() {
   }
   const tail = batch(bike);
   tail.visible = false;
-  raceProps = { riders, bonus, end, tail };
+  raceProps = { riders, bonus, end, tail, slots: racePool() };
   return raceProps;
 }
 function clearRaceInput() {
@@ -350,14 +365,19 @@ function startRace() {
     lane: 0,
     offset: 0,
     place: miniMode.id === "time" ? 1 : 3,
-    opponents:
-      miniMode.id === "time"
-        ? []
-        : [
-            { lane: -1, d: start + 8.5, v: 0, limit: 15.35 },
-            { lane: 1, d: start + 8.5, v: 0, limit: 14.65 },
-          ],
+    collisions: 0,
+    level: raceLevels[miniMode.id === "time" ? 1 : raceLevel],
+    opponents: miniMode.id === "time" ? [] : rivalField(start),
   });
+  raceObstacles(r);
+  r.opponents.forEach((o, i) => {
+    const mesh = raceProps.riders[i],
+      paint = new T.Color(o.model.color);
+    for (const part of [4, 6, 10, 11]) mesh.setColorAt(part, paint);
+    mesh.instanceColor.needsUpdate = true;
+    mesh.scale.x = o.model.id === "beat" ? 0.88 : 1;
+  });
+
   for (const p of hazardSectors) p.sprintHidden = true;
   const pose = racePose(start);
   bikePin.x = pose.x;
@@ -382,7 +402,7 @@ function raceEnd(r, timeout) {
   const bonus = timeout
     ? 0
     : [0, 500, 250, 100][r.place] + Math.ceil(miniMode.limit - r.elapsed) * 5;
-  r.points += bonus;
+  r.points = Math.round((r.points + bonus) * r.level.mult);
   raceBook.total += r.points;
   record.high = Math.max(record.high, r.points);
   if (personal) {
@@ -430,6 +450,13 @@ function raceEnd(r, timeout) {
       r.top +
       " km/jam<br>Bonus finis dan waktu +" +
       bonus +
+      "<br>" +
+      r.level.label +
+      " ×" +
+      r.level.mult +
+      " · " +
+      r.collisions +
+      " benturan" +
       "</p>" +
       (earned.length
         ? '<p class="racePath">★ ' + earned.join(" · ") + "</p>"
@@ -456,7 +483,13 @@ function pauseRace() {
   clearRaceInput();
   raceScreen(
     "Jeda",
-    "<p>" + miniMode.title + " · " + runBike.points + " poin</p>",
+    "<p>" +
+      miniMode.title +
+      " · " +
+      runBike.points +
+      " poin</p><small>" +
+      runBike.opponents.map((o) => o.model.name).join(" · ") +
+      "</small>",
     [
       [
         "raceResume",
@@ -560,6 +593,7 @@ function drawBoost(r) {
 }
 function raceDraw(r) {
   drawBoost(r);
+  drawRaceRoad(r);
   const { riders, bonus, end } = raceProps;
   const next = r.gates[r.index];
   bonus.visible = !!next;
@@ -578,7 +612,7 @@ function raceDraw(r) {
       continue;
     }
     const pose = racePose(other.d),
-      [x, z] = raceXY(pose, other.lane * 3.12);
+      [x, z] = raceXY(pose, other.offset);
     mesh.visible = Math.abs(other.d - r.d) < 90 && other.d < r.finish + 29;
     mesh.position.set(x, elevation(z) + 0.035, z);
     mesh.rotation.set(grade(z), pose.yaw - Math.PI / 2, 0);
@@ -608,25 +642,47 @@ function raceDraw(r) {
     "scaleX(" + clamp((r.d - r.start) / (r.finish - r.start), 0, 1) + ")";
 
   // Tell the rider what to press, not just the absolute lane of the gate.
-  const delta = next ? next.lane - r.lane : 0;
-  const hint = !next
-    ? "🏁 FINIS"
-    : delta === 0
-      ? Math.abs(r.offset - next.lane * 3.12) < 1.52
-        ? "↑ Lurus"
-        : "Pindah jalur…"
+  const avoid =
+    r.danger &&
+    r.danger.d < (next?.d ?? r.finish) &&
+    !r.danger.passed &&
+    r.danger.d > r.d &&
+    (r.danger.lane === r.lane || r.danger.lane === next?.lane);
+  const safe =
+    r.lane !== r.danger?.lane ? r.lane : r.lane === 0 ? next?.lane || -1 : 0;
+  const delta = avoid ? safe - r.lane : next ? next.lane - r.lane : 0;
+  const hint = avoid
+    ? !delta
+      ? "↑ Lurus"
       : delta < 0
-        ? delta === -2
-          ? "◀ Kiri ×2"
-          : "◀ Kiri"
-        : delta === 2
-          ? "Kanan ×2 ▶"
-          : "Kanan ▶";
+        ? "◀ Hindari"
+        : "Hindari ▶"
+    : !next
+      ? "🏁 FINIS"
+      : delta === 0
+        ? Math.abs(r.offset - next.lane * 3.12) < 1.52
+          ? "↑ Lurus"
+          : "Pindah jalur…"
+        : delta < 0
+          ? delta === -2
+            ? "◀ Kiri ×2"
+            : "◀ Kiri"
+          : delta === 2
+            ? "Kanan ×2 ▶"
+            : "Kanan ▶";
   raceText(
     "raceCall",
-    hint + "  ·  " + Math.ceil((next?.d ?? r.finish) - r.d) + " m",
+    hint +
+      "  ·  " +
+      Math.ceil((avoid ? r.danger.d : (next?.d ?? r.finish)) - r.d) +
+      " m",
   );
-  const feedback = r.elapsed < r.showUntil ? r.message : "";
+  const feedback =
+    r.elapsed < r.showUntil
+      ? r.message
+      : r.count > 0
+        ? r.opponents.map((o) => o.model.name).join(" · ")
+        : "";
   raceText("raceFeedback", feedback);
   if (r.hint !== hint) {
     $("laneLeft").classList.toggle("lead", delta < 0);
@@ -668,26 +724,25 @@ function raceDrive(r, dt) {
         ? 85 / 3.6
         : Math.max(edanMaxSpeed, speedBike - 10 * dt),
   );
+  roadChallenge(r, dt);
   const step = clamp(r.lane * 3.12 - r.offset, -dt * 8, dt * 8);
   let shifting = step;
   for (const o of r.opponents) {
+    rivalStep(o, r, dt);
     o.v = Math.min(
       o.limit + 0.45 * Math.sin(r.elapsed * 0.76 + o.lane),
-      o.v + dt * 6.9,
-      raceLimit(o.d),
+      o.v + dt * o.accel,
+      raceLimit(o.d) * o.grip,
     );
     const delta = o.d - r.d;
-    if (
-      Math.abs(delta) < 2.5 &&
-      Math.abs(o.lane * 3.12 - r.offset - step) < 1.26
-    )
+    if (Math.abs(delta) < 2.5 && Math.abs(o.offset - r.offset - step) < 1.26)
       shifting = 0;
-    if (Math.abs(o.lane * 3.12 - r.offset) < 1.24) {
+    if (Math.abs(o.offset - r.offset) < 1.24) {
       if (delta > 0 && delta < 2.6) speedBike = Math.min(speedBike, o.v);
       if (delta < 0 && delta > -2.6) o.v = Math.min(o.v, speedBike);
     }
     o.d += dt * o.v;
-    if (delta >= 0 && r.d + speedBike * dt > o.d) racePass(r, o, o.lane * 3.12);
+    if (delta >= 0 && r.d + speedBike * dt > o.d) racePass(r, o, o.offset);
   }
   r.top = Math.max(r.top, Math.round(speedBike * 3.6));
   r.offset += shifting;

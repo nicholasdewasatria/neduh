@@ -22,10 +22,13 @@ function summitWeather() {
     0.5 +
     0.29 * Math.sin(d * 0.036 - t * 0.115) +
     0.21 * Math.cos(d * 0.073 + t * 0.093);
-  const mist = rising * (1 - 0.8 * clearing);
+  const mist = Math.min(
+    1.04,
+    rising * (1 - 0.8 * clearing) + (runBike?.storm || 0) * 0.72,
+  );
   const range = 145 - mist * (89 + bank * 19);
   const near = 8 + 45 * (1 - mist);
-  scene.fog = rising > 0 ? mistBand : null;
+  scene.fog = mist > 0 ? mistBand : null;
   mistBand.near = (fps ? 0 : 100) + near;
   mistBand.far = (fps ? 0 : 100) + range;
   horizon.material.uniforms.haze.value = mist;

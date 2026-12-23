@@ -494,3 +494,40 @@
     gap: 5px;
   }
 }
+
+#raceLevels {
+  display: flex;
+  gap: 4px;
+}
+#startMenu #racePanel #raceLevels button {
+  min-height: 36px;
+  font: 600 12px system-ui;
+  background: #0a1229;
+  color: #acc0e0;
+  border: 1px solid #415371;
+  box-shadow: none;
+  padding: 3px;
+}
+#startMenu #racePanel #raceLevels [aria-pressed="true"] {
+  color: #ffda89;
+  border-color: #ffcc70;
+  background: #483422;
+}
+#raceAlert:not(:empty) {
+  margin: 7px auto 0;
+  padding: 5px 10px;
+  width: max-content;
+  background: #391821e6;
+  color: #ffb59e;
+  border-radius: 7px;
+  font: 700 13px system-ui;
+}
+@media (max-height: 480px) {
+  #raceAlert:not(:empty) {
+    position: absolute;
+    right: 8px;
+    top: 45%;
+    font-size: 12px;
+    max-width: 120px;
+  }
+}

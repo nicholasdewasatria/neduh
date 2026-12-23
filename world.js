@@ -1267,7 +1267,8 @@ function draw() {
   let count = Math.round(
     (low ? 270 : touch ? 540 : 780) * Math.min(1.15, roadRain),
   );
-  rain.material.opacity = 0.27 + 0.105 * roadRain;
+  rain.material.opacity =
+    0.27 + 0.105 * roadRain + (runBike?.storm || 0) * 0.29;
   rainGeo.setDrawRange(0, 2 * count);
   for (let i = 0; i < count; i++) {
     let [x, y, z] = drizzle[i];
