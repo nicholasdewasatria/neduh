@@ -105,7 +105,7 @@ function bikeBump() {
   say("Benturan · −50", 900);
 }
 function rideMap(c) {
-  if (!runBike) return;
+  if (!runBike || runBike.race) return;
   c.save();
   c.strokeStyle = "#63ffbf";
   c.lineWidth = 1.3;

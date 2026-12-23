@@ -1,0 +1,393 @@
+// A closed sprint along the same street centreline as free roam.
+const raceBook = (historyBike.jakalRace ??= {
+  total: 0,
+  high: 0,
+  fast: 0,
+  wins: 0,
+});
+const startMini = document.createElement("button");
+startMini.id = "miniGames";
+startMini.innerHTML =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2h2v20H3zm4 1h14v13H7zm0 0v4h5V3zm9 0v4h5V3zm-4 4v5h4V7zm-5 5v4h5v-4zm9 0v4h5v-4z" fill-rule="evenodd"/></svg>Mini Game';
+$("startFPS").after(startMini);
+const racePanel = document.createElement("section");
+racePanel.id = "racePanel";
+startMenu.append(racePanel);
+const raceHUD = document.createElement("div");
+raceHUD.id = "raceHUD";
+raceHUD.innerHTML =
+  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
+game.append(raceHUD);
+const raceClock = (seconds) =>
+  displayTime(seconds) + "." + String(Math.floor(seconds * 10) % 10);
+function raceScreen(title, body, actions) {
+  startMenu.classList.add("raceOpen");
+  racePanel.innerHTML =
+    '<div class="raceKicker">MINI GAME &nbsp; / &nbsp; EDAN</div><h2>' +
+    title +
+    "</h2>" +
+    body;
+  for (const [id, label, click] of actions) {
+    const b = document.createElement("button");
+    b.id = id;
+    b.textContent = label;
+    b.onclick = click;
+    racePanel.append(b);
+  }
+  if (!startMenu.open) startMenu.showModal();
+  racePanel.scrollTop = 0;
+  racePanel.querySelector("button").focus({ preventScroll: true });
+}
+function raceStats() {
+  return (
+    '<div class="raceStats"><span>Total poin<b>' +
+    raceBook.total.toLocaleString("id-ID") +
+    "</b></span><span>Rekor<b>" +
+    raceBook.high +
+    "</b></span><span>Tercepat<b>" +
+    (raceBook.fast ? raceClock(raceBook.fast) : "—") +
+    "</b></span></div>"
+  );
+}
+function raceLobby() {
+  raceScreen(
+    "Sprint Jakal",
+    '<p class="racePath">Kentungan → UII &nbsp; · &nbsp; 2 lawan</p>' +
+      raceStats() +
+      "<p>Tahan Gas untuk melaju. Pindah jalur dengan ◀ ▶ dan lewati gerbang emas untuk bonus. Finis pertama sebelum 75 detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
+    [
+      ["raceStart", "Mulai balapan", startRace],
+      ["raceBack", "Menu utama", raceHome],
+    ],
+  );
+}
+function raceHome() {
+  startMenu.classList.remove("raceOpen");
+  racePanel.replaceChildren();
+  if (!startMenu.open) home();
+  startMini.focus({ preventScroll: true });
+}
+startMini.onclick = raceLobby;
+let raceCourse;
+function raceRoute() {
+  if (raceCourse) return raceCourse;
+  const line = roadProfile(
+    spine.slice(0, spine.findIndex((p) => p[1] < campusZ - 56) + 1),
+  );
+  const start = nearestDistance(line, ridge(-171), -171).d;
+  const finish = nearestDistance(line, ridge(campusZ), campusZ).d;
+  const gates = [-1, 1, 0, -1, 0, 1, -1, 1].map((lane, i) => ({
+    lane,
+    d: start + ((finish - start) * (i + 1)) / 9,
+  }));
+  raceCourse = { line, start, finish, gates };
+  return raceCourse;
+}
+// Local +Z points along the road. Side offsets are perpendicular to it.
+function racePose(d) {
+  const line = raceCourse.line;
+  const [x, z] = sampleRoad(line, d),
+    [a, b] = sampleRoad(line, d - 5),
+    [u, v] = sampleRoad(line, d + 5);
+  return { x, z, yaw: Math.atan2(u - a, v - b) };
+}
+function raceXY(p, offset) {
+  return [p.x - Math.cos(p.yaw) * offset, p.z + Math.sin(p.yaw) * offset];
+}
+const raceScene = new T.Group();
+raceScene.visible = false;
+cityGroup.add(raceScene);
+let raceProps;
+function raceAssets() {
+  if (raceProps) return raceProps;
+  const riders = fleet.slice(4, 6).map((car) => {
+    const mesh = car.mesh.clone();
+    mesh.visible = true;
+    raceScene.add(mesh);
+    return mesh;
+  });
+  for (const side of [-1, 1]) {
+    box(side * 1.65, 0, 0, 0.115, 2.82, 0.15, 0xffbe33);
+    box(side * 1.65, 2.8, 0, 0.34, 0.25, 0.26, lamp);
+    for (let i = 0; i < 3; i++) {
+      box(side * 0.49, 0.05, 1.1 * i, 0.123, 0.045, 1.1, gold);
+      data.at(-1)[7] = side * 0.96;
+    }
+  }
+  box(0, 3, 0, 3.54, 0.15, 0.17, gold);
+  const bonus = batch(raceScene);
+  for (const side of [-1, 1]) {
+    box(side * 5.25, 0.01, 0, 0.32, 5.6, 0.36, 0x234759);
+    box(side * 5.25, 0.01, 0, 0.33, 1, 0.37, gold);
+  }
+  for (let i = 0; i < 20; i++)
+    for (let j = 0; j < 2; j++) {
+      box(
+        (i - 9.5) * 0.55,
+        4.65 + j * 0.55,
+        0,
+        0.55,
+        0.55,
+        0.24,
+        (i + j) % 2 ? cream : ink,
+      );
+      box(
+        (i - 9.5) * 0.55,
+        0.045,
+        j * 0.55,
+        0.55,
+        0.06,
+        0.55,
+        (i + j) % 2 ? white : ink,
+      );
+    }
+  const end = batch(raceScene);
+  const finish = racePose(raceCourse.finish);
+  end.position.set(finish.x, 0, finish.z);
+  end.rotation.y = finish.yaw;
+  raceProps = { riders, bonus, end };
+  return raceProps;
+}
+function clearRaceInput() {
+  pauseWalk();
+  gas = brake = false;
+  $("gas").classList.remove("pressed");
+  $("brake").classList.remove("pressed");
+}
+function leaveRace() {
+  clearRaceInput();
+  raceScene.visible = false;
+  for (const p of hazardSectors) p.sprintHidden = false;
+  mounted = false;
+  runBike = null;
+  speedBike = leanBike = 0;
+  game.classList.remove("riding", "racing");
+  [bikePin.x, bikePin.z, bikeYaw] = parkBeforeRace;
+  casualRideMode = false;
+  updateEngine();
+  startMenu.close();
+  home();
+}
+let parkBeforeRace;
+function startRace() {
+  startMenu.classList.remove("raceOpen");
+  $("startTown").click();
+  exitCruise();
+  dropLiving();
+  clearEncounter();
+  setGPS(null);
+  casualRideMode = true;
+  campaign = false;
+  const { start, finish, gates } = raceRoute();
+  raceAssets();
+  if (!runBike?.race) parkBeforeRace = [bikePin.x, bikePin.z, bikeYaw];
+  const r = (runBike = {
+    race: true,
+    d: start,
+    start,
+    finish,
+    gates,
+    index: 0,
+    points: 0,
+    hits: 0,
+    elapsed: 0,
+    count: 3,
+    lane: 0,
+    offset: 0,
+    place: 3,
+    opponents: [
+      { lane: -1, d: start + 8.5, v: 0, limit: 15.35 },
+      { lane: 1, d: start + 8.5, v: 0, limit: 14.65 },
+    ],
+  });
+  for (const p of hazardSectors) p.sprintHidden = true;
+  const pose = racePose(start);
+  bikePin.x = pose.x;
+  bikePin.z = pose.z;
+  bikeYaw = pose.yaw;
+  mountBike();
+  clearRaceInput();
+  followDistance = 3.8;
+  pitch = -0.16;
+  mirrorTick = -1;
+  game.classList.add("racing");
+  raceScene.visible = true;
+  note.hidden = true;
+  raceDraw(r);
+  wakeHUD();
+}
+function raceEnd(r, timeout) {
+  const won = !timeout && r.place === 1;
+  const bonus = timeout
+    ? 0
+    : [0, 500, 250, 100][r.place] + Math.ceil(75 - r.elapsed) * 5;
+  r.points += bonus;
+  raceBook.total += r.points;
+  raceBook.high = Math.max(raceBook.high, r.points);
+  if (!timeout && (!raceBook.fast || r.elapsed < raceBook.fast))
+    raceBook.fast = r.elapsed;
+  if (won) raceBook.wins++;
+  const saved = saveBike();
+  leaveRace();
+  raceScreen(
+    timeout ? "Waktu habis" : won ? "Juara 1!" : "Finis #" + r.place,
+    '<div class="raceResult">+' +
+      r.points +
+      " poin</div><p>" +
+      raceClock(r.elapsed) +
+      " · " +
+      r.hits +
+      "/8 gerbang emas<br>Bonus finis dan waktu +" +
+      bonus +
+      "</p>" +
+      raceStats() +
+      (saved ? "" : "<p>Penyimpanan lokal tidak tersedia.</p>"),
+    [
+      ["raceAgain", "Balap lagi", startRace],
+      ["raceBack", "Menu utama", raceHome],
+    ],
+  );
+}
+function pauseRace() {
+  if (!runBike?.race || startMenu.open) return;
+  clearRaceInput();
+  raceScreen("Jeda", "<p>Sprint Jakal · " + runBike.points + " poin</p>", [
+    [
+      "raceResume",
+      "Lanjutkan",
+      () => {
+        startMenu.classList.remove("raceOpen");
+        startMenu.close();
+        wakeHUD();
+      },
+    ],
+    ["raceAgain", "Ulangi", startRace],
+    [
+      "raceExit",
+      "Keluar balapan",
+      () => {
+        leaveRace();
+        raceLobby();
+      },
+    ],
+  ]);
+}
+function raceLane(step) {
+  const r = runBike;
+  if (!r?.race || r.count > 0 || startMenu.open) return;
+  r.lane = clamp(r.lane + step, -1, 1);
+}
+function raceKey(k) {
+  if (k === "a" || k === "arrowleft") raceLane(-1);
+  if (k === "d" || k === "arrowright") raceLane(1);
+  if (k === "escape" || k === "p") pauseRace();
+}
+$("laneLeft").onclick = () => raceLane(-1);
+$("laneRight").onclick = () => raceLane(1);
+$("racePause").onclick = pauseRace;
+function raceText(id, s) {
+  const el = $(id);
+  if (el.textContent !== s) el.textContent = s;
+}
+function raceDraw(r) {
+  const { riders, bonus, end } = raceProps;
+  const next = r.gates[r.index];
+  bonus.visible = !!next;
+  end.visible = r.finish - r.d < 110;
+  if (next) {
+    const p = racePose(next.d);
+    const [x, z] = raceXY(p, next.lane * 3.12);
+    bonus.position.set(x, 0, z);
+    bonus.rotation.y = p.yaw;
+  }
+  for (let i = 0; i < 2; i++) {
+    const other = r.opponents[i],
+      mesh = riders[i];
+    const pose = racePose(other.d),
+      [x, z] = raceXY(pose, other.lane * 3.12);
+    mesh.visible = Math.abs(other.d - r.d) < 90 && other.d < r.finish + 29;
+    mesh.position.set(x, 0.035, z);
+    mesh.rotation.set(0, pose.yaw - Math.PI / 2, 0);
+  }
+  raceText(
+    "raceCount",
+    r.count > 0 ? String(Math.ceil(r.count)) : r.elapsed < 0.72 ? "GAS!" : "",
+  );
+  raceText("racePlace", r.place + "/3");
+  raceText("raceScore", r.points + " poin");
+  raceText("raceTime", raceClock(Math.max(0, 75 - r.elapsed)));
+  $("raceTrack").firstChild.style.transform =
+    "scaleX(" + clamp((r.d - r.start) / (r.finish - r.start), 0, 1) + ")";
+  const hint = next
+    ? ["◀  Kiri", "●  Tengah", "Kanan  ▶"][next.lane + 1]
+    : "🏁 FINIS";
+  raceText(
+    "raceCall",
+    r.elapsed < r.showUntil
+      ? r.message
+      : hint + "  ·  " + Math.ceil((next?.d ?? r.finish) - r.d) + " m",
+  );
+}
+function raceDrive(r, dt) {
+  if (r.count > 0) {
+    const old = Math.ceil(r.count);
+    r.count = Math.max(0, r.count - dt);
+    if (old !== Math.ceil(r.count)) bikeTone(r.count ? 540 : 930, 0.16, 0.1);
+    raceDraw(r);
+    return;
+  }
+  r.elapsed += dt;
+  const throttle = gas || keys.w || keys.arrowup;
+  const slowing = brake || keys.s || keys.arrowdown;
+  speedBike = clamp(
+    speedBike + dt * (slowing ? -14 : throttle ? 6 : -4),
+    0,
+    edanMaxSpeed,
+  );
+  const step = clamp(r.lane * 3.12 - r.offset, -dt * 8, dt * 8);
+  let shifting = step;
+  for (const o of r.opponents) {
+    o.v = Math.min(
+      o.limit + 0.45 * Math.sin(r.elapsed * 0.76 + o.lane),
+      o.v + dt * 6.9,
+    );
+    const delta = o.d - r.d;
+    if (
+      Math.abs(delta) < 2.5 &&
+      Math.abs(o.lane * 3.12 - r.offset - step) < 1.26
+    )
+      shifting = 0;
+    if (Math.abs(o.lane * 3.12 - r.offset) < 1.24) {
+      if (delta > 0 && delta < 2.6) speedBike = Math.min(speedBike, o.v);
+      if (delta < 0 && delta > -2.6) o.v = Math.min(o.v, speedBike);
+    }
+    o.d += dt * o.v;
+  }
+  r.offset += shifting;
+  r.d += dt * speedBike;
+  const pose = racePose(r.d),
+    [x, z] = raceXY(pose, r.offset);
+  player.x = bikePin.x = x;
+  player.y = bikePin.z = z;
+  const turn = yawDelta(pose.yaw - bikeYaw) - shifting * 0.91;
+  heading = bikeYaw += turn * (1 - Math.exp(-dt * 11));
+  leanBike +=
+    (clamp(-turn * 1.5, -0.27, 0.27) - leanBike) * (1 - Math.exp(-dt * 7));
+  aim += yawDelta(pose.yaw + Math.PI - aim) * (1 - Math.exp(-dt * 6));
+  rollBike += (dt * speedBike) / 0.3;
+  mirrorTick = -1;
+  r.place = 1 + r.opponents.filter((o) => o.d > r.d).length;
+  const gate = r.gates[r.index];
+  if (gate && r.d >= gate.d) {
+    const hit = Math.abs(r.offset - gate.lane * 3.12) < 1.52;
+    r.index++;
+    r.points += hit ? 250 : 100;
+    if (hit) r.hits++;
+    else speedBike *= 0.4;
+    r.message = hit ? "Gerbang emas  +250" : "Checkpoint  +100";
+    r.showUntil = r.elapsed + 0.8;
+    bikeTone(hit ? 830 : 300, 0.15, 0.1);
+  }
+  if (r.d >= r.finish || r.elapsed >= 75) return raceEnd(r, r.d < r.finish);
+  raceDraw(r);
+}

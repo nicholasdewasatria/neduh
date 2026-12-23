@@ -90,6 +90,11 @@ const fleet = [
 });
 let passBy = 0;
 function convoyFrame(dt) {
+  if (runBike?.race) {
+    for (const car of fleet) car.mesh.visible = false;
+    passBy = 0;
+    return;
+  }
   let nearest = 90;
   for (const car of fleet) {
     const { mesh, d, kind } = car;

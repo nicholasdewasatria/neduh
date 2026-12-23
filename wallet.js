@@ -408,6 +408,7 @@ function cityTick(distance) {
   if (i >= 0) cityPrompt(studentStops[i][2], () => studentShop(i));
 }
 // Localized bumps and roadwork keep a clear lane on the right.
+const hazardSectors = [];
 const roadHazards = [
   [-202, 0],
   [-343, 1],
@@ -448,6 +449,7 @@ for (const [z, kind] of roadHazards) {
     },
     10,
   );
+  hazardSectors.push(northParts.at(-1));
 }
 let bumpUntil = 0;
 function roadBumps(distance) {

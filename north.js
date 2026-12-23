@@ -93,6 +93,7 @@ function streamNorth() {
     }
     if (p.mesh)
       p.mesh.visible =
+        !p.sprintHidden &&
         d < (player.y < -1486 && player.y > -2636 && fps ? 48 : low ? 62 : 86);
     if (d > 156 && p.mesh) {
       cityGroup.remove(p.mesh);

@@ -90,6 +90,7 @@ function gpsUpdate() {
     setGPS(destination);
 }
 function radarTick() {
+  if (runBike?.race) return;
   gpsUpdate();
   drawStreets(
     mini,

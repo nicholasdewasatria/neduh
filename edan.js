@@ -306,6 +306,7 @@ function mountBike() {
   wakeHUD();
 }
 function parkBike() {
+  if (runBike?.race) return pauseRace();
   exitCruise();
   if (!mounted) return;
   if (runBike) {
@@ -352,6 +353,7 @@ function grade(z) {
 }
 let brakingSince = null;
 function drive(dt) {
+  if (runBike?.race) return raceDrive(runBike, dt);
   if (!casualRideMode && !account.fuel) {
     speedBike = 0;
     exitCruise();

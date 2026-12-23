@@ -386,7 +386,7 @@ view.onwheel = (e) => {
   zoom.value = +zoom.value - Math.sign(e.deltaY) * 10;
 };
 view.onpointerdown = (e) => {
-  if (tableMode) return;
+  if (tableMode || runBike?.race) return;
   if (rest) {
     relax();
     return;
@@ -493,6 +493,10 @@ onkeydown = (e) => {
     return;
   let k = e.key.toLowerCase();
   keys[k] = true;
+  if (runBike?.race) {
+    if (!e.repeat) raceKey(k);
+    return;
+  }
   if (
     mounted &&
     (cruise || cinemaAt !== null) &&

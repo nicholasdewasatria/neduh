@@ -147,7 +147,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("moments.js") +
           "\n" +
-          read("living.js")
+          read("living.js") +
+          "\n" +
+          read("sprint.js")
         : source,
       resolveDir: process.cwd(),
     },
@@ -189,7 +191,8 @@ for (const name of ["2.5D", "3D"]) {
             read("wardrobe.css") +
             read("missions.css") +
             read("edan.css") +
-            read("city.css")
+            read("city.css") +
+            read("sprint.css")
           : "",
       )
       .replace("/*GAME*/", () => code)
