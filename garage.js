@@ -23,6 +23,16 @@ function rankIndex() {
 }
 const awardsList = () => [
   [
+    "Raja Kaliurang",
+    "Juara 1 di Downhill Kaliurang",
+    historyBike.downhillRace.wins > 0,
+  ],
+  [
+    "Lawan Waktu",
+    "Finis Time Attack dalam 45 detik",
+    historyBike.timeRace.wins > 0,
+  ],
+  [
     "Kolektor",
     collection.filter(ownedPart).length + " / 4 motor",
     collection.every(ownedPart),

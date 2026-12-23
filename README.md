@@ -2,12 +2,34 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
-## Mini Game · Sprint Jakal (3D)
+## Garasi dan mini game (3D v1.2)
 
-Pilih **Mini Game → Mulai balapan**. Kalahkan dua motor dari Kentungan ke gerbang UII dalam 75 detik. EDAN mengikuti belokan jalan. Tahan **Gas** dengan jempol kanan dan ketuk **◀ ▶** dengan jempol kiri untuk berpindah satu jalur. Di komputer, gunakan **W** untuk gas, **S** untuk rem, **A/D** untuk pindah jalur dan **P** untuk jeda.
+Masuk **Garasi** dari menu awal atau layar hasil balapan. Pilih motor, geser preview untuk memutarnya, lalu ketuk **Beli** dan konfirmasi. Item yang sudah dibeli bisa dipasang kembali gratis. Koleksi, saldo, prestasi dan rekor tersimpan di browser perangkat ini. Menghapus data situs juga menghapus progres.
+
+| Motor       |       Harga | Karakter                    |
+| ----------- | ----------: | --------------------------- |
+| EDAN        |      Gratis | Seimbang, bisa dimodifikasi |
+| Beat Street | 10.000 poin | Lincah                      |
+| Aerox       | 20.000 poin | Akselerasi cepat            |
+| XSR 155     | 50.000 poin | Retro dan stabil            |
+
+Tab **Modifikasi** khusus EDAN. Coba cat, livery, velg, lampu, spion, knalpot dan neon. Memasang part mengaktifkan EDAN. **Standar pabrik** mengembalikan tampilan awal dan mempertahankan semua pembelian. Motor yang dipilih bisa dipakai di Motoran Santai, berkendara manual dan mini game. Semuanya memiliki batas 60 km/jam.
+
+Poin Sprint lama otomatis menjadi saldo. Level dihitung dari total poin karier sebelum belanja, terpisah dari saldo rupiah dan hadiah misi EDAN. Tab **Prestasi** menampilkan syarat dan progres. Motoran Santai tetap bebas dimainkan sejak awal.
+
+Pilih **Mini Game**, pilih mode lalu **Mulai balapan**. Semua mode berbagi saldo dengan rekor terpisah.
+
+| Mode               | Rute                                        | Gerbang | Batas waktu |
+| ------------------ | ------------------------------------------- | ------: | ----------: |
+| Sprint Jakal       | Kentungan → UII, 2 lawan                    |       8 |    75 detik |
+| Downhill Kaliurang | Kaliurang → Pos Pinus, 2 lawan              |      12 |    95 detik |
+| Time Attack        | UII → Kentungan, solo melawan rekor sendiri |      10 |    45 detik |
+
+Motor mengikuti belokan jalan. Tahan **Gas** dengan jempol kanan dan ketuk **◀ ▶** dengan jempol kiri untuk berpindah satu jalur. Di komputer, gunakan **W** untuk gas, **S** untuk rem, **A/D** untuk pindah jalur dan **P** untuk jeda.
 
 - Tiga garis di bawah petunjuk menunjukkan jalur pilihanmu. Ikuti bingkai emas menuju gerbang berikutnya.
 - Setiap gerbang emas bernilai 250 poin. Melewatkannya tetap memberi 100 poin, tetapi motor melambat.
+- Di Time Attack, saat melewati tiap gerbang, selisih negatif berarti lebih cepat dari rekor sendiri. Finis tepat waktu mendapat bonus posisi pertama.
 - Bonus finis untuk posisi 1, 2 dan 3 masing-masing 500, 250 dan 100 poin, ditambah 5 poin per detik tersisa (dibulatkan ke atas).
 - Saat waktu habis, poin gerbang tetap masuk tanpa bonus finis. Mengulang atau keluar sebelum selesai membatalkan poin putaran itu. Total poin, rekor skor dan waktu tercepat disimpan di browser perangkat ini.
 

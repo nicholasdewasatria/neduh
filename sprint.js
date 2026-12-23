@@ -40,28 +40,87 @@ function raceScreen(title, body, actions) {
   racePanel.scrollTop = 0;
   racePanel.querySelector("button").focus({ preventScroll: true });
 }
+const miniModes = [
+  {
+    id: "sprint",
+    title: "Sprint Jakal",
+    path: "Kentungan → UII",
+    from: -171,
+    to: campusZ,
+    limit: 75,
+    lanes: [-1, 1, 0, -1, 0, 1, -1, 1],
+    record: raceBook,
+  },
+  {
+    id: "downhill",
+    title: "Downhill Kaliurang",
+    path: "Kaliurang → Pos Pinus",
+    from: -2590,
+    to: -1586,
+    limit: 95,
+    lanes: [1, 0, -1, 1, 0, -1, 0, 1, -1, 1, 0, -1],
+    record: (historyBike.downhillRace ??= { high: 0, fast: 0, wins: 0 }),
+  },
+  {
+    id: "time",
+    title: "Time Attack",
+    path: "UII → Kentungan",
+    from: campusZ,
+    to: -171,
+    limit: 45,
+    lanes: [0, 1, -1, 0, -1, 1, 0, 1, -1, 0],
+    record: (historyBike.timeRace ??= { high: 0, fast: 0, wins: 0 }),
+  },
+];
+let miniMode = miniModes[0];
 function raceStats() {
+  const record = miniMode.record;
   return (
-    '<div class="raceStats"><span>Total poin<b>' +
-    raceBook.total.toLocaleString("id-ID") +
+    '<div class="raceStats"><span>Saldo poin<b>' +
+    pointsText(balancePts()) +
     "</b></span><span>Rekor<b>" +
-    raceBook.high +
+    pointsText(record.high) +
     "</b></span><span>Tercepat<b>" +
-    (raceBook.fast ? raceClock(raceBook.fast) : "—") +
+    (record.fast ? raceClock(record.fast) : "—") +
     "</b></span></div>"
   );
 }
 function raceLobby() {
+  const solo = miniMode.id === "time";
   raceScreen(
-    "Sprint Jakal",
-    '<p class="racePath">Kentungan → UII &nbsp; · &nbsp; 2 lawan</p>' +
+    miniMode.title,
+    '<p class="racePath">' +
+      miniMode.path +
+      " &nbsp; · &nbsp; " +
+      (solo ? "Solo" : "2 lawan") +
+      "</p>" +
       raceStats() +
-      "<p>Tahan Gas dan ketuk ◀ ▶ untuk pindah jalur. Lewati gerbang emas (+250) agar motor tidak melambat. Finis pertama dalam 75 detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
+      "<p>Tahan Gas dan ketuk ◀ ▶ untuk pindah jalur. Lewati " +
+      miniMode.lanes.length +
+      " gerbang emas (+250) agar motor tidak melambat. " +
+      (solo ? "Pecahkan rekor dalam " : "Finis pertama dalam ") +
+      miniMode.limit +
+      " detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
     [
       ["raceStart", "Mulai balapan", startRace],
       ["raceBack", "Menu utama", raceHome],
     ],
   );
+  const pick = document.createElement("nav");
+  pick.id = "chooseMode";
+  pick.setAttribute("aria-label", "Pilih mini game");
+  for (const [index, mode] of miniModes.entries()) {
+    const tab = document.createElement("button");
+    tab.id = "mode-" + mode.id;
+    tab.textContent = ["Sprint", "Downhill", "Time Attack"][index];
+    tab.setAttribute("aria-pressed", mode === miniMode);
+    tab.onclick = () => {
+      miniMode = mode;
+      raceLobby();
+    };
+    pick.append(tab);
+  }
+  racePanel.querySelector("h2").before(pick);
 }
 function raceHome() {
   startMenu.classList.remove("raceOpen");
@@ -72,17 +131,20 @@ function raceHome() {
 startMini.onclick = raceLobby;
 let raceCourse;
 function raceRoute() {
-  if (raceCourse) return raceCourse;
-  const line = roadProfile(
-    spine.slice(0, spine.findIndex((p) => p[1] < campusZ - 56) + 1),
+  if (raceCourse?.mode === miniMode) return raceCourse;
+  const { from, to, lanes } = miniMode;
+  const points = spine.filter(
+    ([, z]) => z >= Math.min(from, to) - 72 && z <= Math.max(from, to) + 72,
   );
-  const start = nearestDistance(line, ridge(-171), -171).d;
-  const finish = nearestDistance(line, ridge(campusZ), campusZ).d;
-  const gates = [-1, 1, 0, -1, 0, 1, -1, 1].map((lane, i) => ({
+  if (from < to) points.reverse();
+  const line = roadProfile(points);
+  const start = nearestDistance(line, ridge(from), from).d;
+  const finish = nearestDistance(line, ridge(to), to).d;
+  const gates = lanes.map((lane, i) => ({
     lane,
-    d: start + ((finish - start) * (i + 1)) / 9,
+    d: start + ((finish - start) * (i + 1)) / (lanes.length + 1),
   }));
-  raceCourse = { line, start, finish, gates };
+  raceCourse = { mode: miniMode, line, start, finish, gates };
   return raceCourse;
 }
 // Local +Z points along the road. Side offsets are perpendicular to it.
@@ -144,9 +206,7 @@ function raceAssets() {
       );
     }
   const end = batch(raceScene);
-  const finish = racePose(raceCourse.finish);
-  end.position.set(finish.x, 0, finish.z);
-  end.rotation.y = finish.yaw;
+
   raceProps = { riders, bonus, end };
   return raceProps;
 }
@@ -181,7 +241,10 @@ function startRace() {
   casualRideMode = true;
   campaign = false;
   const { start, finish, gates } = raceRoute();
-  raceAssets();
+  const { end } = raceAssets(),
+    goal = racePose(finish);
+  end.position.set(goal.x, elevation(goal.z) + 0.012, goal.z);
+  end.rotation.set(grade(goal.z), goal.yaw, 0);
   if (!runBike?.race)
     parkBeforeRace = [
       bikePin.x,
@@ -199,16 +262,24 @@ function startRace() {
     gates,
     index: 0,
     points: 0,
+    splits: [],
+    startRank: rankIndex(),
+    locked: awardsList()
+      .filter((a) => !a[2])
+      .map((a) => a[0]),
     hits: 0,
     elapsed: 0,
     count: 3,
     lane: 0,
     offset: 0,
-    place: 3,
-    opponents: [
-      { lane: -1, d: start + 8.5, v: 0, limit: 15.35 },
-      { lane: 1, d: start + 8.5, v: 0, limit: 14.65 },
-    ],
+    place: miniMode.id === "time" ? 1 : 3,
+    opponents:
+      miniMode.id === "time"
+        ? []
+        : [
+            { lane: -1, d: start + 8.5, v: 0, limit: 15.35 },
+            { lane: 1, d: start + 8.5, v: 0, limit: 14.65 },
+          ],
   });
   for (const p of hazardSectors) p.sprintHidden = true;
   const pose = racePose(start);
@@ -228,35 +299,69 @@ function startRace() {
 }
 function raceEnd(r, timeout) {
   const won = !timeout && r.place === 1;
+  const record = miniMode.record,
+    solo = miniMode.id === "time";
+  const personal = !timeout && (!record.fast || r.elapsed < record.fast);
   const bonus = timeout
     ? 0
-    : [0, 500, 250, 100][r.place] + Math.ceil(75 - r.elapsed) * 5;
+    : [0, 500, 250, 100][r.place] + Math.ceil(miniMode.limit - r.elapsed) * 5;
   r.points += bonus;
   raceBook.total += r.points;
-  raceBook.high = Math.max(raceBook.high, r.points);
-  if (!timeout && (!raceBook.fast || r.elapsed < raceBook.fast))
-    raceBook.fast = r.elapsed;
+  record.high = Math.max(record.high, r.points);
+  if (personal) {
+    record.fast = r.elapsed;
+    if (solo) record.splits = r.splits;
+  }
   if (won) {
-    raceBook.wins++;
+    record.wins++;
     if (r.hits === r.gates.length) locker.perfect = true;
   }
+  const earned = awardsList()
+    .filter((a) => a[2] && r.locked.includes(a[0]))
+    .map((a) => a[0]);
+  if (rankIndex() > r.startRank)
+    earned.unshift(
+      "Lv. " + (rankIndex() + 1) + " " + riderRanks[rankIndex()][1],
+    );
   const saved = saveBike();
   leaveRace();
   raceScreen(
-    timeout ? "Waktu habis" : won ? "Juara 1!" : "Finis #" + r.place,
+    timeout
+      ? "Waktu habis"
+      : solo
+        ? personal
+          ? "Rekor baru!"
+          : "Finis!"
+        : won
+          ? "Juara 1!"
+          : "Finis #" + r.place,
     '<div class="raceResult">+' +
       r.points +
       " poin</div><p>" +
       raceClock(r.elapsed) +
       " · " +
       r.hits +
-      "/8 gerbang emas<br>Bonus finis dan waktu +" +
+      "/" +
+      r.gates.length +
+      " gerbang emas<br>Bonus finis dan waktu +" +
       bonus +
       "</p>" +
+      (earned.length
+        ? '<p class="racePath">★ ' + earned.join(" · ") + "</p>"
+        : "") +
       raceStats() +
       (saved ? "" : "<p>Penyimpanan lokal tidak tersedia.</p>"),
     [
       ["raceAgain", "Balap lagi", startRace],
+      ["raceMore", "Pilih mini game", raceLobby],
+      [
+        "raceGarage",
+        "Garasi",
+        () => {
+          raceHome();
+          shopOpen();
+        },
+      ],
       ["raceBack", "Menu utama", raceHome],
     ],
   );
@@ -264,26 +369,30 @@ function raceEnd(r, timeout) {
 function pauseRace() {
   if (!runBike?.race || startMenu.open) return;
   clearRaceInput();
-  raceScreen("Jeda", "<p>Sprint Jakal · " + runBike.points + " poin</p>", [
+  raceScreen(
+    "Jeda",
+    "<p>" + miniMode.title + " · " + runBike.points + " poin</p>",
     [
-      "raceResume",
-      "Lanjutkan",
-      () => {
-        startMenu.classList.remove("raceOpen");
-        startMenu.close();
-        wakeHUD();
-      },
+      [
+        "raceResume",
+        "Lanjutkan",
+        () => {
+          startMenu.classList.remove("raceOpen");
+          startMenu.close();
+          wakeHUD();
+        },
+      ],
+      ["raceAgain", "Ulangi", startRace],
+      [
+        "raceExit",
+        "Keluar balapan",
+        () => {
+          leaveRace();
+          raceLobby();
+        },
+      ],
     ],
-    ["raceAgain", "Ulangi", startRace],
-    [
-      "raceExit",
-      "Keluar balapan",
-      () => {
-        leaveRace();
-        raceLobby();
-      },
-    ],
-  ]);
+  );
 }
 function raceLane(step) {
   const r = runBike;
@@ -320,23 +429,32 @@ function raceDraw(r) {
   if (next) {
     const p = racePose(next.d);
     const [x, z] = raceXY(p, next.lane * 3.12);
-    bonus.position.set(x, 0, z);
-    bonus.rotation.y = p.yaw;
+    bonus.position.set(x, elevation(z) + 0.018, z);
+    bonus.rotation.set(grade(z), p.yaw, 0);
   }
   for (let i = 0; i < 2; i++) {
     const other = r.opponents[i],
       mesh = riders[i];
+    if (!other) {
+      mesh.visible = false;
+      continue;
+    }
     const pose = racePose(other.d),
       [x, z] = raceXY(pose, other.lane * 3.12);
     mesh.visible = Math.abs(other.d - r.d) < 90 && other.d < r.finish + 29;
-    mesh.position.set(x, 0.035, z);
-    mesh.rotation.set(0, pose.yaw - Math.PI / 2, 0);
+    mesh.position.set(x, elevation(z) + 0.035, z);
+    mesh.rotation.set(grade(z), pose.yaw - Math.PI / 2, 0);
   }
   raceText(
     "raceCount",
     r.count > 0 ? String(Math.ceil(r.count)) : r.elapsed < 0.72 ? "GAS!" : "",
   );
-  raceText("racePlace", "Pos " + r.place + "/3");
+  raceText(
+    "racePlace",
+    miniMode.id === "time"
+      ? "Emas " + r.hits + "/" + r.gates.length
+      : "Pos " + r.place + "/3",
+  );
   if (r.lastLane !== r.lane || r.lastGate !== r.index) {
     const lanes = $("laneGuide").children;
     for (let j = 0; j < 3; j++) {
@@ -347,7 +465,7 @@ function raceDraw(r) {
     r.lastGate = r.index;
   }
   raceText("raceScore", r.points + " poin");
-  raceText("raceTime", raceClock(Math.max(0, 75 - r.elapsed)));
+  raceText("raceTime", raceClock(Math.max(0, miniMode.limit - r.elapsed)));
   $("raceTrack").firstChild.style.transform =
     "scaleX(" + clamp((r.d - r.start) / (r.finish - r.start), 0, 1) + ")";
   const hint = next
@@ -368,7 +486,7 @@ function raceDrive(r, dt) {
     raceDraw(r);
     return;
   }
-  r.elapsed = Math.min(75, r.elapsed + dt);
+  r.elapsed = Math.min(miniMode.limit, r.elapsed + dt);
   const throttle = gas || keys.w || keys.arrowup;
   const slowing = brake || keys.s || keys.arrowdown;
   speedBike = clamp(
@@ -419,9 +537,19 @@ function raceDrive(r, dt) {
     if (hit) r.hits++;
     else speedBike *= 0.4;
     r.message = hit ? "Gerbang emas  +250" : "Melambat  +100";
+    if (miniMode.id === "time") {
+      const previous = miniMode.record.splits?.[r.index - 1];
+      r.splits.push(r.elapsed);
+      if (previous != null) {
+        const delta = r.elapsed - previous;
+        r.message +=
+          (delta <= 0 ? " · −" : " · +") + Math.abs(delta).toFixed(1) + " dtk";
+      }
+    }
     r.showUntil = r.elapsed + 0.8;
     bikeTone(hit ? 830 : 300, 0.15, 0.1);
   }
-  if (r.d >= r.finish || r.elapsed >= 75) return raceEnd(r, r.d < r.finish);
+  if (r.d >= r.finish || r.elapsed >= miniMode.limit)
+    return raceEnd(r, r.d < r.finish);
   raceDraw(r);
 }

@@ -301,3 +301,80 @@
     font-size: 20px;
   }
 }
+
+#chooseMode {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #425676;
+  border-radius: 11px;
+  background: #0a1229;
+}
+#startMenu #racePanel #chooseMode button {
+  font: 600 13px system-ui;
+  width: auto;
+  flex: 1;
+  border: 0;
+  padding: 5px 2px;
+  background: none;
+  color: #afc6ed;
+  box-shadow: none;
+  min-height: 36px;
+  white-space: nowrap;
+}
+#startMenu #racePanel #chooseMode [aria-pressed="true"] {
+  color: #112643;
+  background: #87eed6;
+  border-radius: 7px;
+}
+#racePanel .raceStats b {
+  font: 700 18px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#racePanel h2 {
+  font-size: clamp(23px, 6.7vw, 30px);
+}
+#racePanel .raceResult {
+  font: 700 24px system-ui;
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  #startMenu.raceOpen #racePanel {
+    gap: 4px;
+    padding: 8px 14px;
+  }
+  #racePanel .raceStats {
+    padding: 4px 0;
+  }
+  #racePanel .raceStats b {
+    display: inline;
+    margin-left: 6px;
+    font-size: 15px;
+  }
+  #startMenu #racePanel button {
+    min-height: 38px;
+  }
+  #racePanel h2 {
+    font-size: 22px;
+  }
+  #racePanel .raceResult {
+    font-size: 18px;
+  }
+}
+
+#startMenu.raceOpen #racePanel:has(#raceGarage) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+}
+#racePanel:has(#raceGarage) > :not(button),
+#racePanel :is(#raceAgain, #raceBack) {
+  grid-column: 1/-1;
+}
+#startMenu #racePanel :is(#raceMore, #raceGarage) {
+  font: 600 14px system-ui;
+  padding: 3px;
+}
+#startMenu #racePanel #raceGarage {
+  border-color: #eabd68;
+  color: #ffda89;
+}
