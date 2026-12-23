@@ -799,5 +799,16 @@ landmark(-20, -36, (g) => {
       box(x + j * 2, 0.6, -38.94, 1.7, 1.9, 0.12, j ? lamp : blue);
     barrier(x, -42, 8, 6);
   }
-  printBoard(g, -11, 3.6, -38.8, 0, 6, 1, "JAKAL BAWAH", "#275551", "#ffefcc");
+  printBoard(
+    g,
+    -11,
+    3.6,
+    -38.8,
+    0,
+    6,
+    1,
+    "JL. AM SANGAJI",
+    "#275551",
+    "#ffefcc",
+  );
 });

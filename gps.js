@@ -33,6 +33,10 @@ let destination = null,
   missionPin = null;
 const gps_points = [
   [0, 8, "Tugu Jogja", "◆"],
+  [0, -36, "AM Sangaji", "A"],
+  [52, -45, "Terban", "T"],
+  [52, -154, "Kentungan", "K"],
+  [0, -154, "Monjali", "M"],
   [-6, 35, "Stasiun Tugu", "▤"],
   [9, 47, "Malioboro", "M"],
   [0, 164, "Titik Nol KM", "0"],

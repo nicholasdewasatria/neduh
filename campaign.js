@@ -113,6 +113,7 @@ missionStart.onclick = () => {
 };
 function checkpoint() {
   if (!campaign || eventMode !== 2 || runBike || activeQuest >= 0) return;
+  quest.map13 = true;
   quest.campusZ = campusZ;
   quest.position = [
     player.x,
@@ -132,7 +133,13 @@ document.addEventListener("visibilitychange", () => {
 // Move both rider and EDAN when loading a save from the short map.
 function migrateCampusSave() {
   const pos = quest.position;
-  if (!pos || quest.campusZ === campusZ) return;
+  if (!pos || quest.map13) return;
+  quest.map13 = true;
+  if (quest.campusZ === campusZ) {
+    relocateJakal(pos);
+    relocateJakal(pos, 3);
+    return;
+  }
   const old = quest.campusZ ?? -650;
   for (const i of [0, 3]) {
     const x = pos[i],

@@ -89,6 +89,7 @@ const fleet = [
   return car;
 });
 let passBy = 0;
+const convoyX = (z) => (z > -154 ? kentunganX : ridge(z));
 function convoyFrame(dt) {
   if (runBike?.race) {
     for (const car of fleet) car.mesh.visible = false;
@@ -101,7 +102,7 @@ function convoyFrame(dt) {
     const gap = (player.y - car.origin) * d;
     const behind =
       gap > 0 && gap < 17 && mounted && Math.cos(bikeYaw) * d > 0.65;
-    const sameLine = Math.abs(player.x - ridge(player.y) - d * 2.65) < 1.85;
+    const sameLine = Math.abs(player.x - convoyX(player.y) - d * 2.65) < 1.85;
     const overtake =
       sameLine &&
       (behind || (gap >= -6 && gap <= 0)) &&
@@ -128,7 +129,7 @@ function convoyFrame(dt) {
       mesh.visible = false;
       continue;
     }
-    const x = ridge(z) + d * (2.65 - car.lateral);
+    const x = convoyX(z) + d * (2.65 - car.lateral);
     const distance = Math.hypot(x - player.x, z - player.y);
     mesh.visible = distance < (low ? 36 : 58);
     if (!mesh.visible) continue;
@@ -136,7 +137,7 @@ function convoyFrame(dt) {
     mesh.position.set(x, elevation(z) + 0.025, z);
     mesh.rotation.set(
       grade(z),
-      Math.atan2(-d, d * (ridge(z + 1) - ridge(z - 1)) * 0.5),
+      Math.atan2(-d, d * (convoyX(z + 1) - convoyX(z - 1)) * 0.5),
       0,
     );
   }

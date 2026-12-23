@@ -192,7 +192,7 @@ function streetBoard(name, x, z, yaw) {
   box(x, 0.2, z, 0.12, 2.8, 0.12, 0x13583c);
   box(x, 3.49, z, 0.19, 0.13, 0.19, gold);
 }
-streetBoard("JL. P. MANGKUBUMI", 5.4, -19.6, -0.53);
+streetBoard("JL. AM SANGAJI", 5.4, -19.6, -0.53);
 streetBoard("JL. MARGO UTOMO", -6.9, 20, 2.5);
 streetBoard("JL. DIPONEGORO", -10, -8.38, 0.99);
 streetBoard("JL. JEND. SUDIRMAN", 11, 9.38, -2.29);

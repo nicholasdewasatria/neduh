@@ -94,6 +94,9 @@ function garage() {
 }
 function restorePark() {
   const p = historyBike.park;
+  if (!historyBike.map13 && historyBike.compactJakal && Array.isArray(p))
+    relocateJakal(p);
+  historyBike.map13 = true;
   if (!historyBike.compactJakal) {
     if (Array.isArray(p) && p[1] < -166) {
       const point = compactJakal(p[0], p[1]);

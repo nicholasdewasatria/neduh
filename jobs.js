@@ -62,7 +62,7 @@ const errands = [
   [
     "Tempat berteduh",
     [
-      [4, -81, "Tandai teras"],
+      [56, -81, "Tandai teras"],
       [ridge(-216) + 4, -216, "Tandai warung"],
       [...coffeeStop.slice(0, 2), "Tandai kedai"],
     ],

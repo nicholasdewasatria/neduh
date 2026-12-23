@@ -1,7 +1,7 @@
 const districts = [
   "Tugu Jogja",
   "Prambanan",
-  "Stasiun Utara",
+  "Terban",
   "Gang Sela",
   "Malioboro",
   "Little Tokyo",
@@ -22,11 +22,16 @@ const districts = [
   "Alun-alun Kidul",
   "Parangtritis",
   "Jakal Bawah",
+  "AM Sangaji",
+  "Sudirman",
+  "Kentungan",
+  "Monjali",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);
   if (z >= 25 && z < 46 && x >= -46 && x < 6) return 8;
-  if (z < -25 && z > -48 && x > -46 && x < 20) return 22;
+  if (z < -23 && x >= -18 && x < 20) return 23;
+  if (x > 23 && Math.abs(z) < 15) return 24;
   if (z < -26) return x < -18 ? 1 : 2;
   if (z < 26) return x < -26 ? 3 : 0;
   if (z < 70) return x < 26 ? 4 : 5;
@@ -38,7 +43,7 @@ const accents = [
 ];
 function neighborhood(u, v) {
   let k = region(u, v),
-    color = accents[k],
+    color = accents[k] ?? 0xf6b957,
     home = k === 1 || k === 3 || k === 4;
   let h = home
     ? 3.6 + Math.floor(rand() * 2) * 2
@@ -211,7 +216,7 @@ function districtDetails() {
     for (let l of [-1, 1]) box(52 + j * 5, 0, -52 + l * 2, 0.5, 5, 0.5, blue);
   box(52, 5, -52, 13, 0.38, 6, slate);
   box(52, 5.39, -52, 13, 0.21, 6, pink);
-  sign(52, 4.08, -49, "STASIUN", 0x21479b, 0.162);
+  sign(52, 4.08, -49, "TERBAN", 0x21479b, 0.162);
   for (let a of [-1, 1]) box(52 + a * 4.1, 0, -52, 1.4, 2.2, 1.4, 0x39869a);
   // Malioboro food market
   for (let n = 0; n < 5; n++) {

@@ -9,7 +9,7 @@ const viaUTY = [
   [-117, -138, "UTY", true],
   [-117, -154, "Keluar kampus"],
   [-74, -154, "Lintas bawah"],
-  [0, -154, "Ke Jakal"],
+  [kentunganX, -154, "Kentungan"],
 ];
 const pass = (dist, label, stop = false) => [ridge(-dist), -dist, label, stop];
 const climb = [
@@ -50,9 +50,9 @@ const routesNorth = {
     [
       [-6.1, 0, "Barat Tugu"],
       [-6.8, -4, "Lewati Tugu"],
-      [-2, -9, "Ke UII"],
-      [-2, -36, "Jakal Bawah"],
-      [0, -154, "Ring Road"],
+      [24, -3, "Sudirman"],
+      [49, -33, "Terban"],
+      [kentunganX, -154, "Kentungan"],
       ...climb.slice(0, 11),
       [ridge(-2206) + 4, -2206, "Serahkan kopi", true],
     ],
@@ -77,8 +77,9 @@ const routesNorth = {
         .slice(0, -1)
         .reverse()
         .map((p) => (p[2] === "Labasan" ? [304, -1229, "Terminal Pakem"] : p)),
-      [0, -154, "Jakal"],
-      [0, -35, "Jakal Bawah"],
+      [kentunganX, -154, "Kentungan"],
+      [52, -35, "Terban"],
+      [21, 3, "Sudirman"],
       [0, -8, "Tugu", true],
     ],
   ],
@@ -119,7 +120,11 @@ function rideProgress(distance) {
     saveBike();
   }
   if (historyBike.meters >= 50330) unlockRide("miles");
-  if (player.y < -150 && player.y > -190 && Math.abs(player.x) < 8)
+  if (
+    player.y < -150 &&
+    player.y > -190 &&
+    Math.abs(player.x - ridge(Math.min(-154, player.y))) < 8
+  )
     jakalStart = true;
   if (jakalStart && player.y < -1266) unlockRide("jakal");
 }

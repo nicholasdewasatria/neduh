@@ -1,12 +1,22 @@
 // © OpenStreetMap contributors, ODbL 1.0. See README and peta-jakal.html.
-// Local metres at 1:5. Kentungan is (0,-154), north is negative Z.
+// Local metres at 1:5. The source origin is (0,-154), north is negative Z.
 // The interactive reference map retains the original scale.
 // Compress only Kentungan–Besi. Translate the upper districts as a unit
 // so junction widths, turns and building footprints are preserved.
 const survey = JAKAL_DATA;
+// Shift Kentungan east of AM Sangaji. Blend back into the original trace by Besi.
+const kentunganX = 52;
+function jakalShift(z) {
+  return kentunganX * Math.min(1, Math.max(0, (493 + z) / 339));
+}
+function relocateJakal(pos, i = 0) {
+  const z = pos[i + 1];
+  if (z < -160 && z > -493 && pos[i] > -16) pos[i] += jakalShift(z);
+}
 function compactJakal(x, z) {
   const fraction = Math.min(1, Math.max(0, (-z - 154) / (1357 - 154)));
-  return [x - 480 * fraction, z + 864 * fraction];
+  const v = z + 864 * fraction;
+  return [x - 480 * fraction + jakalShift(v), v];
 }
 for (const key of ["utama", "balik", "gardu", "tlogo"])
   survey[key] = survey[key].map(([x, z]) => compactJakal(x, z));

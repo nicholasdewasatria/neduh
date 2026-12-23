@@ -28,20 +28,8 @@ spots.push(
     "Baca jadwal",
     "Kereta terakhir malam ini berangkat pukul 23.45.",
   ],
-  [
-    52,
-    -48,
-    "Stasiun Utara",
-    "Ambil tiket",
-    "Satu tiket peron terselip di bawah papan nama.",
-  ],
-  [
-    52,
-    -56,
-    "Jalur timur",
-    "Tunggu KRL",
-    "Kereta meluncur melewati atap pertokoan.",
-  ],
+  [52, -48, "Terban", "Lihat petunjuk", "Ke utara menuju Jalan Kaliurang."],
+  [52, -56, "Jalur timur", "Lihat jalan", "Deretan lampu menyambung ke timur."],
   [
     -52,
     -6,
@@ -280,7 +268,7 @@ spots.push(
     "Amati jalan",
     "Lampu kendaraan memanjang di aspal.",
   ],
-  [52, -135, "Condongcatur", "Berteduh", "Hujan turun di sepanjang jalan."],
+  [52, -135, "Jakal Bawah", "Berteduh", "Hujan turun di sepanjang jalan."],
 );
 spots.push(
   [

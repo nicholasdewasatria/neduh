@@ -84,10 +84,17 @@ function cruiseRoad(end) {
   if (routeCache?.branch !== branch) {
     const stem = [
       [-6.15, 16],
-      [-6.15, -1],
-      [-2.31, -11],
-      [-2.31, -142],
-      [-1.4, -154],
+      [-6.15, -2],
+      [-4.9, -5.15],
+      [-1.2, -6.42],
+      [5, -6.4],
+      [14, -3.35],
+      [34, -3.1],
+      [44, -3.1],
+      [48, -5.1],
+      [49.7, -10],
+      [49.7, -136],
+      [50.2, -150],
     ];
     const surveyLine = roadProfile(spine.concat(roadsNorth[branch].slice(1)));
     const lane = surveyLine.map(([x, z, d]) => {
@@ -146,7 +153,7 @@ function cruisePlan(end, side = 0) {
         ? tlogo
         : end === 1267
           ? pasar
-          : [ridge(-end) + side, -end];
+          : [(end < 154 ? kentunganX : ridge(-end)) + side, -end];
   const finish =
     end >= 2847 ? line.at(-1)[2] : nearestDistance(line, ...target).d;
   const { d, gap } = nearestDistance(line, bikePin.x, bikePin.z);
@@ -177,7 +184,7 @@ function startCruise(i, pace, follow, departure = "resume") {
   const plan = cruisePlan(end, side);
   if (departure === "city") plan.start = 0;
   if (departure === "jakal" && end > 154) {
-    plan.start = nearestDistance(plan.line, 0, -154).d;
+    plan.start = nearestDistance(plan.line, kentunganX, -154).d;
     [bikePin.x, bikePin.z] = sampleRoad(plan.line, plan.start);
   }
   const { line, start, finish, target } = plan;

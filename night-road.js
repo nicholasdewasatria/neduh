@@ -88,7 +88,7 @@ let lastRainSound = -1;
 const nightStops = [
   ...hillStalls.map((p) => p.stop),
   [-117, -138, "Burjo UTY", "Pesan mi dan kopi"],
-  [4, -81, "Kopi Jakal", "Duduk dekat jendela"],
+  [56, -81, "Kopi Jakal", "Duduk dekat jendela"],
   [-4, -105, "Minimarket", "Berteduh di teras"],
   [ridge(-216) + 4, -216, "Warmindo", "Pesan mi rebus"],
   [ridge(-941) + 4, -941, "Warung sawah", "Pesan jagung bakar"],

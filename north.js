@@ -44,7 +44,8 @@ function northRegion(x, z) {
   if (z < -166) return 22;
   if (x < -71 && z > -119) return 10;
   if (x < -96) return 11;
-  if (x > 29) return 13;
+  if (x > 29) return z < -140 ? 25 : 22;
+  if (z > -140 && Math.abs(x) < 7) return z > -96 ? 23 : 26;
   return 12;
 }
 function northMap(c) {
@@ -225,5 +226,10 @@ streetBoard("UNIVERSITAS TEKNOLOGI YOGYAKARTA", -117, -131.6, Math.PI);
 streetBoard("BURJO", -104, -137, -Math.PI / 2);
 streetBoard("JL. MAGELANG", -147, -45, 0.8);
 streetBoard("UTY  /  JOMBOR", -133, -128, -0.6);
+streetBoard("JL. KALIURANG", 46, -96, 0.54);
+streetBoard("KENTUNGAN", 45, -143, 0.4);
+streetBoard("JL. SUDIRMAN", 32, -6.4, -1.18);
+streetBoard("TERBAN", 46, -18, 0.42);
+streetBoard("MONJALI", 6, -106, -0.58);
 streetBoard("RING ROAD UTARA", 5.8, -143, -0.5);
 batch();
