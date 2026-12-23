@@ -2,13 +2,9 @@ function free(x, z) {
   if (edge(x, z)) return northFree(x, z);
   if (Math.abs(z - 78) < 6.2 && offset(x) > 4.1) return false;
   if (Math.max(Math.abs(x), Math.abs(z - 104)) < 5) return false;
-  if (Math.abs(x + 52) < 3.7 && Math.abs(z + 52) < 3.8) return false;
-  for (const side of [-1, 1])
-    if (Math.abs(x + 52 - 7 * side) < 3.7 && Math.abs(z + 57) < 3.7)
-      return false;
   if (
     Math.abs(Math.abs(x - 52) - 4.4) < 1.25 &&
-    (Math.abs(z - 52) < 0.9 || Math.abs(z + 52) < 2.7)
+    (Math.abs(z - 52) < 0.9 || Math.abs(Math.abs(z + 52) - 2) < 0.8)
   )
     return false;
   if (
@@ -202,6 +198,7 @@ function gridPath(x, z, mask, origin) {
 // Off-road destinations resolve to the nearest parking edge.
 const laneGrid = new Uint8Array(cells);
 function driveable(x, z) {
+  if ((x > 71 || z < -71) && alongLinks(x, z, true)) return true;
   // Leave a metre for the smoothed turn around the square at Titik Nol.
   if (Math.max(Math.abs(x), Math.abs(z - 104)) < 6) return false;
   if (z < -160 && x > -16) return roadGap(x, z) < 3.55 || inPlaza(x, z);
@@ -220,6 +217,7 @@ function driveable(x, z) {
       Math.abs(x - 52) < 4 ||
       (Math.abs(x + 117) < 4 && z <= -138)
     );
+  if (Math.abs(x - 26) <= 2 && z < 0 && z >= -52) return true;
   if (Math.hypot(x, z) < 11) return Math.hypot(x, z) >= 6.15;
   return (
     offset(x) < 4 ||

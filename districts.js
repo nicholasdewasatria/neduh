@@ -26,13 +26,21 @@ const districts = [
   "Sudirman",
   "Kentungan",
   "Monjali",
+  "Gejayan",
+  "Jalan Solo",
+  "Jetis",
+  "Colombo",
+  "Wolter Monginsidi",
+  "Sagan",
+  "C. Simanjuntak",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);
+  if (Math.abs(x - 26) < 4 && z < -8) return 33;
   if (z >= 25 && z < 46 && x >= -46 && x < 6) return 8;
   if (z < -23 && x >= -18 && x < 20) return 23;
   if (x > 23 && Math.abs(z) < 15) return 24;
-  if (z < -26) return x < -18 ? 1 : 2;
+  if (z < -26) return x < -18 ? 29 : 2;
   if (z < 26) return x < -26 ? 3 : 0;
   if (z < 70) return x < 26 ? 4 : 5;
   return z < 86 ? 6 : 7;
@@ -44,7 +52,7 @@ const accents = [
 function neighborhood(u, v) {
   let k = region(u, v),
     color = accents[k] ?? 0xf6b957,
-    home = k === 1 || k === 3 || k === 4;
+    home = k === 29 || k === 3 || k === 4;
   let h = home
     ? 3.6 + Math.floor(rand() * 2) * 2
     : k === 7
@@ -187,37 +195,13 @@ function districtDetails() {
   for (let a of [-1, 1])
     for (let b of [-1, 1])
       box(a * 3.8, 1.1, 104 + b * 3.8, 0.48, 0.48, 0.48, lamp);
-  // Temple complex
-  for (let q of [-1, 0, 1]) {
-    let x = -52 + q * 7,
-      z = -52 - Math.abs(q) * 5;
-    for (let i = 0; i < 19; i++) {
-      let w = 6.1 - i * 0.3,
-        dh = q ? 0.47 : 0.71;
-      box(x, i * dh, z, w, dh, w, i % 2 ? 0x594256 : 0x896655);
-      for (let a of [-1, 1])
-        for (let b of [-1, 1])
-          box(
-            x + w * 0.46 * a,
-            i * dh,
-            z + w * 0.46 * b,
-            0.35,
-            0.74,
-            0.35,
-            i % 4 ? 0x553d50 : 0xba8251,
-          );
-    }
-    box(x, 0, z + 2.74, 1.63, 3.4, 0.46, ink);
-    for (let i of [-1, 1])
-      box(x + i * 1.47, 0.45, z + 3, 0.35, 0.91, 0.37, gold);
-  }
   // Railway concourse
   for (let j of [-1, 1])
     for (let l of [-1, 1]) box(52 + j * 5, 0, -52 + l * 2, 0.5, 5, 0.5, blue);
   box(52, 5, -52, 13, 0.38, 6, slate);
   box(52, 5.39, -52, 13, 0.21, 6, pink);
   sign(52, 4.08, -49, "TERBAN", 0x21479b, 0.162);
-  for (let a of [-1, 1]) box(52 + a * 4.1, 0, -52, 1.4, 2.2, 1.4, 0x39869a);
+
   // Malioboro food market
   for (let n = 0; n < 5; n++) {
     let x = -38 + n * 7,
@@ -253,8 +237,14 @@ batch();
 for (const a of [-1, 1]) {
   const x = a * 72,
     z = a * 98 + 26;
-  if (a === 1) box(x, 0, 26, 0.26, 0.96, 196, slate);
-  else
+  if (a === 1) {
+    for (const [u, w] of [
+      [-65, 14],
+      [-26, 40],
+      [65, 118],
+    ])
+      box(x, 0, u, 0.26, 0.96, w, slate);
+  } else
     for (const [u, w] of [
       [-40, 64],
       [66, 116],
@@ -270,7 +260,7 @@ for (const a of [-1, 1]) {
     ])
       box(u, 0, z, w, 0.96, 0.26, slate);
   for (let j = -16; j <= 16; j++) {
-    if (a === 1 || Math.abs(26 + j * 6) > 8)
+    if (Math.abs(26 + j * 6) > 8 && (a < 0 || Math.abs(78 + j * 6) > 6))
       box(x, 0.9, 26 + j * 6, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
     if (Math.abs(j) <= 12 && (a === 1 ? Math.abs(j) > 1 : offset(j * 6) > 6))
       box(j * 6, 0.9, z, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
@@ -283,6 +273,7 @@ for (let dir = 0; dir < 4; dir++) {
     let x = line ? j * 10 : a * 107,
       z = line ? 26 + a * 129 : 26 + j * 10,
       h = rand() * 13 + 4;
+    if (dir === 1 && z < 18) continue;
     if (dir >= 2 || (dir === 0 && Math.abs(j) < 4)) continue;
     box(x, 0, z, 9, h, 9, 0x1f2743);
     for (let i = 1; i < h; i += 2.5) {
@@ -309,4 +300,60 @@ for (let dir = 0; dir < 4; dir++) {
     }
   }
   batch();
+}
+
+function templeTowers(cx, cz) {
+  // Temple complex
+  for (let q of [-1, 0, 1]) {
+    let x = cx + q * 7,
+      z = cz - Math.abs(q) * 5;
+    for (let i = 0; i < 19; i++) {
+      const w = [
+          6.3, 6, 6.1, 5.2, 4.9, 5.4, 4.5, 4.4, 4.85, 3.65, 3.95, 3.3, 3.55,
+          2.8, 2.94, 2.16, 1.73, 1.45, 0.69,
+        ][i],
+        dh = q ? 0.5 : 0.82;
+      if ([5, 8, 10, 12, 14].includes(i))
+        for (const a of [-1, 1])
+          for (const b of [-1, 1]) {
+            const u = x + a * (w * 0.48),
+              v = z + b * (w * 0.48);
+            box(u, (i + 1) * dh, v, 0.5, 0.52, 0.5, 0x927254);
+            box(u, (i + 1) * dh + 0.52, v, 0.25, 0.61, 0.25, 0xcca05e);
+          }
+      box(x, i * dh, z, w, dh, w, i % 2 ? 0x594256 : 0x896655);
+      for (let a of [-1, 1])
+        for (let b of [-1, 1])
+          box(
+            x + w * 0.46 * a,
+            i * dh,
+            z + w * 0.46 * b,
+            0.35,
+            0.74,
+            0.35,
+            i % 4 ? 0x553d50 : 0xba8251,
+          );
+    }
+    for (const s of [-1, 1]) {
+      box(x + 1.21 * s, 0.15, z + 2.92, 0.51, 3.61, 0.63, 0x997a56);
+      box(x + 1.21 * s, 0.42, z + 3.25, 0.22, 2.81, 0.09, 0xdeb367);
+      for (let j = 0; j < 4; j++)
+        box(x + 1.96 * s, 0.53 + j * 0.86, z + 2.85, 0.4, 0.48, 0.5, 0xb48962);
+    }
+    box(x, 0.08, z + 2.96, 1.9, 3.51, 0.49, ink);
+    for (let j = 0; j < 4; j++)
+      box(
+        x,
+        3.36 + j * 0.34,
+        z + 2.91,
+        3.43 - j * 0.72,
+        0.35,
+        0.78,
+        j === 0 ? 0xd49c54 : 0x805e49,
+      );
+    for (let j = 0; j < 5; j++)
+      box(x, j * 0.17, z + 4.3 - j * 0.28, 2.34, 0.17, 0.29, 0xa38260);
+    for (let i of [-1, 1])
+      box(x + i * 1.47, 0.45, z + 3, 0.35, 0.91, 0.37, gold);
+  }
 }

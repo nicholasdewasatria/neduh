@@ -1,21 +1,21 @@
 // Additional memories follow the original six so older saves remain valid.
 spots.push(
   [
-    -52,
-    -47,
+    148,
+    -48,
     "Prambanan",
     "Baca relief",
     "Di antara pahatan batu ada bentuk payung kecil.",
   ],
   [
-    -41,
+    160,
     -57,
     "Pelataran timur",
     "Cari ukiran",
     "Kamu menemukan sepasang burung di sisi candi.",
   ],
   [
-    -62,
+    136,
     -57,
     "Pelataran barat",
     "Hitung arca",
@@ -268,7 +268,7 @@ spots.push(
     "Amati jalan",
     "Lampu kendaraan memanjang di aspal.",
   ],
-  [52, -135, "Jakal Bawah", "Berteduh", "Hujan turun di sepanjang jalan."],
+  [104, -143, "Condongcatur", "Berteduh", "Hujan turun di sepanjang jalan."],
 );
 spots.push(
   [
@@ -373,9 +373,13 @@ spots.push(
   ...studentStops.map(([x, z, n]) => [x, z, n, "Singgah", "Singgah di " + n]),
 );
 let northPage = 0;
+function atlasWidth() {
+  return northPage === 0 ? 330 : northPage === 1 ? 312 : 244;
+}
 function pageX() {
+  if (northPage === 0) return 6;
   if (northPage < 1) return 0;
-  if (northPage === 1) return -44;
+  if (northPage === 1) return 0;
   if (northPage === mapPages - 1) return 518;
   return ridge(mapCenter());
 }
@@ -468,7 +472,7 @@ cityGroup.add(beacons);
 function paintMap(c, big) {
   const width = c.canvas.width,
     height = c.canvas.height;
-  const unit = big ? (northPage ? width / 244 : width / 160) : 2.45;
+  const unit = big ? width / atlasWidth() : 2.45;
   const x0 = big ? pageX() : player.x,
     z0 = big ? mapCenter() : player.y;
   c.save();
@@ -541,7 +545,11 @@ function paintMap(c, big) {
     c.font = "bold 5.5px system-ui";
     c.lineJoin = "round";
     for (const [i, x, z] of [
-      [1, -46, -62],
+      [29, -46, -62],
+      [1, 146, -70],
+      [27, 110, -79],
+      [13, 105, -163],
+      [28, 128, 9],
       [2, 34, -60],
       [3, -48, -14],
 
@@ -618,7 +626,7 @@ function walkingAtlas() {
   northPage =
     player.y > 123
       ? -1
-      : edge(player.x, player.y)
+      : player.y < -145
         ? Math.max(1, 1 + Math.round((-player.y - 89) / 290))
         : 0;
   if (mounted) return;
@@ -659,12 +667,10 @@ function walkingAtlas() {
   paintMap(atlas.getContext("2d"), true);
   atlas.onclick = (e) => {
     const r = atlas.getBoundingClientRect();
-    const mx =
-      pageX() +
-      ((e.clientX - r.left) / r.width - 0.5) * (northPage ? 244 : 160);
+    const mx = pageX() + ((e.clientX - r.left) / r.width - 0.5) * atlasWidth();
     const mz =
       mapCenter() +
-      ((e.clientY - r.top) / r.height - 0.5) * (northPage ? 317.2 : 208);
+      ((e.clientY - r.top) / r.height - 0.5) * (atlasWidth() * 1.3);
     let mark = -1,
       nearest = 4.5;
     badges.forEach(({ x, z }, i) => {

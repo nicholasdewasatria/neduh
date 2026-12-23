@@ -1,6 +1,7 @@
 // Keep the existing city grid and open three streets through its old perimeter.
 
 function northFree(x, z) {
+  if (z >= -162 && (templeCourt(x, z) || alongLinks(x, z, false))) return true;
   if (z > 123) {
     if (z > 396) return false;
     if (z > 360) return Math.abs(x) < 18;
@@ -42,6 +43,14 @@ function northRegion(x, z) {
   if (z < -1146) return 15;
   if (z < campusZ) return 14;
   if (z < -166) return 22;
+  if (x > 128 && z < -36) return 1;
+  if (x > 71 && z > -141) {
+    if (z > -11 || x > 118) return 28;
+    if (x < 96) return Math.abs(z + 52) < 7 ? 30 : 32;
+    return 27;
+  }
+  if (x > 80) return 13;
+  if (z > -110 && z < -98 && x > -134 && x < -6) return 31;
   if (x < -71 && z > -119) return 10;
   if (x < -96) return 11;
   if (x > 29) return z < -140 ? 25 : 22;
@@ -49,6 +58,7 @@ function northRegion(x, z) {
   return 12;
 }
 function northMap(c) {
+  mapLinks(c);
   c.strokeStyle = "#5c9489";
   c.lineWidth = 10;
   c.fillStyle = "#417674";
@@ -131,6 +141,7 @@ for (const z of [-31, -91, -137])
         if (u < -145) continue;
         box(-140, 0.012, u, 0.14, 0.015, 2, cream);
         for (const s of [-1, 1]) {
+          if (s === 1 && Math.abs(u + 104) < 10) continue;
           box(-140 + s * 7.5, 0, u, 0.18, 0.04, 4, white);
           if (i % 4 === 1 && !(s === 1 && u > -146 && u < -105))
             lantern(-140 + 8.5 * s, u);

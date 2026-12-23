@@ -1,19 +1,19 @@
 // Cache one pixel per walkable metre. The same collision grid drives GPS.
 const gps_tiles = document.createElement("canvas");
-gps_tiles.width = 226;
+gps_tiles.width = 320;
 gps_tiles.height = 570;
 {
   const ctx = gps_tiles.getContext("2d");
-  const image = ctx.createImageData(226, 570);
+  const image = ctx.createImageData(320, 570);
   for (let z = -170; z < 400; z++)
-    for (let x = -152; x < 74; x++) {
+    for (let x = -152; x < 168; x++) {
       const open = grid[gridCell(x, z)];
       const color = open
         ? z < -71 || z > 123 || offset(x) < 4 || offset(z) < 4
           ? 0x8795a5
           : 0x515e72
         : 0x283043;
-      const i = ((z + 170) * 226 + x + 152) * 4;
+      const i = ((z + 170) * 320 + x + 152) * 4;
       image.data[i] = color >> 16;
       image.data[i + 1] = (color >> 8) & 255;
       image.data[i + 2] = color & 255;
@@ -32,6 +32,15 @@ let destination = null,
   recheck = 0,
   missionPin = null;
 const gps_points = [
+  [148, -43, "Prambanan", "C"],
+  [104, -154, "Condongcatur", "D"],
+  [104, -79, "Gejayan", "G"],
+  [123, -6, "Jalan Solo", "→"],
+  [82, -55, "Colombo", "↗"],
+  [-69, -104, "Wolter Monginsidi", "W"],
+  [-140, -151, "Jombor", "J"],
+  [81, -31, "Sagan", "S"],
+  [26, -27, "Simanjuntak", "↗"],
   [0, 8, "Tugu Jogja", "◆"],
   [0, -36, "AM Sangaji", "A"],
   [52, -45, "Terban", "T"],

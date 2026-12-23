@@ -12,6 +12,7 @@ function curb(distance, width) {
 }
 function onPavement(x, z) {
   if (edge(x, z)) return false;
+  if (Math.abs(x - 26) < 3.55 && z < -6 && z > -46) return false;
   const a = Math.abs(x),
     b = Math.abs(z);
   if (x >= 6 && x < 14 && z >= 30 && z < 72) return false;
@@ -20,6 +21,13 @@ function onPavement(x, z) {
 }
 // DISTRICTS
 function localTile(x, z) {
+  if (x === 78 && z < 52) {
+    if (z !== -78) {
+      box(65, 0, z, 18, 0.19, 40, 0x393856);
+    }
+    if (z !== -78) tiles.push({ x, z, geometry: batch() });
+    return;
+  }
   const inner = Math.abs(x) === 26 && Math.abs(z) === 26;
   if (inner) {
     // Keep the far edges of the block on the existing 12 m street grid.
@@ -36,11 +44,18 @@ function localTile(x, z) {
         0x393856,
       );
     slab(30, 46, 6, 46);
-    slab(x > 0 && z > 0 ? 14 : 6, 30, 30, 46);
-    slab(northSouth(z), 24, eastWest(x), 24);
+    slab(x > 0 && z > 0 ? 14 : 6, x > 0 && z < 0 ? 22.45 : 30, 30, 46);
+    if (x > 0 && z < 0) slab(29.55, 30, 30, 46);
+    slab(northSouth(z), x > 0 && z < 0 ? 22.45 : 24, eastWest(x), 24);
     for (let j = 0; j < 6; j++) {
-      slab(24 + j, 25 + j, curb(24.5 + j, eastWest(x)), 30);
-      slab(curb(24.5 + j, northSouth(z)), 24, 24 + j, 25 + j);
+      if (x <= 0 || z >= 0)
+        slab(24 + j, 25 + j, curb(24.5 + j, eastWest(x)), 30);
+      slab(
+        curb(24.5 + j, northSouth(z)),
+        x > 0 && z < 0 ? 22.45 : 24,
+        24 + j,
+        25 + j,
+      );
     }
   } else if (x === 26 && z === 78) {
     box(30, 0, 78, 32, 0.19, 40, 0x393856);
@@ -53,7 +68,10 @@ function localTile(x, z) {
       !(x === 26 && ((z === 26 && a > 0) || (z === 78 && a < 0))) &&
       (!inner || a * z > 0)
     )
-      box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
+      if (x === 26 && z === -26) {
+        for (const s of [-1, 1])
+          box(x + s * 11.8, 0.15, z + 19.9 * a, 16.4, 0.08, 0.2, slate);
+      } else box(x, 0.15, z + 19.9 * a, 40, 0.08, 0.2, slate);
     for (let b of [-1, 1]) {
       const u = x + a * 12,
         v = z + b * 12;
