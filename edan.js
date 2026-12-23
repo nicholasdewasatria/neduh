@@ -211,7 +211,7 @@ function buildByson() {
     box(0, 0, 0, 0.022, 0.04, 0.023, i % 2 ? white : 0x8cafda);
   const spray = batch(bike);
   spray.frustumCulled = false;
-  return { helmet, spray, tireGroups, chassis, body, paint };
+  return { helmet, spray, tireGroups, chassis, body, paint, parts: desc };
 }
 const byson = buildByson();
 // Soft pools on wet asphalt without dynamic lights or shadow maps.
@@ -479,7 +479,11 @@ function updateEngine() {
     motorVoice = { osc, out, echo, wall };
   }
   motorVoice.osc.frequency.setTargetAtTime(
-    42 + previousGear * 5 + (Math.abs(speedBike) % 3.4) * 11 + Math.sin(t * 24),
+    (42 +
+      previousGear * 5 +
+      (Math.abs(speedBike) % 3.4) * 11 +
+      Math.sin(t * 24)) *
+      (locker.gear.pipe ? 0.74 : 1),
     ac.currentTime,
     0.065,
   );

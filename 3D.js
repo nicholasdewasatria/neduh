@@ -654,20 +654,25 @@ document.onvisibilitychange = () => {
 };
 function frame(now) {
   requestAnimationFrame(frame);
-  const cap = wardrobe.open
-    ? 30
-    : drawer.open || panel.open || startMenu.open
-      ? 10
-      : rest
-        ? 15
-        : low
-          ? 20
-          : touch
-            ? 30
-            : 60;
+  const cap =
+    wardrobe.open || shop.open
+      ? 30
+      : drawer.open || panel.open || startMenu.open
+        ? 10
+        : rest
+          ? 15
+          : low
+            ? 20
+            : touch
+              ? 30
+              : 60;
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;
+  if (shop.open) {
+    drawPreview();
+    return;
+  }
   if (wardrobe.open) {
     renderLook();
     return;

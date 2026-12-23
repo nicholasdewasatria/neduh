@@ -14,9 +14,9 @@ const paints = [
       historyBike.fast > 0,
   ],
 ];
-function styleBike() {
-  const i = historyBike.paint;
-  const dye = stockParts.find((p) => p.id === locker.gear.paint);
+function styleBike(gear = locker.gear) {
+  const i = gear.factory ? 0 : historyBike.paint;
+  const dye = stockParts.find((p) => p.id === gear.paint);
   const shade = dye
     ? dye.color
     : paints[i]?.[3]()
@@ -25,6 +25,7 @@ function styleBike() {
   for (const index of byson.paint)
     byson.body.setColorAt(index, new T.Color(shade));
   byson.body.instanceColor.needsUpdate = true;
+  tuneBike(gear);
   const retro = historyBike.clean && historyBike.retro;
   byson.helmet.setColorAt(0, new T.Color(retro ? 0xf8deab : blackBike));
   byson.helmet.setColorAt(1, new T.Color(retro ? 0xe49a45 : edgeBike));
