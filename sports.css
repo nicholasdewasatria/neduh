@@ -1,0 +1,200 @@
+#sportsPanel {
+  margin: auto;
+  padding: 20px;
+  box-sizing: border-box;
+  width: min(385px, 94vw);
+  max-height: 94dvh;
+  overflow: auto;
+  touch-action: pan-y;
+  background: linear-gradient(153deg, #192e50, #090f27 80%);
+  border: 1px solid #50698a;
+  border-radius: 20px;
+  font: 15px/1.45 system-ui;
+  box-shadow: 0 18px 60px #0007;
+  color: white;
+}
+#sportsPanel * {
+  touch-action: pan-y;
+}
+#sportsPanel::backdrop {
+  background: #060c2299;
+}
+.clubHead,
+.clubGrid button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.clubHead {
+  font: 800 11px system-ui;
+  letter-spacing: 2px;
+  color: #80f4da;
+}
+#clubBack {
+  font: 24px system-ui;
+  width: 40px;
+  min-height: 40px;
+  margin: -5px -4px 0 0;
+}
+#sportsPanel h2 {
+  margin: 12px 0 5px;
+  font: 30px pixel;
+  color: #fff5d9;
+}
+#sportsPanel p {
+  margin: 5px 0 16px;
+  color: #bdd5ef;
+}
+.clubGrid {
+  display: grid;
+  gap: 9px;
+}
+#sportsPanel .clubGrid button {
+  border: 1px solid #425b7e;
+  background: #16294a;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  gap: 6px;
+  font: 700 15px system-ui;
+  min-height: 55px;
+  box-shadow: none;
+}
+#sportsPanel .clubGrid small {
+  font: 12px system-ui;
+  color: #acc2db;
+  text-align: right;
+  max-width: 51%;
+}
+#sportsPanel .clubGrid button:first-child {
+  background: #ffcb74;
+  color: #201c38;
+  border-color: #ffeabc;
+}
+#sportsPanel .clubGrid button:first-child small {
+  color: #554229;
+}
+#sportsPanel .clubGrid button:hover {
+  border-color: #7affce;
+}
+#sportPrompt:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 26%;
+  z-index: 6;
+  color: #86ffdf;
+  background: #0a2039ef;
+  border-color: #70e9d3;
+  font: 700 14px system-ui;
+  white-space: nowrap;
+}
+#sportsUI,
+#sportPrompt[hidden] {
+  display: none;
+}
+#game.onCourt > :not(#view, #sportsUI, #sportsPanel) {
+  display: none !important;
+}
+.onCourt #sportsUI {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  color: #fff;
+  font: 700 15px system-ui;
+  text-align: center;
+  cursor: pointer;
+  touch-action: none;
+}
+#sportsUI > *:not(button) {
+  pointer-events: none;
+}
+#sportPause {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: max(14px, env(safe-area-inset-left));
+  z-index: 5;
+  width: 43px;
+}
+#sportBar,
+#sportHint,
+#sportFlash,
+#sportPad {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92%;
+  padding: 10px 15px;
+  border-radius: 14px;
+  background: #07132bee;
+  color: #ffe8aa;
+}
+#sportBar {
+  top: max(14px, env(safe-area-inset-top));
+  max-width: calc(100% - 128px);
+  font-variant-numeric: tabular-nums;
+}
+#sportFlash:empty,
+#sportPad:empty {
+  display: none;
+}
+#sportHint {
+  bottom: 16%;
+  font: 600 14px system-ui;
+  color: #bcffec;
+}
+#sportFlash {
+  top: 17%;
+  color: #fff1a8;
+}
+#sportPad {
+  bottom: max(22px, env(safe-area-inset-bottom));
+  background: #ffca69;
+  color: #152037;
+  padding: 15px 32px;
+  box-shadow: 0 4px #b56532;
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #sportsPanel {
+    width: min(660px, 96vw);
+    padding: 13px 17px;
+  }
+  .clubGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  #sportsPanel .clubGrid button {
+    min-height: 46px;
+    padding: 8px;
+  }
+  #sportsPanel h2 {
+    font-size: 24px;
+    margin: 5px 0;
+  }
+  #sportsPanel p {
+    margin-bottom: 7px;
+  }
+  #sportPad {
+    bottom: 14px;
+    left: auto;
+    transform: none;
+    right: 12px;
+    font-size: 13px;
+    padding: 13px;
+  }
+  #sportHint {
+    bottom: 14px;
+    left: 12px;
+    transform: none;
+    font-size: 12px;
+    max-width: 31%;
+  }
+  #sportFlash {
+    top: 15px;
+    right: 12px;
+    left: auto;
+    transform: none;
+    max-width: 27%;
+  }
+}

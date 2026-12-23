@@ -130,7 +130,14 @@ function raceLobby() {
       "</p><small>Hindari jalur merah. Ketuk ⚡ saat penuh untuk nitro 3 detik. Keyboard · W/S, A/D, Spasi.</small>",
     [
       ["raceStart", "Mulai balapan", startRace],
-      ["raceBack", "Menu utama", raceHome],
+      [
+        "raceBack",
+        "Mini Game",
+        () => {
+          raceHome();
+          clubHome();
+        },
+      ],
     ],
   );
   const pick = document.createElement("nav");

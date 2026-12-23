@@ -361,7 +361,7 @@ function mapOpen() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<div class="gpsBar"><select id="targets" aria-label="Destinasi"></select><button id="cityMap">Kota</button><button id="outMap" aria-label="Perkecil">−</button><button id="inMap" aria-label="Perbesar">+</button><button id="meMap" aria-label="Lokasiku">◎</button></div><canvas id="gpsMap" width="640" height="650"></canvas><div class="gpsBar"><select id="filterMap" aria-label="Filter"><option value="">Semua</option><option value="F">SPBU</option><option value="★!?">Misi</option><option value="☕AS">Kuliner</option></select><button id="wayBtn">Pasang GPS</button></div><div class="gpsBar"><button id="clearGPS">Hapus GPS</button><button id="tourMap">Tur jalan kaki</button><button id="rideGPS">Auto Ride</button></div>';
+    '<div class="gpsBar"><select id="targets" aria-label="Destinasi"></select><button id="cityMap">Kota</button><button id="outMap" aria-label="Perkecil">−</button><button id="inMap" aria-label="Perbesar">+</button><button id="meMap" aria-label="Lokasiku">◎</button></div><canvas id="gpsMap" width="640" height="650"></canvas><div class="gpsBar"><select id="filterMap" aria-label="Filter"><option value="">Semua</option><option value="◎◇">Olahraga</option><option value="F">SPBU</option><option value="★!?">Misi</option><option value="☕AS">Kuliner</option></select><button id="wayBtn">Pasang GPS</button></div><div class="gpsBar"><button id="clearGPS">Hapus GPS</button><button id="tourMap">Tur jalan kaki</button><button id="rideGPS">Auto Ride</button></div>';
   const canvas = $("gpsMap"),
     targets = $("targets"),
     pins = mapPins(),

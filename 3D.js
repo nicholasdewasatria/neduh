@@ -670,6 +670,11 @@ function frame(now) {
   if (now - last < 1000 / cap - 1 || document.hidden) return;
   let dt = Math.min(0.08, (now - last) / 1000);
   last = now;
+  if (sportGame) {
+    sportFrame(dt);
+    return;
+  }
+  if (sportDialog.open) return;
   if (shop.open) {
     drawPreview();
     return;
@@ -715,6 +720,7 @@ function frame(now) {
   updateGuide();
   pulse();
   nearby();
+  clubApproach();
   draw();
   saveNightShot();
   saveClue();

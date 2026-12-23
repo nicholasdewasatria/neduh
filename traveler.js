@@ -336,7 +336,7 @@ function createTraveler(look, studio = null) {
     hand = 1,
     turn = Math.PI,
     ground = 0.03;
-  function animate(dt, distance, yaw = 0, show = false) {
+  function animate(dt, distance, yaw = 0, show = false, pose = null) {
     const visible =
       studio || !fps || (third && followDistance > 1.18 && !fixedSeat());
     mesh.visible = shade.visible = !!visible;
@@ -451,6 +451,19 @@ function createTraveler(look, studio = null) {
       for (const { hip } of limbs)
         hip.position.x = Math.sign(hip.position.x) * 0.116;
       root.position.x = root.position.z = 0;
+    }
+    if (pose) {
+      const { x, z, jump = 0, shot = 0, reach = 0, both = false } = pose;
+      mesh.position.set(x, 0.035 + jump, z);
+      shade.position.set(x, 0.027, z);
+      body.rotation.x += 0.1 - 0.18 * shot;
+      for (const [index, limb] of limbs.entries()) {
+        if (index === 0 || both) {
+          limb.arm.rotation.x = -0.44 - 1.83 * shot;
+          limb.elbow.rotation.x = -0.74 + 0.5 * shot;
+          limb.arm.rotation.z = (index === 0 ? -1 : 1) * (0.16 + 0.55 * reach);
+        }
+      }
     }
     root.updateMatrixWorld();
     for (let i = 0; i < mesh.count; i++)
