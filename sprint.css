@@ -496,7 +496,8 @@
 }
 
 #raceLevels {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
 }
 #startMenu #racePanel #raceLevels button {
@@ -530,4 +531,33 @@
     font-size: 12px;
     max-width: 120px;
   }
+}
+
+#chooseMode {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+#startMenu #racePanel #chooseMode button {
+  white-space: normal;
+  font-size: 12px;
+}
+#startMenu #racePanel #mode-endless {
+  grid-column: 1/-1;
+  min-height: 30px;
+}
+#startMenu #racePanel #ghostSwitch {
+  background: #0b2036;
+  color: #8cffe8;
+  min-height: 32px;
+  font: 600 13px system-ui;
+  box-shadow: none;
+  border-color: #347e88;
+}
+#startMenu #racePanel #ghostSwitch:disabled {
+  color: #adc6e0;
+}
+#startMenu #racePanel #raceStart {
+  background: #ffca61;
+  color: #101428;
+  box-shadow: 0 3px #a76929;
 }

@@ -104,17 +104,38 @@ const roadNames = {
   works: "Perbaikan",
   water: "Genangan",
 };
-function raceObstacles(r, dense = false) {
+function raceObstacles(r, dense = miniMode.id === "rush") {
   r.road = [];
   r.warning = "";
   r.storm = 0;
   r.cloudAt = miniMode.id === "time" ? Infinity : 7 + Math.random() * 12;
   if (miniMode.id === "time") return;
   let last = r.start;
-  const density = r.level.density;
-  for (const gate of [...r.gates, { d: r.finish }]) {
+  const density =
+    miniMode.id === "endless"
+      ? Math.min(
+          1,
+          r.level.density * 0.65 +
+            0.16 * (r.lap - 1) +
+            (r.d - r.start) * 0.0002,
+        )
+      : r.level.density;
+  const sections =
+    dense || miniMode.id === "delivery"
+      ? Array.from(
+          { length: Math.floor((r.finish - r.start) / (dense ? 62 : 86)) },
+          (_, i) => ({ d: r.start + (i + 1) * (dense ? 62 : 86) }),
+        )
+      : r.gates;
+  for (const gate of [...sections, { d: r.finish }]) {
     const gap = gate.d - last;
-    if (gap >= 52 && (dense || Math.random() < density)) {
+    if (
+      gap >= 52 &&
+      (dense ||
+        Math.random() <
+          density +
+            (miniMode.id === "endless" ? (last - r.start) * 0.00024 : 0))
+    ) {
       const kind = (
         dense ? ["bus", "car", "car", "car"] : ["bus", "car", "works", "water"]
       )[Math.floor(Math.random() * 4)];
@@ -124,6 +145,13 @@ function raceObstacles(r, dense = false) {
       const shift = kind === "car" && Math.random() < 0.6;
       const source = shift ? (lane === 0 ? 1 : 0) : lane;
       const d = last + gap * (moving ? 0.32 : 0.52);
+      if (
+        miniMode.id === "delivery" &&
+        r.gates.some((g) => Math.abs(g.d - d) < 50)
+      ) {
+        last = gate.d;
+        continue;
+      }
       r.road.push({
         kind,
         lane,
@@ -131,7 +159,7 @@ function raceObstacles(r, dense = false) {
         moving,
         d,
         stop: gate.d - 21,
-        speed: kind === "bus" ? 4 : 6,
+        speed: (kind === "bus" ? 4 : 6) + (dense ? raceLevel : 0),
       });
     }
     last = gate.d;
