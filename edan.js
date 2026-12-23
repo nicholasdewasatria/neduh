@@ -7,7 +7,7 @@ const edanKey = action(
     if (bikeNear() && activeQuest < 0) return rideMenu();
     if (
       Math.hypot(player.x - bikePin.x, player.y - bikePin.z) > 95 &&
-      confirm("EDAN jauh. Panggil motor ke sini?")
+      confirm(activeMotor.name + " jauh. Panggil motor ke sini?")
     ) {
       bikePin.x = player.x;
       bikePin.z = player.y;
@@ -28,7 +28,7 @@ const edanKey = action(
         pitch = third ? -0.52 : -0.68;
       };
     }
-    say("Menuju EDAN · AB 5033 UY", 1800);
+    say("Menuju " + activeMotor.name + " · AB 5033 UY", 1800);
   },
   "M3 5H9V8H3ZM14 2H20V5H17L20 11H22V19H15V14H10V19H2V11H5L8 8H14ZM5 14V17H8V14ZM17 14V17H20V14Z",
 );
@@ -211,7 +211,16 @@ function buildByson() {
     box(0, 0, 0, 0.022, 0.04, 0.023, i % 2 ? white : 0x8cafda);
   const spray = batch(bike);
   spray.frustumCulled = false;
-  return { helmet, spray, tireGroups, chassis, body, paint, parts: desc };
+  return {
+    helmet,
+    spray,
+    tireGroups,
+    chassis,
+    body,
+    paint,
+    decal,
+    parts: desc,
+  };
 }
 const byson = buildByson();
 // Soft pools on wet asphalt without dynamic lights or shadow maps.
@@ -270,7 +279,7 @@ function rideMenu() {
   pauseWalk();
   options.hidden = true;
   entries.hidden = false;
-  titleText.textContent = "EDAN";
+  titleText.textContent = activeMotor.name;
   entries.innerHTML =
     '<button id="mount">' +
     (mounted ? "Lanjut berkendara" : "Naik motor") +
@@ -310,7 +319,7 @@ function parkBike() {
   exitCruise();
   if (!mounted) return;
   if (runBike) {
-    if (!confirm("Akhiri putaran ini dan turun dari EDAN?")) return;
+    if (!confirm("Akhiri putaran ini dan turun dari motor?")) return;
     guideRider.visible = false;
     waypoint.circle.rotation.x = -Math.PI / 2;
     runBike = null;
@@ -378,7 +387,7 @@ function drive(dt) {
         ? 0
         : Math.max(-2, speedBike - dt * 2)
     : throttle
-      ? Math.min(edanMaxSpeed, speedBike + dt * 5.6)
+      ? Math.min(edanMaxSpeed, speedBike + dt * activeMotor.accel)
       : Math.sign(speedBike) * Math.max(0, Math.abs(speedBike) - dt * 3);
   if (!slow && speedBike >= 0 && player.y < -800) {
     const gravity = grade(player.y) * Math.cos(bikeYaw);
@@ -390,6 +399,7 @@ function drive(dt) {
   }
   bikeYaw +=
     steer *
+    activeMotor.steer *
     dt *
     (runBike ? 2.15 : 2.15 - 0.065 * Math.abs(speedBike)) *
     (speedBike < 0 ? -1 : 1);
@@ -483,7 +493,7 @@ function updateEngine() {
       previousGear * 5 +
       (Math.abs(speedBike) % 3.4) * 11 +
       Math.sin(t * 24)) *
-      (locker.gear.pipe ? 0.74 : 1),
+      (locker.gear.motor ? activeMotor.voice : locker.gear.pipe ? 0.74 : 1),
     ac.currentTime,
     0.065,
   );

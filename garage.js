@@ -22,6 +22,11 @@ function rankIndex() {
   return riderRanks.findLastIndex(([goal]) => raceBook.total >= goal);
 }
 const awardsList = () => [
+  [
+    "Kolektor",
+    collection.filter(ownedPart).length + " / 4 motor",
+    collection.every(ownedPart),
+  ],
   ["Perfect Run", "Juara 1 dengan semua gerbang emas", locker.perfect],
   [
     "Under 43",
@@ -100,7 +105,7 @@ shop.innerHTML = `<div class="shopHead"><div>Garasi <small id="shopLevel"></smal
 <div id="checkout"><div id="shopMsg" role="status"></div><button id="getPart"></button></div>`;
 game.append(shop);
 setupPreview();
-const shopSections = ["Modifikasi", "Prestasi"];
+const shopSections = ["Motor", "Modifikasi", "Prestasi"];
 let shopPage = 0,
   choice,
   confirming = false;
@@ -108,6 +113,7 @@ function ownedPart(part) {
   return !part.price || locker.owned.includes(part.id);
 }
 function wearing(part) {
+  if (part.slot === "motor") return (locker.gear.motor || "edan") === part.id;
   return (locker.gear[part.slot] || "stock") === part.id;
 }
 function shopOpen() {
@@ -120,7 +126,7 @@ $("shopClose").onclick = () => shop.close();
 function changeShelf(index) {
   shopPage = index;
   confirming = false;
-  choice = stockParts.find(wearing);
+  choice = (index === 0 ? collection : stockParts).find(wearing);
   renderStore();
   $("stockList").scrollTop = 0;
 }
@@ -153,8 +159,9 @@ function renderStore(message = "") {
     styleBike(
       choice.id === "reset"
         ? { factory: true }
-        : { ...locker.gear, [choice.slot]: choice.id },
+        : { ...locker.gear, motor: undefined, [choice.slot]: choice.id },
     );
+    $("bikeLabel").textContent = activeMotor.name + " · 360°";
     previewDirty = true;
   }
   const body = $("stockList"),
@@ -178,7 +185,7 @@ function renderStore(message = "") {
     }
     return;
   }
-  for (const part of stockParts) {
+  for (const part of shopPage === 0 ? collection : stockParts) {
     const btn = document.createElement("button");
     btn.className = "stockRow";
     btn.dataset.item = part.id;
@@ -208,7 +215,7 @@ function renderStore(message = "") {
   const buy = $("getPart"),
     cost = ownedPart(choice) ? 0 : choice.price,
     gap = cost - balancePts();
-  const removable = wearing(choice) && choice.price > 0;
+  const removable = shopPage !== 0 && wearing(choice) && choice.price > 0;
   buy.disabled = (wearing(choice) && !removable) || gap > 0;
   buy.textContent = removable
     ? "Lepas"
@@ -227,10 +234,12 @@ function renderStore(message = "") {
       ? "Kurang " + pointsText(gap) + " poin"
       : confirming
         ? "Beli " + choice.name + " seharga " + pointsText(cost) + " poin?"
-        : choice.name);
+        : choice.name +
+          (shopPage === 1 && locker.gear.motor ? " · ganti ke EDAN" : ""));
 }
 $("getPart").onclick = () => {
   const cost = ownedPart(choice) ? 0 : choice.price;
+  if (shopPage === 0 && wearing(choice)) return;
   const remove = wearing(choice);
   if ((remove && !choice.price) || cost > balancePts()) return;
   if (cost && !confirming) {
@@ -245,10 +254,12 @@ $("getPart").onclick = () => {
     locker.spent += cost;
     locker.owned.push(choice.id);
   }
+  if (shopPage === 1) delete locker.gear.motor;
   if (choice.id === "reset") {
     locker.gear = {};
     historyBike.paint = 0;
-  } else if (remove || choice.id === "stock") delete locker.gear[choice.slot];
+  } else if (remove || choice.id === "stock" || choice.id === "edan")
+    delete locker.gear[choice.slot];
   else locker.gear[choice.slot] = choice.id;
   if (!saveBike()) {
     Object.assign(locker, JSON.parse(prev));

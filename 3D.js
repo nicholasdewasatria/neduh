@@ -139,7 +139,8 @@ function nearby() {
   if (bikeNear() && activeQuest < 0) {
     near = -1;
     use.hidden = false;
-    if (use.textContent !== "Naik EDAN") use.textContent = "Naik EDAN";
+    if (use.textContent !== "Naik " + activeMotor.name)
+      use.textContent = "Naik " + activeMotor.name;
     return;
   }
   if (eventMode !== 2) return eventNear();

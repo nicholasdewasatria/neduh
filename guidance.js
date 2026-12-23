@@ -167,8 +167,10 @@ function nextMode() {
   if (mounted) return "Auto Ride";
   if (introActive() || (!stageIs("pump") && distanceTo(missionPin) < 90))
     return "Ikuti arah";
-  if (bikeNear()) return "Naik EDAN";
-  return distanceTo([bikePin.x, bikePin.z]) < 45 ? "Ke EDAN" : "Panggil EDAN";
+  if (bikeNear()) return "Naik " + activeMotor.name;
+  return distanceTo([bikePin.x, bikePin.z]) < 45
+    ? "Ke " + activeMotor.name
+    : "Panggil " + activeMotor.name;
 }
 $("followGoal").onclick = () => {
   if (!missionPin) return;
@@ -186,7 +188,7 @@ $("followGoal").onclick = () => {
     following = true;
     return;
   }
-  if (mode === "Ke EDAN") {
+  if (mode === "Ke " + activeMotor.name) {
     route(bikePin.x, bikePin.z);
     following = true;
     path.arrive = () => {
@@ -194,7 +196,7 @@ $("followGoal").onclick = () => {
     };
     return;
   }
-  if (mode === "Panggil EDAN") {
+  if (mode === "Panggil " + activeMotor.name) {
     bikePin.x = player.x;
     bikePin.z = player.y;
     bikeYaw = angle + Math.PI;

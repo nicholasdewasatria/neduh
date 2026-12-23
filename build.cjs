@@ -151,6 +151,8 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("sprint.js") +
           "\n" +
+          read("motorcycles.js") +
+          "\n" +
           read("workshop.js") +
           "\n" +
           read("garage.js")

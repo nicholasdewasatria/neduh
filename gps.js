@@ -123,7 +123,7 @@ function radarTick() {
 function mapPins() {
   const list = gps_points.slice();
   if (!mounted && !introActive())
-    list.push([bikePin.x, bikePin.z, "EDAN", "E"]);
+    list.push([bikePin.x, bikePin.z, activeMotor.name, "E"]);
   badges.slice(0, 3).forEach(({ x, z }, i) => {
     if (!introActive() && !stories[i].hidden) {
       if (i === activeQuest) [x, z] = objective();

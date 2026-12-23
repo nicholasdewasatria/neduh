@@ -284,3 +284,14 @@
     height: 21dvh;
   }
 }
+
+#bikeShop #availablePts {
+  font: 750 19px system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#bikeShop #getPart {
+  font: 700 14px system-ui;
+}
+#bikeShop #bikeLabel {
+  font: 700 12px system-ui;
+}

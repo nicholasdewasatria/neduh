@@ -316,7 +316,7 @@ function bookMission() {
         route(...s);
       });
     if (!mounted && quest.chapter >= 2)
-      cityChoice("Cari EDAN", () => {
+      cityChoice("Cari " + activeMotor.name, () => {
         panel.close();
         edanKey.click();
       });
@@ -368,7 +368,7 @@ function lessonText() {
       return account.fuel >= 12
         ? "Cek tangki untuk melanjutkan"
         : "Pilih Isi bensin · tetap di motor";
-    if (!mounted) return "Dekatkan EDAN ke pompa";
+    if (!mounted) return "Dekatkan motor ke pompa";
     if (d < 22 && Math.abs(speedBike) < 1) return "Maju ke penanda pompa";
     if (d < 22)
       return touch ? "Tahan Rem hingga berhenti" : "Tahan S hingga berhenti";
@@ -501,7 +501,7 @@ function performStep(kind) {
         "Pilih gantungan kunci untuk Byson hitam. Pelat pada surat kendaraan AB 5033 UY.",
         ["AB 5033 YU", "AB 5303 UY", "AB 5033 UY"],
         "AB 5033 UY",
-        () => advance("Kunci EDAN"),
+        () => advance("Kunci " + activeMotor.name),
       );
       break;
     case "ride":

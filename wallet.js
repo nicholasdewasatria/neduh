@@ -88,14 +88,17 @@ function cityPhone() {
     "Ponsel",
     '<div class="balance">Dompet<strong>' +
       rupiah(account.cash) +
-      "</strong>EDAN · " +
+      "</strong>" +
+      activeMotor.name +
+      " · " +
       (casualRideMode ? "∞" : account.fuel.toFixed(3) + " / 12 L") +
       " · " +
       account.reserve +
       " jeriken</div>",
   );
   if (!runBike) cityChoice("Misi utama", bookMission, true);
-  if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike, true);
+  if (!mounted && bikeNear())
+    cityChoice("Naik " + activeMotor.name, mountBike, true);
   cityChoice("Peta & GPS", mapOpen);
   if (!casualRideMode) cityChoice("Living Jogja · Kejadian", livingBook);
   cityChoice(
@@ -124,7 +127,7 @@ function cityPhone() {
     ),
   );
   if (!casualRideMode && (mounted || bikeNear()))
-    cityChoice("EDAN · bantuan bensin", fuelHelp);
+    cityChoice(activeMotor.name + " · bantuan bensin", fuelHelp);
   if (!mounted)
     cityChoice("Karakter", () => {
       panel.close();
@@ -140,7 +143,7 @@ action("cityKey", "Ponsel", cityPhone);
 function fuelHelp() {
   if (account.fuel >= 12) return say("Tangki penuh");
   cityPanel(
-    "Bantuan EDAN",
+    "Bantuan " + activeMotor.name,
     "<p>AB 5033 UY · " + account.fuel.toFixed(3) + " L</p>",
   );
   function deliver(reserve) {
@@ -161,13 +164,15 @@ function fuelHelp() {
 function fuelStation(pump) {
   if (casualRideMode) return say("Motoran Santai · bensin tak terbatas");
   if (Math.hypot(bikePin.x - pump[0], bikePin.z - pump[1]) > 7)
-    return say("Parkir EDAN di dekat pompa");
+    return say("Parkir motor di dekat pompa");
   if (Math.abs(speedBike) > 1) return say("Berhenti di dekat pompa");
   if (cruise) exitCruise();
   speedBike = 0;
   cityPanel(
     pump[2],
-    '<div class="balance stationCard"><span><canvas id="fuelLogo" width="64" height="60" aria-hidden="true"></canvas> PERTAMINA</span>EDAN · AB 5033 UY<strong>' +
+    '<div class="balance stationCard"><span><canvas id="fuelLogo" width="64" height="60" aria-hidden="true"></canvas> PERTAMINA</span>' +
+      activeMotor.name +
+      " · AB 5033 UY<strong>" +
       account.fuel.toFixed(3) +
       " / 12 L</strong>" +
       rupiah(account.cash) +
@@ -220,7 +225,7 @@ function fuelStation(pump) {
       bikeTone(74, 0.6, 0.09);
       updateEngine();
       cityPanel(
-        "Mengisi EDAN",
+        "Mengisi " + activeMotor.name,
         '<progress id="fillMeter" max="1"></progress><p id="filled"></p>',
       );
       const start = performance.now(),
@@ -252,7 +257,7 @@ function fuelStation(pump) {
     },
     true,
   );
-  if (!mounted && bikeNear()) cityChoice("Naik EDAN", mountBike);
+  if (!mounted && bikeNear()) cityChoice("Naik " + activeMotor.name, mountBike);
   grade.onchange = quote;
   quote();
   cityChoice("Jeriken 1 L · Rp15.000", () => {
@@ -268,7 +273,7 @@ function studentShop(i) {
   if (mounted) parkBike();
   if (!i) {
     cityPanel("Kostan Ungu", "<p>Parkiran · Kamar 07</p>");
-    if (bikeNear()) cityChoice("Naik EDAN", mountBike, true);
+    if (bikeNear()) cityChoice("Naik " + activeMotor.name, mountBike, true);
     cityChoice("Duduk di kamar", roomView);
     cityChoice("Ganti pakaian", () => {
       panel.close();
@@ -291,7 +296,7 @@ function studentShop(i) {
     i === 1 && stageIs("snack") ? "Pilih camilan" : studentStops[i][2],
     "<p>" + rupiah(account.cash) + "</p>",
   );
-  if (bikeNear()) cityChoice("Naik EDAN", mountBike);
+  if (bikeNear()) cityChoice("Naik " + activeMotor.name, mountBike);
   for (const [item, price] of i === 1
     ? [
         ["Kopi susu", 18],

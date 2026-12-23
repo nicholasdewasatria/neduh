@@ -437,12 +437,12 @@ function createTraveler(look, studio = null) {
       root.position.set(0, 0.125 + byson.chassis.position.y, -0.175);
       body.position.y = 0.69;
       shade.visible = false;
-      body.rotation.set(0.28, 0, 0);
-      head.rotation.set(-0.26, 0, 0);
+      body.rotation.set(activeMotor.pose, 0, 0);
+      head.rotation.set(0.02 - activeMotor.pose, 0, 0);
       for (const { hip, knee, arm, elbow } of limbs) {
         hip.position.x = Math.sign(hip.position.x) * 0.206;
         hip.rotation.x = -1.14;
-        knee.rotation.x = 1.91;
+        knee.rotation.x = activeMotor.pose < 0.2 ? 1.47 : 1.91;
         arm.rotation.x = -1.12;
         elbow.rotation.x = -0.68;
       }

@@ -15,6 +15,8 @@ const paints = [
   ],
 ];
 function styleBike(gear = locker.gear) {
+  selectMotor(gear.motor);
+  if (activeMotor.id !== "edan") gear = {};
   const i = gear.factory ? 0 : historyBike.paint;
   const dye = stockParts.find((p) => p.id === gear.paint);
   const shade = dye
@@ -38,27 +40,33 @@ function garage() {
   section.id = "garage";
   section.innerHTML =
     "<h3>Garasi EDAN</h3><p>Finish untuk menyimpan lokasi parkir. Jaket riding terbuka di Karakter pada 1.500 poin. Buka semua warna, raih putaran bersih dan tamatkan Midnight Challenge untuk Golden Edition.</p>";
-  paints.forEach(([label, color, hint, earned], index) => {
-    const btn = document.createElement("button");
-    btn.innerHTML =
-      '<span><i style="background:#' +
-      color.toString(16) +
-      '"></i>' +
-      label +
-      "</span><small></small>";
-    btn.disabled = !earned();
-    btn.querySelector("small").textContent = btn.disabled
-      ? hint
-      : (historyBike.paint || 0) === index
-        ? "Dipakai"
-        : "Pakai";
-    btn.onclick = () => {
-      historyBike.paint = index;
-      delete locker.gear.paint;
-      refresh();
-    };
-    section.append(btn);
-  });
+  if (activeMotor.id !== "edan")
+    section.innerHTML =
+      "<h3>" +
+      activeMotor.name +
+      "</h3><p>Pilih EDAN di Garasi menu utama untuk memakai cat misi.</p>";
+  else
+    paints.forEach(([label, color, hint, earned], index) => {
+      const btn = document.createElement("button");
+      btn.innerHTML =
+        '<span><i style="background:#' +
+        color.toString(16) +
+        '"></i>' +
+        label +
+        "</span><small></small>";
+      btn.disabled = !earned();
+      btn.querySelector("small").textContent = btn.disabled
+        ? hint
+        : !locker.gear.paint && (historyBike.paint || 0) === index
+          ? "Dipakai"
+          : "Pakai";
+      btn.onclick = () => {
+        historyBike.paint = index;
+        delete locker.gear.paint;
+        refresh();
+      };
+      section.append(btn);
+    });
   const helmet = document.createElement("button");
   helmet.disabled = !historyBike.clean;
   helmet.innerHTML =

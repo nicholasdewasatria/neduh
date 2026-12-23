@@ -23,7 +23,9 @@ const raceClock = (seconds) =>
 function raceScreen(title, body, actions) {
   startMenu.classList.add("raceOpen");
   racePanel.innerHTML =
-    '<div class="raceKicker">MINI GAME &nbsp; / &nbsp; EDAN</div><h2>' +
+    '<div class="raceKicker">MINI GAME &nbsp; / &nbsp; ' +
+    activeMotor.name +
+    "</div><h2>" +
     title +
     "</h2>" +
     body;
@@ -370,7 +372,9 @@ function raceDrive(r, dt) {
   const throttle = gas || keys.w || keys.arrowup;
   const slowing = brake || keys.s || keys.arrowdown;
   speedBike = clamp(
-    speedBike + dt * (slowing ? -14 : throttle ? 6 : -4),
+    speedBike +
+      dt *
+        (slowing ? -14 : throttle ? 6 + (activeMotor.accel - 5.6) * 0.55 : -4),
     0,
     edanMaxSpeed,
   );
