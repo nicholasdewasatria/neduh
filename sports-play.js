@@ -116,3 +116,29 @@ function coach(a) {
 function sportSound(f, h = 0.1) {
   bikeTone(f, h, 0.115);
 }
+
+let sportBuffer;
+function sportNoise(type) {
+  if (!ac || !playing) return;
+  if (!sportBuffer) {
+    sportBuffer = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const data = sportBuffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const crowd = type === "crowd",
+    len = crowd ? 0.72 : 0.17;
+  const src = ac.createBufferSource(),
+    band = ac.createBiquadFilter(),
+    env = ac.createGain();
+  src.buffer = sportBuffer;
+  band.type = "bandpass";
+  band.frequency.value = crowd ? 760 : 3700;
+  band.Q.value = crowd ? 1.7 : 0.8;
+  const now = ac.currentTime;
+  env.gain.setValueAtTime(0.001, now);
+  env.gain.linearRampToValueAtTime(crowd ? 0.16 : 0.21, now + len * 0.23);
+  env.gain.exponentialRampToValueAtTime(0.001, now + len);
+  src.connect(band).connect(env).connect(chimeBus);
+  src.start(now);
+  src.stop(now + len);
+}

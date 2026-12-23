@@ -316,6 +316,7 @@ function pauseSport() {
   const a = sportGame;
   if (!a || a.paused || a.done) return;
   if (!a.mode) return quitCourt();
+  a.cancel?.();
   a.paused = true;
   a.hold = null;
   clubMenu(
@@ -413,7 +414,10 @@ sportUI.onpointerup = (e) => {
   a.release?.(e.clientX - h.x, e.clientY - h.y, a.clock - h.t);
 };
 sportUI.onpointercancel = () => {
-  if (sportGame) sportGame.hold = null;
+  if (sportGame) {
+    sportGame.hold = null;
+    sportGame.cancel?.();
+  }
 };
 function sportFrame(dt) {
   const a = sportGame;

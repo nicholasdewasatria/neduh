@@ -480,7 +480,9 @@ function createTraveler(look, studio = null, athlete = null) {
         if (index === 0 || both) {
           limb.arm.rotation.x = -0.44 - 1.83 * shot;
           limb.elbow.rotation.x = -0.74 + 0.5 * shot;
-          limb.arm.rotation.z = (index === 0 ? -1 : 1) * (0.16 + 0.55 * reach);
+          limb.arm.rotation.z =
+            (index === 0 ? -1 : 1) *
+            (both ? -0.22 * shot : 0.68 + 0.35 * reach - 0.42 * shot);
         }
       }
     }

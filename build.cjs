@@ -171,7 +171,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("sports-play.js") +
           "\n" +
-          read("badminton.js")
+          read("badminton.js") +
+          "\n" +
+          read("basketball.js")
         : source,
       resolveDir: process.cwd(),
     },

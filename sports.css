@@ -136,6 +136,7 @@
   max-width: calc(100% - 128px);
   font-variant-numeric: tabular-nums;
 }
+#sportHint:empty,
 #sportFlash:empty,
 #sportPad:empty {
   display: none;

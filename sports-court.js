@@ -69,7 +69,7 @@ function buildCourt(a) {
     courtArc(0, 0.004, -1.4, 1.8, Math.PI * 2, cream);
     courtArc(0, 0.004, -5.8, 6.68, Math.PI, cream);
     box(0, 0, -7.3, 0.32, 4.1, 0.3, slate);
-    box(0, 3.46, -6.8, 0.23, 0.23, 1.28, slate);
+    box(0, 3.46, -6.8, 0.23, 0.23, 0.88, slate);
     box(0, 2.86, -6.28, 2.36, 1.48, 0.12, 0xc9e5dd);
     for (const s of [-1, 1]) {
       box(s * 0.46, 3.05, -6.2, 0.062, 0.7, 0.04, 0xbf4434);
