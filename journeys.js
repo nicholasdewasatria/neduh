@@ -113,6 +113,7 @@ function rideProgress(distance) {
     return;
   }
   historyBike.meters += distance;
+  if (!locker.gear.motor) locker.edanMeters += distance;
   if (historyBike.meters - lastOdo > 100) {
     lastOdo = historyBike.meters;
     saveBike();

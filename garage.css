@@ -1,0 +1,193 @@
+#startMenu #openGarage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 204px;
+  min-height: 40px;
+  font: 16px pixel;
+  background: #151936ed;
+  border: 1px solid #d8ae69;
+  color: #ffda89;
+  border-radius: 12px;
+  box-shadow: none;
+}
+#bikeShop {
+  box-sizing: border-box;
+  width: min(430px, 96vw);
+  height: min(640px, 94dvh);
+  margin: auto;
+  padding: 17px;
+  background: linear-gradient(165deg, #14254a, #081127 74%);
+  border: 1px solid #4b678d;
+  border-radius: 20px;
+  font: 15px system-ui;
+  color: #ebf3ff;
+  box-shadow: 0 12px 56px #02051fc9;
+  overflow: hidden;
+}
+#bikeShop::backdrop {
+  background: #050b23ab;
+}
+#bikeShop[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#bikeShop .shopHead,
+.shopBalance,
+#checkout:not([hidden]),
+#shopTabs {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  pointer-events: auto;
+}
+#bikeShop .shopHead {
+  font: 26px pixel;
+  color: #fff3d6;
+}
+#bikeShop small {
+  font: 12px/1.35 system-ui;
+  color: #aec5e1;
+}
+#bikeShop #shopLevel {
+  color: #7defd9;
+  display: block;
+}
+#bikeShop button {
+  background: #1b3152;
+  color: white;
+  font: 15px pixel;
+  min-height: 40px;
+  margin: 0;
+  border: 1px solid #405779;
+  border-radius: 10px;
+  padding: 6px 11px;
+  box-shadow: none;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#bikeShop #shopClose {
+  width: 40px;
+  font: 16px system-ui;
+}
+.shopBalance b {
+  font: 20px pixel;
+  color: #ffcf74;
+}
+#rankLine {
+  height: 4px;
+  background: #263954;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#rankLine i {
+  display: block;
+  height: 100%;
+  background: #80edd4;
+}
+#bikeShop #shopTabs button {
+  flex: 1;
+  padding: 5px 2px;
+  font-size: 14px;
+}
+#bikeShop #shopTabs [aria-pressed="true"] {
+  color: #a3ffe9;
+  border-color: #79e5ce;
+  background: #143938;
+}
+#stockList {
+  flex: 1;
+  min-height: 70px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #425575 transparent;
+  touch-action: pan-y;
+}
+#bikeShop .stockRow {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  margin: 0 0 6px;
+  padding: 10px;
+  font: 600 14px system-ui;
+  background: #12223d;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-sizing: border-box;
+  white-space: normal;
+}
+#bikeShop .stockRow[aria-pressed="true"] {
+  background: #263950;
+  border-color: #ffcc70;
+}
+.stockRow i {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 6px;
+  font: 20px system-ui;
+  color: #7188ac;
+  flex: none;
+  box-shadow: inset 0 0 0 1px #ffffff24;
+}
+.stockRow.won i,
+.stockRow b {
+  color: #ffcf74;
+}
+.stockRow small {
+  display: block;
+  margin-top: 2px;
+}
+.stockRow b {
+  margin-left: auto;
+  font: 600 12px system-ui;
+  white-space: nowrap;
+}
+#shopMsg {
+  font: 13px/1.25 system-ui;
+  color: #dce8ff;
+}
+#bikeShop #getPart {
+  flex: none;
+  min-width: 110px;
+  height: 44px;
+  border-color: #ffe69a;
+  background: #ffca65;
+  color: #0b1331;
+}
+#bikeShop #getPart:disabled {
+  background: #233955;
+  border-color: #395473;
+  color: #afc9df;
+  cursor: default;
+}
+@media (max-height: 480px) {
+  #startMenu:not(.raceOpen) #startChoices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  #startMenu:not(.raceOpen) #startChoices #walkTugu {
+    grid-column: 1/-1;
+    justify-self: center;
+    margin: 0;
+  }
+  #bikeShop[open] {
+    padding: 10px;
+    gap: 5px;
+  }
+  #bikeShop #shopLevel {
+    display: inline;
+  }
+  #bikeShop .shopHead {
+    font-size: 20px;
+  }
+}

@@ -16,7 +16,12 @@ const paints = [
 ];
 function styleBike() {
   const i = historyBike.paint;
-  const shade = paints[i]?.[3]() ? paints[i][1] : paints[0][1];
+  const dye = stockParts.find((p) => p.id === locker.gear.paint);
+  const shade = dye
+    ? dye.color
+    : paints[i]?.[3]()
+      ? paints[i][1]
+      : paints[0][1];
   for (const index of byson.paint)
     byson.body.setColorAt(index, new T.Color(shade));
   byson.body.instanceColor.needsUpdate = true;
@@ -27,7 +32,6 @@ function styleBike() {
   byson.helmet.instanceColor.needsUpdate = true;
   mirrorTick = -1;
 }
-styleBike();
 function garage() {
   const section = document.createElement("div");
   section.id = "garage";
@@ -49,6 +53,7 @@ function garage() {
         : "Pakai";
     btn.onclick = () => {
       historyBike.paint = index;
+      delete locker.gear.paint;
       refresh();
     };
     section.append(btn);

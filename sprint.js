@@ -234,7 +234,10 @@ function raceEnd(r, timeout) {
   raceBook.high = Math.max(raceBook.high, r.points);
   if (!timeout && (!raceBook.fast || r.elapsed < raceBook.fast))
     raceBook.fast = r.elapsed;
-  if (won) raceBook.wins++;
+  if (won) {
+    raceBook.wins++;
+    if (r.hits === r.gates.length) locker.perfect = true;
+  }
   const saved = saveBike();
   leaveRace();
   raceScreen(
