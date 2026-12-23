@@ -425,7 +425,7 @@ function sportFrame(dt) {
     a.camera.fov = clamp(45 / (W / H), 42, 75);
     a.camera.updateProjectionMatrix();
   }
-  if (a.mode) a.step(dt);
+  if (a.mode) sportTick(a, dt);
   else trainCourt(a);
   if (a.rain) a.rain.position.y = -((a.clock * 6) % 4);
   cutaway.value.z = 0;

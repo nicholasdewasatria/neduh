@@ -198,3 +198,66 @@
     max-width: 27%;
   }
 }
+
+#sportMeter {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: min(240px, 60vw);
+  height: 13px;
+  transform: translateX(-50%);
+  background: #15213eee;
+  border-radius: 7px;
+  border: 2px solid #b7c8dc;
+}
+#sportMeter i,
+#sportMeter b {
+  position: absolute;
+  display: block;
+  height: 100%;
+  top: 0;
+  border-radius: 3px;
+  background: #34fba9;
+}
+#sportMeter b {
+  height: 23px;
+  top: -7px;
+  width: 5px;
+  background: #fff;
+  box-shadow: 0 0 4px #0e142a;
+  transform: translateX(-50%);
+}
+#sportsUI.watching #sportMeter {
+  display: none;
+}
+.clubResult {
+  display: grid;
+  gap: 5px;
+  font: 700 16px system-ui;
+}
+.clubResult span {
+  font: 800 24px system-ui;
+  color: #ffcc72;
+}
+@media (max-height: 690px) and (orientation: portrait) {
+  #sportHint {
+    bottom: 21%;
+  }
+  #sportPad {
+    bottom: 13px;
+    padding: 11px 22px;
+  }
+  #sportMeter {
+    bottom: 15%;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  #sportMeter {
+    bottom: 9%;
+    width: 27vw;
+  }
+  #sportBar {
+    font-size: 13px;
+    max-width: 44%;
+  }
+}

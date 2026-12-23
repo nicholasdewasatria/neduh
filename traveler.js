@@ -12,7 +12,7 @@ function carryingUmbrella() {
     (eventMode !== 2 || !sheltered(player.x, player.y))
   );
 }
-function createTraveler(look, studio = null) {
+function createTraveler(look, studio = null, athlete = null) {
   const root = new T.Object3D(),
     parts = [];
   function joint(parent, x, y, z) {
@@ -280,6 +280,25 @@ function createTraveler(look, studio = null) {
     piece(drop, 0, 0, 0, 0.027, 0.043, 0.027, i % 2 ? 0x89b9dc : 0xc2e6fa);
     return drop;
   });
+  if (athlete?.racket) {
+    const grip = limbs[0].elbow;
+    piece(grip, 0, -0.76, 0, 0.035, 0.54, 0.035, white);
+    for (let j = 0; j < 20; j++) {
+      const u = (j * Math.PI) / 10;
+      piece(
+        grip,
+        0.185 * Math.sin(u),
+        -0.95 + 0.23 * Math.cos(u),
+        0,
+        0.062,
+        0.075,
+        0.042,
+        athlete.kit.racket || gold,
+      );
+    }
+    for (let j = -2; j < 3; j++)
+      piece(grip, j * 0.063, -1.094, 0, 0.013, 0.32, 0.018, white);
+  }
   const closedCount = parts.length;
   const umbrella = joint(body, -0.312, 0.26, 0.338);
   piece(umbrella, 0, -0.092, 0, 0.027, 1.04, 0.027, 0xb9aeb0);

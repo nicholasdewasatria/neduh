@@ -179,7 +179,20 @@ function buildCourt(a) {
         box(4.25 * s, 0.018, -5.5 + i * 2, 1.05, 0.022, 0.038, 0xa3d1e2);
     }
   } else {
-    for (let j = -2; j <= 2; j++) box(0, 6.08, j * 3.65, 11, 0.17, 0.26, slate);
+    for (let j = -3; j <= 2; j++) {
+      const z = j * 2.8;
+      box(0, 6.08, z, 11, 0.16, 0.22, 0x3e536a);
+      for (const s of [-1, 1]) {
+        box(s * 2.8, 5.96, z, 2.24, 0.085, 0.135, 0xffefae);
+        box(s * 3.45, 6.13, z, 0.094, 0.127, 2.85, 0x304068);
+      }
+    }
+    box(0, 6.32, -1, 13, 0.14, 17, 0x202e4c);
+    for (const x of [-3.75, 3.75]) {
+      box(x, 4.03, -8.26, 1.18, 1.18, 0.18, ink);
+      for (let j = -2; j <= 2; j++)
+        box(x + 0.22 * j, 4.04, -8.13, 0.04, 1.12, 0.056, 0x74919b);
+    }
   }
   batch(a.scene);
   const board = clubLabel(a.scene, a.g.name.toUpperCase(), 4.62, 0.81);
@@ -217,8 +230,9 @@ function trainCourt(a) {
   if (!a.practice) {
     a.practice = [1, -1].map((s, i) =>
       createTraveler(
-        { ...savedLook, top: 1, bottom: 2, upper: i ? 3 : 5 },
+        { ...savedLook, top: 1, bottom: 2, extra: 5, upper: i ? 3 : 5 },
         a.scene,
+        { racket: !a.g.hoop, kit: {} },
       ),
     );
     a.dispose = () => a.practice.forEach((actor) => actor.dispose());
