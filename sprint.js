@@ -16,7 +16,7 @@ startMenu.append(racePanel);
 const raceHUD = document.createElement("div");
 raceHUD.id = "raceHUD";
 raceHUD.innerHTML =
-  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
+  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
 game.append(raceHUD);
 const raceClock = (seconds) =>
   displayTime(seconds) + "." + String(Math.floor(seconds * 10) % 10);
@@ -54,7 +54,7 @@ function raceLobby() {
     "Sprint Jakal",
     '<p class="racePath">Kentungan → UII &nbsp; · &nbsp; 2 lawan</p>' +
       raceStats() +
-      "<p>Tahan Gas untuk melaju. Pindah jalur dengan ◀ ▶ dan lewati gerbang emas untuk bonus. Finis pertama sebelum 75 detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
+      "<p>Tahan Gas dan ketuk ◀ ▶ untuk pindah jalur. Lewati gerbang emas (+250) agar motor tidak melambat. Finis pertama dalam 75 detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
     [
       ["raceStart", "Mulai balapan", startRace],
       ["raceBack", "Menu utama", raceHome],
@@ -162,7 +162,7 @@ function leaveRace() {
   runBike = null;
   speedBike = leanBike = 0;
   game.classList.remove("riding", "racing");
-  [bikePin.x, bikePin.z, bikeYaw] = parkBeforeRace;
+  [bikePin.x, bikePin.z, bikeYaw, activeQuest, followDistance] = parkBeforeRace;
   casualRideMode = false;
   updateEngine();
   startMenu.close();
@@ -180,7 +180,15 @@ function startRace() {
   campaign = false;
   const { start, finish, gates } = raceRoute();
   raceAssets();
-  if (!runBike?.race) parkBeforeRace = [bikePin.x, bikePin.z, bikeYaw];
+  if (!runBike?.race)
+    parkBeforeRace = [
+      bikePin.x,
+      bikePin.z,
+      bikeYaw,
+      activeQuest,
+      followDistance,
+    ];
+  activeQuest = -1;
   const r = (runBike = {
     race: true,
     d: start,
@@ -282,8 +290,18 @@ function raceKey(k) {
   if (k === "d" || k === "arrowright") raceLane(1);
   if (k === "escape" || k === "p") pauseRace();
 }
-$("laneLeft").onclick = () => raceLane(-1);
-$("laneRight").onclick = () => raceLane(1);
+// A second finger may not produce a click while the throttle is held.
+for (const [id, dir] of [
+  ["laneLeft", -1],
+  ["laneRight", 1],
+]) {
+  $(id).onpointerdown = (e) => {
+    if (e.button === 0) raceLane(dir);
+  };
+  $(id).onclick = (e) => {
+    if (e.detail === 0) raceLane(dir);
+  };
+}
 $("racePause").onclick = pauseRace;
 function raceText(id, s) {
   const el = $(id);
@@ -313,7 +331,16 @@ function raceDraw(r) {
     "raceCount",
     r.count > 0 ? String(Math.ceil(r.count)) : r.elapsed < 0.72 ? "GAS!" : "",
   );
-  raceText("racePlace", r.place + "/3");
+  raceText("racePlace", "Pos " + r.place + "/3");
+  if (r.lastLane !== r.lane || r.lastGate !== r.index) {
+    const lanes = $("laneGuide").children;
+    for (let j = 0; j < 3; j++) {
+      lanes[j].classList.toggle("chosen", r.lane === j - 1);
+      lanes[j].classList.toggle("target", next?.lane === j - 1);
+    }
+    r.lastLane = r.lane;
+    r.lastGate = r.index;
+  }
   raceText("raceScore", r.points + " poin");
   raceText("raceTime", raceClock(Math.max(0, 75 - r.elapsed)));
   $("raceTrack").firstChild.style.transform =
@@ -336,7 +363,7 @@ function raceDrive(r, dt) {
     raceDraw(r);
     return;
   }
-  r.elapsed += dt;
+  r.elapsed = Math.min(75, r.elapsed + dt);
   const throttle = gas || keys.w || keys.arrowup;
   const slowing = brake || keys.s || keys.arrowdown;
   speedBike = clamp(
@@ -384,7 +411,7 @@ function raceDrive(r, dt) {
     r.points += hit ? 250 : 100;
     if (hit) r.hits++;
     else speedBike *= 0.4;
-    r.message = hit ? "Gerbang emas  +250" : "Checkpoint  +100";
+    r.message = hit ? "Gerbang emas  +250" : "Melambat  +100";
     r.showUntil = r.elapsed + 0.8;
     bikeTone(hit ? 830 : 300, 0.15, 0.1);
   }

@@ -118,9 +118,9 @@
 }
 #game.racing
   :is(
-    #place,
+    header,
+    footer,
     #guide,
-    #clock,
     #roadTools,
     #park,
     #saldo,
@@ -133,11 +133,8 @@
     #navHelp,
     #stamp,
     #brief,
-    #rate,
     #roadsideAction,
-    #idle,
-    #settings,
-    #book
+    #settings
   ) {
   display: none !important;
 }
@@ -149,6 +146,8 @@
   bottom: 63px;
 }
 .raceLine {
+  font: bold clamp(13px, 4vw, 16px)/1 system-ui;
+  font-variant-numeric: tabular-nums;
   margin: max(12px, env(safe-area-inset-top)) auto 0;
   display: flex;
   align-items: center;
@@ -176,6 +175,29 @@
   width: 38px;
   height: 36px;
   padding: 0;
+}
+
+#laneGuide {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 47px;
+}
+#laneGuide i {
+  width: 22px;
+  height: 6px;
+  border-radius: 4px;
+  background: #0c1835;
+  border: 2px solid #516a8a;
+}
+#laneGuide .target {
+  border-color: #ffcf5e;
+}
+#laneGuide .chosen {
+  background: #8bffe3;
+}
+#laneGuide .chosen.target {
+  background: #ffcf5e;
 }
 #racePlace {
   color: #90f6d7;
@@ -225,7 +247,7 @@
 }
 #raceCount {
   top: 32%;
-  font: 65px pixel;
+  font: 900 62px/1 system-ui;
   color: #ffdd78;
   text-shadow:
     0 4px #794024,
@@ -244,7 +266,7 @@
     height: 42px;
     min-height: 42px;
   }
-  #startMenu #racePanel {
+  #startMenu.raceOpen #racePanel {
     gap: 7px;
     padding: 14px;
   }
@@ -253,5 +275,29 @@
   }
   #raceCount {
     top: 36%;
+  }
+}
+
+@media (max-height: 490px) and (orientation: landscape) {
+  #startMenu.raceOpen #racePanel {
+    width: min(490px, 94vw);
+    gap: 6px;
+    padding: 12px 18px;
+  }
+  #racePanel .raceKicker,
+  #racePanel small {
+    display: none;
+  }
+  #racePanel .raceStats {
+    padding: 7px 0;
+  }
+  #racePanel h2 {
+    font-size: 28px;
+  }
+  #racePanel p {
+    line-height: 1.25;
+  }
+  #racePanel .raceResult {
+    font-size: 20px;
   }
 }

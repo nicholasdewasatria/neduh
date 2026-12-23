@@ -2,6 +2,17 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## Mini Game · Sprint Jakal (3D)
+
+Pilih **Mini Game → Mulai balapan**. Kalahkan dua motor dari Kentungan ke gerbang UII dalam 75 detik. EDAN mengikuti belokan jalan. Tahan **Gas** dengan jempol kanan dan ketuk **◀ ▶** dengan jempol kiri untuk berpindah satu jalur. Di komputer, gunakan **W** untuk gas, **S** untuk rem, **A/D** untuk pindah jalur dan **P** untuk jeda.
+
+- Tiga garis di bawah petunjuk menunjukkan jalur pilihanmu. Ikuti bingkai emas menuju gerbang berikutnya.
+- Setiap gerbang emas bernilai 250 poin. Melewatkannya tetap memberi 100 poin, tetapi motor melambat.
+- Bonus finis untuk posisi 1, 2 dan 3 masing-masing 500, 250 dan 100 poin, ditambah 5 poin per detik tersisa (dibulatkan ke atas).
+- Saat waktu habis, poin gerbang tetap masuk tanpa bonus finis. Mengulang atau keluar sebelum selesai membatalkan poin putaran itu. Total poin, rekor skor dan waktu tercepat disimpan di browser perangkat ini.
+
+Kecepatan maksimum EDAN kini 60 km/jam. Auto Ride dengan pilihan **Cepat** tetap melambat saat mendekati tikungan.
+
 ## Peta rujukan Jakal
 
 [Buka peta interaktif](https://nicholasdewasatria.github.io/neduh/peta-jakal.html) untuk melihat koridor Kentungan, UII, Pakem, serta percabangan Gardu Pandang dan Tlogo Putri. Data jalan dan ilustrasi peta © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright). Data turunan `jakal.json` tersedia di bawah [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Jalur mengikuti contoh rute berkendara OSRM yang diproyeksikan dari 110.383348 BT dan 7.754829 LS, diperkecil 1:5 dan disederhanakan. Versi permainan memadatkan Kentungan–Besi agar kota lebih dekat ke UII. Jalur di atas Besi mempertahankan ukuran dan belokan dari peta rujukan. Posisi gerbang, lebar jalan, elevasi, lalu lintas serta dekorasi disesuaikan untuk gameplay. Peta ini bukan panduan navigasi jalan raya.

@@ -641,6 +641,7 @@ vol.oninput =
     mix;
 document.onvisibilitychange = () => {
   pauseWalk();
+  if (document.hidden && runBike?.race) pauseRace();
   if (playing) {
     if (document.hidden) {
       deck.pause();
