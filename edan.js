@@ -35,6 +35,8 @@ const edanKey = action(
 actions.insertBefore(edanKey, $("lookKey"));
 const bike = new T.Group();
 cityGroup.add(bike);
+// Physics uses metres per second. Keep the speedometer and hill limit in sync.
+const edanMaxSpeed = 60 / 3.6;
 let bikeYaw = 0,
   speedBike = 0,
   gas = false,
@@ -369,19 +371,19 @@ function drive(dt) {
   else brakingSince ??= t;
   speedBike = slow
     ? speedBike > 0
-      ? Math.max(0, speedBike - dt * 10)
+      ? Math.max(0, speedBike - dt * 13)
       : t - brakingSince < 0.38
         ? 0
         : Math.max(-2, speedBike - dt * 2)
     : throttle
-      ? Math.min(12, speedBike + dt * 5)
+      ? Math.min(edanMaxSpeed, speedBike + dt * 5.6)
       : Math.sign(speedBike) * Math.max(0, Math.abs(speedBike) - dt * 3);
   if (!slow && speedBike >= 0 && player.y < -800) {
     const gravity = grade(player.y) * Math.cos(bikeYaw);
     speedBike = clamp(
       speedBike + dt * (18 * gravity + (!throttle && gravity > 0 ? 2.74 : 0)),
       0,
-      12 + Math.min(0, gravity * 21),
+      edanMaxSpeed + Math.min(0, gravity * 21),
     );
   }
   bikeYaw +=

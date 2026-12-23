@@ -54,7 +54,7 @@ function cruiseMenu() {
   const wrap = document.createElement("details");
   wrap.id = "cruiseOptions";
   wrap.innerHTML =
-    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><label>Berangkat<select id="departFrom"><option value="resume">Posisi EDAN</option><option value="city">Tugu Jogja</option><option value="jakal">Kentungan</option></select></label><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Kontrol memudar otomatis. Ketuk layar untuk menampilkannya lagi.</p>';
+    '<summary>Auto Ride <span>↑ Kaliurang</span></summary><label>Tujuan<select id="rideDest"></select></label><label>Kecepatan<select id="paceBike"><option value="6.4">Santai</option><option value="10.6">Normal</option><option value="60">Cepat · 60 km/j</option></select></label><label>Kamera<select id="cruiseCam"><option value="third">Third Person</option><option value="fps">First Person</option></select></label><label>Berangkat<select id="departFrom"><option value="resume">Posisi EDAN</option><option value="city">Tugu Jogja</option><option value="jakal">Kentungan</option></select></label><button id="startCruise">Mulai Auto Ride</button><p>Geser kanan untuk melihat sekitar. Gas, rem, atau setir untuk mengambil alih. Kontrol memudar otomatis. Ketuk layar untuk menampilkannya lagi.</p>';
   $("mount").after(wrap);
   rideDestinations.forEach(([name], i) =>
     $("rideDest").add(new Option(name, i)),
@@ -72,7 +72,7 @@ function cruiseMenu() {
   $("startCruise").onclick = () =>
     startCruise(
       +$("rideDest").value,
-      +$("paceBike").value,
+      $("paceBike").value === "60" ? edanMaxSpeed : +$("paceBike").value,
       $("cruiseCam").value === "third",
       $("departFrom").value,
     );
@@ -246,8 +246,21 @@ function ambientDrive(dt) {
     c.pace / (1 + curve * 0.58),
     Math.sqrt(3.7 / Math.max(0.01, curvature)),
     Math.sqrt(Math.max(0, 4 * remaining)),
-    player.y > -14 ? 4.45 : 12,
+    player.y > -14 ? 4.45 : edanMaxSpeed,
   );
+  // At 60 km/h start braking before tight corners enter the steering window.
+  if (c.pace > 12) {
+    let heading = ahead;
+    for (let look = 8; look <= 40 && c.d + look < c.finish; look += 4) {
+      const nextHeading = laneYaw(c, c.d + look);
+      const turn = Math.abs(yawDelta(nextHeading - heading)) / 4;
+      target = Math.min(
+        target,
+        Math.sqrt(3.7 / Math.max(0.01, turn) + 7 * (look - 5)),
+      );
+      heading = nextHeading;
+    }
+  }
   // Leave a gap to vehicles travelling ahead. Cross traffic has priority.
   for (const car of traffic) {
     if (!car.mesh.visible) continue;
