@@ -2,7 +2,17 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
-## Garasi dan mini game (3D v1.2)
+## Peta kota 3D v1.3
+
+Ketuk minimap lalu **Kota** untuk melihat pusat Jogja. Cubit untuk memperbesar peta dan melihat toko, misi serta SPBU. Pilih ikon atau nama tujuan lalu ketuk **Pasang GPS**. Saat naik motor, tersedia juga **Auto Ride**.
+
+- Dari Tugu, lurus ke utara melewati AM Sangaji menuju Monjali. Untuk ke UII dan Kaliurang, belok ke timur lewat Sudirman, lalu ke utara melalui Terban dan Kentungan.
+- Coba rute alternatif lewat Sagan, Colombo, Gejayan dan Condongcatur. Jalan Solo membawa pemain ke Prambanan di timur.
+- Ke selatan, lewati Stasiun Tugu, Malioboro dan Titik Nol KM. Dari Alun-alun Utara, pilih jalan di sisi barat atau timur Keraton untuk ke Alun-alun Kidul. Monas ada di cabang bonus sebelah barat.
+
+Peta game memadatkan jarak dan menyederhanakan simpang. Rujukan kawasan meliputi [peta Terban dan Sagan](https://jdih.jogjakota.go.id/asset/naskah/2020pw3405139.pdf#page=7), [Prambanan](https://prambanan.slemankab.go.id/candi-prambanan/) dan [Alun-alun Utara](https://sonobudoyo.jogjaprov.go.id/id/tulisan/read/alun-alun-utara-lapangan-pasir--beringin--dan-jejak-sejarah-di-depan-keraton).
+
+## Garasi dan mini game (3D v1.3)
 
 Masuk **Garasi** dari menu awal atau layar hasil balapan. Pilih motor, geser preview untuk memutarnya, lalu ketuk **Beli** dan konfirmasi. Item yang sudah dibeli bisa dipasang kembali gratis. Koleksi, saldo, prestasi dan rekor tersimpan di browser perangkat ini. Menghapus data situs juga menghapus progres.
 
@@ -27,8 +37,8 @@ Pilih **Mini Game**, pilih mode lalu **Mulai balapan**. Semua mode berbagi saldo
 
 Motor mengikuti belokan jalan. Tahan **Gas** dengan jempol kanan dan ketuk **◀ ▶** dengan jempol kiri untuk berpindah satu jalur. Di komputer, gunakan **W** untuk gas, **S** untuk rem, **A/D** untuk pindah jalur dan **P** untuk jeda.
 
-- Tiga garis di bawah petunjuk menunjukkan jalur pilihanmu. Ikuti bingkai emas menuju gerbang berikutnya.
-- Setiap gerbang emas bernilai 250 poin. Melewatkannya tetap memberi 100 poin, tetapi motor melambat.
+- Tiga garis di bawah petunjuk menunjukkan jalur pilihanmu. Panah emas di aspal menunjuk ke depan. Ikuti petunjuk kiri atau kanan di layar. ×2 berarti ketuk dua kali, dan ↑ Lurus berarti jalurmu sudah tepat.
+- Setiap gerbang emas bernilai 250 poin. Mulai gerbang kedua berturut-turut, bonus kombo bertambah 25 poin hingga maksimal 100 poin per gerbang. Melewatkan gerbang tetap memberi 100 poin, tetapi motor melambat dan kombo terputus.
 - Di Time Attack, saat melewati tiap gerbang, selisih negatif berarti lebih cepat dari rekor sendiri. Finis tepat waktu mendapat bonus posisi pertama.
 - Bonus finis untuk posisi 1, 2 dan 3 masing-masing 500, 250 dan 100 poin, ditambah 5 poin per detik tersisa (dibulatkan ke atas).
 - Saat waktu habis, poin gerbang tetap masuk tanpa bonus finis. Mengulang atau keluar sebelum selesai membatalkan poin putaran itu. Total poin, rekor skor dan waktu tercepat disimpan di browser perangkat ini.
@@ -43,7 +53,7 @@ Kecepatan maksimum EDAN kini 60 km/jam. Auto Ride dengan pilihan **Cepat** tetap
 
 Pilih **Naik EDAN** untuk langsung menikmati Auto Ride ke Gardu Pandang. Ambil alih dengan gas, rem, atau setir. Untuk singgah, berhenti di depan warung dan ketuk **Singgah**. Sentuh layar lagi untuk kembali. Sepuluh warung baru termasuk Bakmi Jawa, Kopi Arang dan Wedang Ronde bisa dicari lewat filter **Kuliner** di peta.
 
-Untuk menempuh koridor penuh, ketuk layar saat berkendara lalu buka **••• → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 3,09 km ke Gardu Pandang dan 3,15 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
+Untuk menempuh koridor penuh, ketuk layar saat berkendara lalu buka **••• → Auto Ride**, pilih **Gardu Pandang** atau **Tlogo Putri**, lalu pilih **Kentungan** sebagai titik berangkat. Jalan utama dari Kentungan sekitar 3,07 km ke Gardu Pandang dan 3,13 km ke Tlogo Putri dalam dunia game. Cabang samping hanya mencakup pendekatan simpang. Jalankan `node verify-jakal.cjs` untuk memeriksa panjang dan sambungan jalur.
 
 Kabut menebal setelah Pakem dan menipis di dekat gardu. Mode HP membatasi permainan ke 30 FPS. Mode Hemat Daya memakai batas 20 FPS dan mematikan lapisan kabut bergerak di bahu jalan.
 
@@ -79,7 +89,7 @@ Pilih **Mulai misi** untuk turun di Peron 1 Stasiun Tugu. Ketuk **Ikuti arah** u
 
 [Buka mode FPS](https://nicholasdewasatria.github.io/neduh/3d.html#fps), ketuk minimap atau tekan Tab, pilih **Tur jalan kaki**, lalu pilih UII Jakal, Tugu Jogja, Stasiun Tugu, atau Malioboro. Pemain berjalan otomatis ke titik pandang. Gerakkan joystick atau tekan WASD untuk mengambil alih. Gunakan buku untuk menuju interaksi tertentu.
 
-Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ke utara, lewati simpang Ring Road. Sekitar 36 meter setelah simpang, papan biru UII ada di kiri jalan. Belok kiri menuju bulevar kampus, selasar, dan Masjid Ulil Albab atau lanjut lurus ke Jakal Atas dan Kaliurang. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
+Dari Tugu, ikuti jalan ke selatan untuk menemukan lobi Stasiun Tugu di barat dan deretan toko Malioboro di timur. Coba bangku, musisi dan andong. Ikuti Sudirman dan Terban menuju simpang Kentungan. Sekitar 690 meter setelah simpang, papan biru UII ada di kiri jalan. Belok kiri menuju bulevar kampus, selasar, dan Masjid Ulil Albab atau lanjut lurus ke Jakal Atas dan Kaliurang. Jarak antartempat dipadatkan. Stasiun Utara dengan kereta layang tetap menjadi lokasi terpisah. Sembilan kenangan baru mengikuti 33 kenangan lama.
 
 ## Peron 1 di Stasiun Tugu
 
@@ -146,7 +156,7 @@ Buka **Menu → EDAN → Naik EDAN**. Pilih **Naik motor** untuk menjelajah beba
 
 Lihat tujuh pencapaian, odometer dan rekor per rute di menu motor. Semuanya disimpan lokal di browser. Tombol Turun membatalkan perjalanan aktif. Mode santai dan tantangan kota lama tetap tersedia di bawah daftar perjalanan baru.
 
-Buka peta saat berjalan kaki. Pilih nama lokasi untuk berjalan otomatis atau lihat halaman peta utara dan selatan. Di sisi selatan, lewati pelataran Monas menuju Titik Nol KM, Alun-alun Kidul dan Parangtritis. Lokasi dan jarak dipadatkan untuk dunia fiksi Neduh. Gunakan aksi duduk di gardu, tepi telaga dan pantai untuk masuk mode idle.
+Buka peta saat berjalan kaki. Pilih nama lokasi untuk berjalan otomatis atau lihat halaman peta utara dan selatan. Di sisi selatan, lewati Titik Nol KM dan jalan di sisi Keraton menuju Alun-alun Kidul dan Parangtritis. Lokasi dan jarak dipadatkan untuk dunia fiksi Neduh. Gunakan aksi duduk di gardu, tepi telaga dan pantai untuk masuk mode idle.
 
 Pemandangan dibagi per ruas dan dilepas saat sudah jauh. Mode sentuh membatasi permainan ke 30 FPS dan menyesuaikan resolusi internal saat FPS turun. Hemat daya membatasi ke 20 FPS dan mode idle ke 15 FPS.
 
@@ -194,7 +204,7 @@ Pilih **Play** di [edisi 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
 - Ketuk nama lokasi untuk membuka peta. Minimap hanya muncul selama navigasi. Tekan Tab di komputer atau ketuk minimap, lalu pilih tujuan. Jalur biru muda menunjukkan rute otomatis. Gerak manual membatalkan rute.
 - Gunakan Shift atau tarik joystick sampai tepi. Buka buku untuk memilih satu dari 52 kenangan di sepuluh distrik. Mendekatlah dan gunakan tombol aksi untuk mencatatnya. Progres diukur dari kenangan yang sudah dicatat.
-- Dari Tugu menuju selatan, lewati Malioboro, lewati Taman Selatan dan lanjutkan ke Monas. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
+- Dari Tugu menuju selatan, lewati Malioboro dan lanjutkan ke Keraton. Jalan juga menghubungkan Gang Sela, Prambanan, Stasiun Utara serta Little Tokyo. Kunjungi Pasar malam dan Panggung jalanan di Malioboro untuk masuk ke acara khusus.
 - Area konser dan festival tetap berupa adegan terpisah. Kembali ke kota melalui agenda Tugu Jogja. Pagar bercahaya menandai batas peta. Bangunan di luar pagar merupakan latar.
 
 ## Edisi dan mode

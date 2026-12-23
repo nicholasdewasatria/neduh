@@ -664,7 +664,7 @@ function walkingAtlas() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<button id="southZone">Selatan · Pantai</button><button id="mapZone">Peta utara</button><div id="tourKeys"></div><canvas id="atlas" width="640" height="832"></canvas><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
+    '<button id="southZone">Selatan · Pantai</button><button id="mapZone">Peta utara</button><canvas id="atlas" width="640" height="832"></canvas><div id="tourKeys"></div><p>Ketuk peta untuk berjalan. Kuning berarti belum ditemukan. Buka buku untuk memilih lokasi.</p><button id="openList">Buku kenangan →</button>';
   tours.forEach(([label, , , , , color], i) => {
     const b = document.createElement("button");
     b.textContent = label;

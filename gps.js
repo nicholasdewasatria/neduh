@@ -39,10 +39,10 @@ const gps_points = [
   [82, -55, "Colombo", "↗"],
   [-69, -104, "Wolter Monginsidi", "W"],
   [-140, -151, "Jombor", "J"],
-  [81, -31, "Sagan", "S"],
+  [81, -31, "Sagan", "↗"],
   [26, -27, "Simanjuntak", "↗"],
   [0, 8, "Tugu Jogja", "◆"],
-  [0, -36, "AM Sangaji", "A"],
+  [0, -36, "AM Sangaji", "↟"],
   [52, -45, "Terban", "T"],
   [52, -154, "Kentungan", "K"],
   [0, -154, "Monjali", "M"],
@@ -151,6 +151,19 @@ function mapPins() {
   if (quest.chapter === 8) list.push([fork + 26, -1996, "Warung Bulan", "☕"]);
   return list;
 }
+const cityKeys = new Set([
+  "Tugu Jogja",
+  "Prambanan",
+  "Keraton",
+  "Kentungan",
+  "Stasiun Tugu",
+  "Malioboro",
+  "Titik Nol KM",
+  "UTY",
+  "Gejayan",
+  "Jalan Solo",
+  "Bonus · Monas",
+]);
 function drawStreets(c, x, z, k, a, selected = null, filter = "") {
   const w = c.canvas.width,
     h = c.canvas.height,
@@ -198,12 +211,44 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
     c.lineWidth = 7 / k;
     c.stroke();
   }
-  const pins = mapPins();
+  let pins = mapPins();
   if (living && livingAllowed())
     pins.push([living.x, living.z, living.def.name, "✧"]);
   if (destination) pins.push([...destination.slice(0, 3), "●"]);
   if (selected) pins.push([...selected.slice(0, 3), "✦"]);
   const labels = [];
+  // Avoid hiding key streets behind shop names at city scale. Keep the HUD cheap.
+  const drawn = [];
+  const overview = !small && k < 2.25 && !filter;
+  if (!small) {
+    pins.reverse();
+    if (overview) {
+      const rank = (p) =>
+        p[3] === "✦" ? 4 : p[3] === "●" ? 3 : cityKeys.has(p[2]) ? 2 : 1;
+      pins.sort((a, b) => rank(b) - rank(a));
+      pins = pins.filter(
+        (p) =>
+          rank(p) > 1 ||
+          p[1] < -165 ||
+          ["F", "T", "D", "M", "J", "↟", "K", "W", "★", "!", "?"].includes(
+            p[3],
+          ),
+      );
+    }
+    pins = pins.filter(([u, v, name, glyph]) => {
+      if (filter && !filter.includes(glyph) && glyph !== "✦") return false;
+      const px = (u - x) * k,
+        py = (v - z) * k;
+      if (Math.abs(px) > w / 2 - 13 || Math.abs(py) > h / 2 - 13) return false;
+      const gap = overview && cityKeys.has(name) ? 21 : overview ? 31 : 24;
+      if (drawn.some(([sx, sy]) => (px - sx) ** 2 + (py - sy) ** 2 < gap * gap))
+        return false;
+      drawn.push([px, py]);
+      labels.push([px - 16, py - 16, 32, 32]);
+      return true;
+    });
+    labels.push([(player.x - x) * k - 16, (player.y - z) * k - 16, 32, 32]);
+  }
   for (const [u, v, name, glyph] of pins) {
     if (small && distanceTo([u, v]) < 4) continue;
     if (
@@ -212,6 +257,8 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
       (filter && !filter.includes(glyph) && glyph !== "✦")
     )
       continue;
+    const px = (u - x) * k,
+      py = (v - z) * k;
     c.save();
     c.translate(u, v);
     c.scale(1 / k, 1 / k);
@@ -225,24 +272,56 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
             ? "#dfa1ff"
             : "#ffce74";
     c.beginPath();
-    c.arc(0, 0, small ? 13 : 15, 0, 7);
+    c.arc(0, 0, small ? 13 : overview && cityKeys.has(name) ? 11 : 15, 0, 7);
     c.fill();
     c.lineWidth = 3;
     c.strokeStyle = "#141b30";
     c.stroke();
     c.fillStyle = "#101622";
     c.textAlign = "center";
-    c.font = "bold 19px system-ui";
-    c.fillText(glyph || "!", 0, 7);
-    if (!small && !labels.some((y) => Math.abs(v - y) * k < 29)) {
-      labels.push(v);
-      c.font = "bold 21px system-ui";
-      c.textAlign = (u - x) * k > 84 ? "right" : "left";
-      const dx = c.textAlign === "right" ? -21 : 21;
-      c.lineWidth = 6;
-      c.strokeText(name, dx, 7);
-      c.fillStyle = "#fff";
-      c.fillText(name, dx, 7);
+    c.font =
+      overview && cityKeys.has(name)
+        ? "bold 15px system-ui"
+        : "bold 19px system-ui";
+    c.fillText(glyph || "!", 0, overview && cityKeys.has(name) ? 5 : 7);
+    if (!small) {
+      c.font = "bold 20px system-ui";
+      const width = c.measureText(name).width;
+      for (const [dx, dy] of [
+        [21, 0],
+        [-21 - width, 0],
+        [-width / 2, 32],
+        [-width / 2, -32],
+        [-34 - width, 0],
+        [34, 0],
+        [-21 - width, -12],
+        [21, 12],
+        [-21 - width, 9],
+        [21, -9],
+      ]) {
+        const l = px + dx - 3,
+          t = py + dy - 13;
+        if (
+          l < 4 - w / 2 ||
+          l + width + 6 > w / 2 - 4 ||
+          Math.abs(py + dy) > h / 2 - 16
+        )
+          continue;
+        if (
+          labels.some(
+            ([a, b, r, s]) =>
+              l < a + r && l + width + 6 > a && t < b + s && t + 26 > b,
+          )
+        )
+          continue;
+        labels.push([l, t, width + 6, 26]);
+        c.textAlign = "left";
+        c.lineWidth = 6;
+        c.strokeText(name, dx, dy + 7);
+        c.fillStyle = "#fff";
+        c.fillText(name, dx, dy + 7);
+        break;
+      }
     }
     c.restore();
   }
@@ -271,7 +350,7 @@ function drawStreets(c, x, z, k, a, selected = null, filter = "") {
       ny = h / 2 - Math.cos(a) * 72 + 6;
     c.strokeText("N", nx, ny);
     c.fillText("N", nx, ny);
-  }
+  } else return pins;
 }
 function mapOpen() {
   if (eventMode !== 2 || rest) return;
@@ -282,17 +361,27 @@ function mapOpen() {
   titleText.textContent =
     "Peta · " + Math.round((found.size * 100) / spots.length) + "%";
   entries.innerHTML =
-    '<div class="gpsBar"><select id="targets" aria-label="Destinasi"></select><button id="outMap">−</button><button id="inMap">+</button><button id="meMap">◎</button></div><canvas id="gpsMap" width="640" height="650"></canvas><div class="gpsBar"><select id="filterMap" aria-label="Filter"><option value="">Semua</option><option value="F">SPBU</option><option value="★!?">Misi</option><option value="☕AS">Kuliner</option></select><button id="wayBtn">Pasang GPS</button></div><div class="gpsBar"><button id="clearGPS">Hapus GPS</button><button id="tourMap">Tur jalan kaki</button><button id="rideGPS">Auto Ride</button></div>';
+    '<div class="gpsBar"><select id="targets" aria-label="Destinasi"></select><button id="cityMap">Kota</button><button id="outMap" aria-label="Perkecil">−</button><button id="inMap" aria-label="Perbesar">+</button><button id="meMap" aria-label="Lokasiku">◎</button></div><canvas id="gpsMap" width="640" height="650"></canvas><div class="gpsBar"><select id="filterMap" aria-label="Filter"><option value="">Semua</option><option value="F">SPBU</option><option value="★!?">Misi</option><option value="☕AS">Kuliner</option></select><button id="wayBtn">Pasang GPS</button></div><div class="gpsBar"><button id="clearGPS">Hapus GPS</button><button id="tourMap">Tur jalan kaki</button><button id="rideGPS">Auto Ride</button></div>';
   const canvas = $("gpsMap"),
     targets = $("targets"),
     pins = mapPins(),
     filter = $("filterMap");
-  let x = player.x,
-    z = player.y,
-    k = 3,
+  const inCity = player.y > -164 && player.y < 236;
+  let x = inCity ? 6 : player.x,
+    z = inCity ? 30 : player.y,
+    k = inCity ? 1.52 : 3,
     pick = null;
+  let visible;
   const draw = () =>
-    drawStreets(canvas.getContext("2d"), x, z, k, 0, pick, filter.value);
+    (visible = drawStreets(
+      canvas.getContext("2d"),
+      x,
+      z,
+      k,
+      0,
+      pick,
+      filter.value,
+    ));
   function choose(p, center = false) {
     pick = p;
     if (center) {
@@ -326,6 +415,12 @@ function mapOpen() {
   };
   $("tourMap").hidden = mounted;
   $("tourMap").onclick = walkingAtlas;
+  $("cityMap").onclick = () => {
+    x = 6;
+    z = 30;
+    k = 1.52;
+    draw();
+  };
   $("meMap").onclick = () => {
     x = player.x;
     z = player.y;
@@ -375,10 +470,12 @@ function mapOpen() {
       v = z + ((e.offsetY / canvas.clientHeight - 0.5) * 650) / k;
     let best = 38 / k,
       pick;
-    for (const p of pins) {
+    for (const p of visible) {
       const d = Math.hypot(u - p[0], v - p[1]);
-      if (d < best && (!filter.value || filter.value.includes(p[3]))) {
-        pick = p;
+      if (d < best) {
+        pick =
+          pins.find((q) => q[0] === p[0] && q[1] === p[1] && q[2] === p[2]) ||
+          p;
         best = d;
       }
     }

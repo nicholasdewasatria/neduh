@@ -16,7 +16,7 @@ startMenu.append(racePanel);
 const raceHUD = document.createElement("div");
 raceHUD.id = "raceHUD";
 raceHUD.innerHTML =
-  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
+  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceFeedback"></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
 game.append(raceHUD);
 const raceClock = (seconds) =>
   displayTime(seconds) + "." + String(Math.floor(seconds * 10) % 10);
@@ -97,7 +97,7 @@ function raceLobby() {
       raceStats() +
       "<p>Tahan Gas dan ketuk ◀ ▶ untuk pindah jalur. Lewati " +
       miniMode.lanes.length +
-      " gerbang emas (+250) agar motor tidak melambat. " +
+      " gerbang emas (+250). Beruntun dapat bonus hingga +100 per gerbang. " +
       (solo ? "Pecahkan rekor dalam " : "Finis pertama dalam ") +
       miniMode.limit +
       " detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
@@ -140,16 +140,50 @@ function raceRoute() {
   const line = roadProfile(points);
   const start = nearestDistance(line, ridge(from), from).d;
   const finish = nearestDistance(line, ridge(to), to).d;
-  const gates = lanes.map((lane, i) => ({
-    lane,
-    d: start + ((finish - start) * (i + 1)) / (lanes.length + 1),
-  }));
-  raceCourse = { mode: miniMode, line, start, finish, gates };
+  // Pick the straightest nearby approach once, outside the render loop.
+  // Fixed splits in the solo mode must stay comparable across runs.
+  const gates = lanes.map((lane, i) => {
+    const center =
+      start +
+      ((finish - start) * (i + 1)) / (lanes.length + 1) -
+      (miniMode.id === "downhill" && i === 0 ? 30 : 0);
+    let d = center,
+      best = Infinity;
+    if (miniMode.id !== "time") {
+      for (let shift = -14; shift <= 14; shift += 2) {
+        const at = center + shift;
+        const yaw = racePose(at, line).yaw;
+        let score = Math.abs(shift) * 0.004;
+        for (const back of [4, 9, 14, 19])
+          score += Math.abs(yawDelta(racePose(at - back, line).yaw - yaw));
+        if (score < best) {
+          d = at;
+          best = score;
+        }
+      }
+    }
+    return { lane, d };
+  });
+  // Precompute downhill braking distances for the whole field, including rivals.
+  const limits = new Float32Array(Math.ceil(finish) + 2).fill(edanMaxSpeed);
+  if (miniMode.id === "downhill") {
+    for (let d = Math.floor(finish); d >= Math.floor(start); d--) {
+      const bend =
+        Math.abs(
+          yawDelta(racePose(d + 3, line).yaw - racePose(d - 3, line).yaw),
+        ) / 6;
+      limits[d] = Math.min(
+        edanMaxSpeed,
+        Math.max(7.3, Math.sqrt(7.5 / Math.max(0.01, bend))),
+        Math.sqrt(limits[d + 1] ** 2 + 11),
+      );
+    }
+  }
+  raceCourse = { mode: miniMode, line, start, finish, gates, limits };
   return raceCourse;
 }
 // Local +Z points along the road. Side offsets are perpendicular to it.
-function racePose(d) {
-  const line = raceCourse.line;
+function racePose(d, line = raceCourse.line) {
   const [x, z] = sampleRoad(line, d),
     [a, b] = sampleRoad(line, d - 5),
     [u, v] = sampleRoad(line, d + 5);
@@ -171,14 +205,41 @@ function raceAssets() {
     return mesh;
   });
   for (const side of [-1, 1]) {
-    box(side * 1.65, 0, 0, 0.115, 2.82, 0.15, 0xffbe33);
-    box(side * 1.65, 2.8, 0, 0.34, 0.25, 0.26, lamp);
+    const x = side * 1.63;
+    box(x, 0, 0, 0.17, 3.24, 0.22, 0xffb426);
+    box(x, 0, 0, 0.26, 0.55, 0.36, 0xff861d);
+    box(x, 2.85, 0, 0.31, 0.33, 0.34, lamp);
+    for (let j = 0; j < 4; j++)
+      box(x, 0.57 + j * 0.55, -0.125, 0.19, 0.23, 0.06, j % 2 ? cream : ink);
+    // Local +Z is the direction of travel. Start the tails before the gate.
+    // Both arms meet on the centreline at the forward (+Z) endpoint.
     for (let i = 0; i < 3; i++) {
-      box(side * 0.49, 0.05, 1.1 * i, 0.123, 0.045, 1.1, gold);
-      data.at(-1)[7] = side * 0.96;
+      box(
+        side * 0.54,
+        0.05,
+        -1.35 - i * 1.62,
+        0.235,
+        0.035,
+        1.52,
+        i === 0 ? 0xffef94 : gold,
+      );
+      data.at(-1)[7] = (-side * Math.PI) / 4;
     }
+    box(side * 1.42, 0.04, -2.6, 0.072, 0.02, 5.2, 0xffbd44);
   }
-  box(0, 3, 0, 3.54, 0.15, 0.17, gold);
+  box(0, 3, 0, 3.54, 0.23, 0.21, gold);
+  box(0, 3.19, 0, 1.36, 0.8, 0.2, 0x332951);
+  // Upright pixel chevron above the opening, readable through mountain mist.
+  for (let j = -3; j <= 3; j++)
+    box(
+      j * 0.16,
+      3.76 - Math.abs(j) * 0.135,
+      -0.12,
+      0.17,
+      0.18,
+      0.07,
+      0xffdf62,
+    );
   const bonus = batch(raceScene);
   for (const side of [-1, 1]) {
     box(side * 5.25, 0.01, 0, 0.32, 5.6, 0.36, 0x234759);
@@ -262,6 +323,9 @@ function startRace() {
     gates,
     index: 0,
     points: 0,
+    streak: 0,
+    combo: 0,
+    bestStreak: 0,
     splits: [],
     startRank: rankIndex(),
     locked: awardsList()
@@ -289,7 +353,7 @@ function startRace() {
   mountBike();
   clearRaceInput();
   followDistance = 3.8;
-  pitch = -0.16;
+  pitch = -0.27;
   mirrorTick = -1;
   game.classList.add("racing");
   raceScene.visible = true;
@@ -343,7 +407,11 @@ function raceEnd(r, timeout) {
       r.hits +
       "/" +
       r.gates.length +
-      " gerbang emas<br>Bonus finis dan waktu +" +
+      " gerbang emas<br>Kombo terbaik ×" +
+      r.bestStreak +
+      " · Bonus +" +
+      r.combo +
+      "<br>Bonus finis dan waktu +" +
       bonus +
       "</p>" +
       (earned.length
@@ -468,15 +536,40 @@ function raceDraw(r) {
   raceText("raceTime", raceClock(Math.max(0, miniMode.limit - r.elapsed)));
   $("raceTrack").firstChild.style.transform =
     "scaleX(" + clamp((r.d - r.start) / (r.finish - r.start), 0, 1) + ")";
-  const hint = next
-    ? ["◀  Kiri", "●  Tengah", "Kanan  ▶"][next.lane + 1]
-    : "🏁 FINIS";
+
+  // Tell the rider what to press, not just the absolute lane of the gate.
+  const delta = next ? next.lane - r.lane : 0;
+  const hint = !next
+    ? "🏁 FINIS"
+    : delta === 0
+      ? Math.abs(r.offset - next.lane * 3.12) < 1.52
+        ? "↑ Lurus"
+        : "Pindah jalur…"
+      : delta < 0
+        ? delta === -2
+          ? "◀ Kiri ×2"
+          : "◀ Kiri"
+        : delta === 2
+          ? "Kanan ×2 ▶"
+          : "Kanan ▶";
   raceText(
     "raceCall",
-    r.elapsed < r.showUntil
-      ? r.message
-      : hint + "  ·  " + Math.ceil((next?.d ?? r.finish) - r.d) + " m",
+    hint + "  ·  " + Math.ceil((next?.d ?? r.finish) - r.d) + " m",
   );
+  const feedback = r.elapsed < r.showUntil ? r.message : "";
+  raceText("raceFeedback", feedback);
+  if (r.hint !== hint) {
+    $("laneLeft").classList.toggle("lead", delta < 0);
+    $("laneRight").classList.toggle("lead", delta > 0);
+    $("raceCall").classList.toggle("aligned", hint === "↑ Lurus");
+    r.hint = hint;
+  }
+}
+function raceLimit(d) {
+  const i = Math.floor(d),
+    limits = raceCourse.limits;
+  if (i + 1 >= limits.length) return edanMaxSpeed;
+  return limits[i] + (limits[i + 1] - limits[i]) * (d - i);
 }
 function raceDrive(r, dt) {
   if (r.count > 0) {
@@ -494,7 +587,7 @@ function raceDrive(r, dt) {
       dt *
         (slowing ? -14 : throttle ? 6 + (activeMotor.accel - 5.6) * 0.55 : -4),
     0,
-    edanMaxSpeed,
+    raceLimit(r.d),
   );
   const step = clamp(r.lane * 3.12 - r.offset, -dt * 8, dt * 8);
   let shifting = step;
@@ -502,6 +595,7 @@ function raceDrive(r, dt) {
     o.v = Math.min(
       o.limit + 0.45 * Math.sin(r.elapsed * 0.76 + o.lane),
       o.v + dt * 6.9,
+      raceLimit(o.d),
     );
     const delta = o.d - r.d;
     if (
@@ -525,7 +619,8 @@ function raceDrive(r, dt) {
   heading = bikeYaw += turn * (1 - Math.exp(-dt * 11));
   leanBike +=
     (clamp(-turn * 1.5, -0.27, 0.27) - leanBike) * (1 - Math.exp(-dt * 7));
-  aim += yawDelta(pose.yaw + Math.PI - aim) * (1 - Math.exp(-dt * 6));
+  const ahead = racePose(r.d + Math.min(6, speedBike * 0.38));
+  aim += yawDelta(ahead.yaw + Math.PI - aim) * (1 - Math.exp(-dt * 7));
   rollBike += (dt * speedBike) / 0.3;
   mirrorTick = -1;
   r.place = 1 + r.opponents.filter((o) => o.d > r.d).length;
@@ -533,10 +628,18 @@ function raceDrive(r, dt) {
   if (gate && r.d >= gate.d) {
     const hit = Math.abs(r.offset - gate.lane * 3.12) < 1.52;
     r.index++;
-    r.points += hit ? 250 : 100;
+    r.streak = hit ? r.streak + 1 : 0;
+    r.bestStreak = Math.max(r.streak, r.bestStreak);
+    const extra = hit ? Math.min(4, r.streak - 1) * 25 : 0;
+    r.combo += extra;
+    r.points += hit ? 250 + extra : 100;
     if (hit) r.hits++;
     else speedBike *= 0.4;
-    r.message = hit ? "Gerbang emas  +250" : "Melambat  +100";
+    r.message = hit
+      ? extra
+        ? "Kombo ×" + r.streak + "  +" + (250 + extra)
+        : "Gerbang emas  +250"
+      : "Melambat  +100";
     if (miniMode.id === "time") {
       const previous = miniMode.record.splits?.[r.index - 1];
       r.splits.push(r.elapsed);
@@ -546,8 +649,8 @@ function raceDrive(r, dt) {
           (delta <= 0 ? " · −" : " · +") + Math.abs(delta).toFixed(1) + " dtk";
       }
     }
-    r.showUntil = r.elapsed + 0.8;
-    bikeTone(hit ? 830 : 300, 0.15, 0.1);
+    r.showUntil = r.elapsed + 1.35;
+    bikeTone(hit ? 830 + extra * 3 : 300, 0.15, 0.1);
   }
   if (r.d >= r.finish || r.elapsed >= miniMode.limit)
     return raceEnd(r, r.d < r.finish);

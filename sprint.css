@@ -378,3 +378,38 @@
   border-color: #eabd68;
   color: #ffda89;
 }
+
+#raceCall {
+  font: 700 16px/1.25 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#raceCall.aligned {
+  color: #88ffd7;
+}
+#raceLane button.lead {
+  background: #674714ed;
+  border: 2px solid #ffdf83;
+  color: #fff1be;
+}
+#raceFeedback:not(:empty) {
+  width: max-content;
+  margin: 9px auto 0;
+  padding: 6px 12px;
+  color: #fff2b0;
+  font: 700 14px/1.2 system-ui;
+  border-radius: 10px;
+  background: #332449eb;
+}
+@media (max-height: 480px) {
+  #raceFeedback:not(:empty) {
+    position: absolute;
+    top: 49%;
+    left: 8px;
+    max-width: 130px;
+    font-size: 12px;
+  }
+  #raceCount {
+    top: 39%;
+    font-size: 45px;
+  }
+}
