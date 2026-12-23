@@ -413,3 +413,84 @@
     font-size: 45px;
   }
 }
+
+#raceHUD #boostRace {
+  position: absolute;
+  bottom: max(15px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 54px;
+  height: 56px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  gap: 2px;
+  overflow: hidden;
+  color: #0e2441;
+  background: #82ffe5;
+  border: 1px solid #aaffee;
+}
+#boostRace span {
+  font: 800 11px system-ui;
+}
+#raceHUD #boostRace:disabled {
+  opacity: 1;
+  background: #091832e8;
+  color: #b8cbe2;
+  border-color: #5a769a;
+}
+#boostRace i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  transform-origin: left;
+  background: #79f7ea;
+}
+#boostRace b {
+  line-height: 1;
+}
+#raceHUD.boosting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 24deg,
+    transparent 0 7deg,
+    #93fff945 7.04deg 7.18deg,
+    transparent 7.21deg 12deg
+  );
+  mask-image: radial-gradient(ellipse, transparent 55%, black 94%);
+  animation: boostWind 0.45s ease-out infinite;
+}
+@keyframes boostWind {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.24);
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #raceHUD.boosting::before {
+    animation: none;
+  }
+}
+@media (max-width: 390px) {
+  #game.racing #bikeHud button,
+  #raceLane button {
+    width: clamp(42px, 14vw, 54px);
+  }
+  #game.racing #bikeHud,
+  #raceLane {
+    gap: 5px;
+  }
+}

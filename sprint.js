@@ -16,7 +16,7 @@ startMenu.append(racePanel);
 const raceHUD = document.createElement("div");
 raceHUD.id = "raceHUD";
 raceHUD.innerHTML =
-  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceFeedback"></div><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
+  '<div class="raceLine"><button id="racePause" aria-label="Jeda balapan">Ⅱ</button><strong id="racePlace"></strong><span id="raceTime"></span><b id="raceScore"></b></div><div id="raceTrack"><i></i></div><div id="raceCall"></div><div id="laneGuide" aria-hidden="true"><i></i><i></i><i></i></div><div id="raceFeedback"></div><button id="boostRace" aria-label="Nitro" disabled><b>⚡</b><span>0%</span><i></i></button><div id="raceCount"></div><div id="raceLane"><button aria-label="Pindah kiri" id="laneLeft">◀</button><button aria-label="Pindah kanan" id="laneRight">▶</button></div>';
 game.append(raceHUD);
 const raceClock = (seconds) =>
   displayTime(seconds) + "." + String(Math.floor(seconds * 10) % 10);
@@ -100,7 +100,7 @@ function raceLobby() {
       " gerbang emas (+250). Beruntun dapat bonus hingga +100 per gerbang. " +
       (solo ? "Pecahkan rekor dalam " : "Finis pertama dalam ") +
       miniMode.limit +
-      " detik.</p><small>Keyboard &nbsp; W / ↑ gas &nbsp; · &nbsp; A D / ← → pindah jalur</small>",
+      " detik.</p><small>W gas · A/D pindah jalur · Spasi nitro. Isi nitro lewat gerbang, kombo dan salip rapat.</small>",
     [
       ["raceStart", "Mulai balapan", startRace],
       ["raceBack", "Menu utama", raceHome],
@@ -268,7 +268,14 @@ function raceAssets() {
     }
   const end = batch(raceScene);
 
-  raceProps = { riders, bonus, end };
+  // Twin emissive strips share the bike transform and one draw call.
+  for (const side of [-1, 1]) {
+    box(0.087 * side, 0.64, -1.44, 0.048, 0.04, 1.14, 0xff395e);
+    box(0.087 * side, 0.63, -2.31, 0.029, 0.026, 0.6, 0xb81c5a);
+  }
+  const tail = batch(bike);
+  tail.visible = false;
+  raceProps = { riders, bonus, end, tail };
   return raceProps;
 }
 function clearRaceInput() {
@@ -279,7 +286,8 @@ function clearRaceInput() {
 }
 function leaveRace() {
   clearRaceInput();
-  raceScene.visible = false;
+  raceScene.visible = raceProps.tail.visible = false;
+  raceHUD.classList.remove("boosting");
   for (const p of hazardSectors) p.sprintHidden = false;
   mounted = false;
   runBike = null;
@@ -324,6 +332,11 @@ function startRace() {
     index: 0,
     points: 0,
     streak: 0,
+    charge: 0,
+    boost: 0,
+    near: 0,
+    passes: 0,
+    top: 0,
     combo: 0,
     bestStreak: 0,
     splits: [],
@@ -411,7 +424,11 @@ function raceEnd(r, timeout) {
       r.bestStreak +
       " · Bonus +" +
       r.combo +
-      "<br>Bonus finis dan waktu +" +
+      "<br>Near miss " +
+      r.near +
+      " · " +
+      r.top +
+      " km/jam<br>Bonus finis dan waktu +" +
       bonus +
       "</p>" +
       (earned.length
@@ -470,6 +487,7 @@ function raceLane(step) {
 function raceKey(k) {
   if (k === "a" || k === "arrowleft") raceLane(-1);
   if (k === "d" || k === "arrowright") raceLane(1);
+  if (k === " " || k === "shift") activateBoost();
   if (k === "escape" || k === "p") pauseRace();
 }
 // A second finger may not produce a click while the throttle is held.
@@ -489,7 +507,59 @@ function raceText(id, s) {
   const el = $(id);
   if (el.textContent !== s) el.textContent = s;
 }
+function activateBoost() {
+  const r = runBike;
+  if (
+    !r?.race ||
+    r.count > 0 ||
+    startMenu.open ||
+    r.charge < 100 ||
+    r.boost > 0
+  )
+    return;
+  r.charge = 0;
+  r.boost = 3;
+  bikeTone(640, 0.21, 0.13);
+}
+$("boostRace").onpointerdown = (e) => {
+  if (e.button === 0) activateBoost();
+};
+$("boostRace").onclick = activateBoost;
+function earnBoost(r, amount) {
+  r.charge = Math.min(100, r.charge + amount);
+}
+function racePass(r, other, offset) {
+  if (other.passed) return;
+  other.passed = true;
+  r.passes++;
+  const gap = Math.abs(offset - r.offset);
+  const close = gap >= 1.25 && gap <= 3.23 && speedBike >= 11;
+  if (close) r.near++;
+  earnBoost(r, close ? 20 : 5);
+  r.message = close ? "Near miss · Nitro +20%" : "Menyalip · Nitro +5%";
+  r.showUntil = r.elapsed + 1.15;
+}
+function drawBoost(r) {
+  const boosting = r.boost > 0,
+    el = $("boostRace"),
+    ready = !boosting && r.charge === 100;
+  const value = boosting ? Math.ceil(r.boost * 10) / 10 : r.charge;
+  if (r.meter === value && r.burst === boosting) return;
+  r.meter = value;
+  r.burst = boosting;
+  el.disabled = !ready;
+  el.querySelector("span").textContent = boosting
+    ? value.toFixed(1) + "s"
+    : ready
+      ? "NITRO"
+      : value + "%";
+  el.querySelector("i").style.transform =
+    "scaleX(" + (boosting ? r.boost / 3 : value / 100) + ")";
+  raceHUD.classList.toggle("boosting", boosting);
+  raceProps.tail.visible = boosting;
+}
 function raceDraw(r) {
+  drawBoost(r);
   const { riders, bonus, end } = raceProps;
   const next = r.gates[r.index];
   bonus.visible = !!next;
@@ -580,14 +650,23 @@ function raceDrive(r, dt) {
     return;
   }
   r.elapsed = Math.min(miniMode.limit, r.elapsed + dt);
+  r.boost = Math.max(0, r.boost - dt);
   const throttle = gas || keys.w || keys.arrowup;
   const slowing = brake || keys.s || keys.arrowdown;
   speedBike = clamp(
     speedBike +
       dt *
-        (slowing ? -14 : throttle ? 6 + (activeMotor.accel - 5.6) * 0.55 : -4),
+        (slowing
+          ? -14
+          : throttle
+            ? (r.boost > 0 ? 16 : 6) + (activeMotor.accel - 5.6) * 0.55
+            : -4),
     0,
-    raceLimit(r.d),
+    raceLimit(r.d) < edanMaxSpeed - 0.001
+      ? raceLimit(r.d)
+      : r.boost > 0
+        ? 85 / 3.6
+        : Math.max(edanMaxSpeed, speedBike - 10 * dt),
   );
   const step = clamp(r.lane * 3.12 - r.offset, -dt * 8, dt * 8);
   let shifting = step;
@@ -608,7 +687,9 @@ function raceDrive(r, dt) {
       if (delta < 0 && delta > -2.6) o.v = Math.min(o.v, speedBike);
     }
     o.d += dt * o.v;
+    if (delta >= 0 && r.d + speedBike * dt > o.d) racePass(r, o, o.lane * 3.12);
   }
+  r.top = Math.max(r.top, Math.round(speedBike * 3.6));
   r.offset += shifting;
   r.d += dt * speedBike;
   const pose = racePose(r.d),
@@ -633,8 +714,10 @@ function raceDrive(r, dt) {
     const extra = hit ? Math.min(4, r.streak - 1) * 25 : 0;
     r.combo += extra;
     r.points += hit ? 250 + extra : 100;
-    if (hit) r.hits++;
-    else speedBike *= 0.4;
+    if (hit) {
+      r.hits++;
+      earnBoost(r, 10 + (r.streak % 5 === 0 ? 25 : 0));
+    } else speedBike *= 0.4;
     r.message = hit
       ? extra
         ? "Kombo ×" + r.streak + "  +" + (250 + extra)

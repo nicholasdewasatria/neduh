@@ -491,6 +491,7 @@ function updateEngine() {
   motorVoice.osc.frequency.setTargetAtTime(
     (42 +
       previousGear * 5 +
+      (runBike?.boost > 0 ? 22 : 0) +
       (Math.abs(speedBike) % 3.4) * 11 +
       Math.sin(t * 24)) *
       (locker.gear.motor ? activeMotor.voice : locker.gear.pipe ? 0.74 : 1),
