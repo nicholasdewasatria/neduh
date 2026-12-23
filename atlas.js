@@ -123,14 +123,14 @@ spots.push(
     "Neon pertokoan terlihat sampai ke sini.",
   ],
   [
-    6,
+    -120,
     104,
-    "Monas",
+    "Monas · Bonus",
     "Lihat puncak",
     "Api keemasan itu masih tampak di tengah hujan.",
   ],
   [
-    0,
+    -126,
     110,
     "Pelataran Monas",
     "Hitung langkah",
@@ -144,8 +144,8 @@ spots.push(
     "Koinmu tenggelam bersama satu harapan kecil.",
   ],
   [
-    52,
-    104,
+    36,
+    -3,
     "Sudirman",
     "Amati gedung",
     "Di lantai atas, masih ada yang lembur.",
@@ -372,6 +372,22 @@ spots.push(
 spots.push(
   ...studentStops.map(([x, z, n]) => [x, z, n, "Singgah", "Singgah di " + n]),
 );
+spots.push(
+  [
+    0,
+    186,
+    "Alun-alun Utara",
+    "Lihat beringin",
+    "Dua beringin mengapit jalan ke Keraton.",
+  ],
+  [
+    0,
+    191,
+    "Keraton",
+    "Lihat Pagelaran",
+    "Tiang hijau dan ukiran emas terlihat dari pelataran.",
+  ],
+);
 let northPage = 0;
 function atlasWidth() {
   return northPage === 0 ? 330 : northPage === 1 ? 312 : 244;
@@ -417,6 +433,11 @@ tours.push(
   ["Alkid", 0, 216, Math.PI, 0.12, "#8feaaf"],
   ["Pantai", 0, 392, Math.PI, -0.14, "#a0deff"],
 );
+tours.push(
+  ["Prambanan", 148, -39, 0, 0.33, "#ffdf95"],
+  ["Keraton", 0, 181, Math.PI, 0.17, "#a6efd5"],
+  ["Bonus · Monas", -112, 104, Math.PI / 2, 0.49, "#f8abed"],
+);
 const tourLabels = [
   [campusX + 28, campusZ],
   [0, -10],
@@ -433,6 +454,9 @@ const tourLabels = [
   [0, 164],
   [0, 216],
   [0, 392],
+  [148, -38],
+  [0, 192],
+  [-126, 117],
 ];
 function goTour(i) {
   const [, x, z, yaw, look] = tours[i];
@@ -555,7 +579,10 @@ function paintMap(c, big) {
 
       [5, 49, 43],
       [6, 24, 80],
-      [7, 1, 119],
+      [7, -126, 82],
+      [36, 0, 117],
+      [34, 0, 181],
+      [35, 0, 204],
     ]) {
       c.strokeStyle = "#0a1026";
       c.strokeText(districts[i], x, z);

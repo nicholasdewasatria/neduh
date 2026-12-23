@@ -99,7 +99,7 @@ void main(){
   if(p.y>124.){
     float side=abs(p.x);
     if(p.y<360.){
-      float w=(p.y>198.&&p.y<262.)?15.:6.;
+      float w=(p.y>179.&&p.y<262.)?15.:6.;
       if(side>w)c=vec3(.065,.16,.125)*(.74+.4*pool);
       if(abs(side-w+.28)<.075)c=vec3(.51,.48,.38);
     }else{

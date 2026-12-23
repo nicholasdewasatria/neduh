@@ -6,7 +6,7 @@ const districts = [
   "Malioboro",
   "Little Tokyo",
   "Taman Selatan",
-  "Monas",
+  "Monas · Bonus",
   "Stasiun Tugu",
   "UII Jakal",
   "Jalan Magelang",
@@ -33,6 +33,9 @@ const districts = [
   "Wolter Monginsidi",
   "Sagan",
   "C. Simanjuntak",
+  "Alun-alun Utara",
+  "Keraton",
+  "Ahmad Yani · Margo Mulyo",
 ];
 function region(x, z) {
   if (edge(x, z)) return northRegion(x, z);
@@ -43,7 +46,7 @@ function region(x, z) {
   if (z < -26) return x < -18 ? 29 : 2;
   if (z < 26) return x < -26 ? 3 : 0;
   if (z < 70) return x < 26 ? 4 : 5;
-  return z < 86 ? 6 : 7;
+  return z < 86 ? 6 : 36;
 }
 const accents = [
   0x2ad6ff, 0xffc066, 0xeb4647, 0xfe9851, 0xff9742, 0xff2683, 0x3dd6b9,
@@ -58,7 +61,7 @@ function neighborhood(u, v) {
     : k === 7
       ? 7 + Math.floor(rand() * 4) * 1.75
       : 5 + Math.floor(rand() * 4) * 2.5;
-  if (k === 7 && Math.abs(u) < 23) {
+  if (k === 36 && Math.abs(u) < 23) {
     box(u, 0.19, v, 12, 0.43, 12, 0x294638);
     for (let a of [-1, 1]) for (let b of [-1, 1]) tree(u + 4 * a, v + 4 * b);
     box(u, 0.6, v, 6, 0.45, 6, slate);
@@ -164,37 +167,6 @@ function districtDetails() {
     for (let j = 0; j < 23; j++)
       box(x, 0.32, 72 + j * 0.53, 9.5, 0.025, 0.045, dark);
   }
-  // Monas, lit from the base.
-  for (let i = 0; i < 4; i++)
-    box(0, i * 0.27, 104, 9 - i * 0.8, 0.27, 9 - i * 0.8, cream);
-  for (let j = 0; j < 6; j++)
-    box(
-      0,
-      1.08 + j * 0.28,
-      104,
-      3.8 + j * 0.8,
-      0.28,
-      3.8 + j * 0.8,
-      j === 5 ? gold : white,
-    );
-  for (let j = 0; j < 15; j++)
-    box(0, 2.76 + j * 0.96, 104, 2.1 - j * 0.055, 0.96, 2.1 - j * 0.055, cream);
-  box(0, 17.15, 104, 3.7, 0.54, 3.7, white);
-  box(0, 17.69, 104, 2.3, 0.69, 2.3, 0x544963);
-  box(0, 18.38, 104, 3, 0.18, 3, gold);
-  for (let j = 0; j < 8; j++)
-    box(
-      Math.sin(j * 0.85) * 0.27,
-      18.55 + j * 0.31,
-      104,
-      1.52 - j * 0.16,
-      0.32,
-      1.5 - j * 0.16,
-      j % 2 ? gold : 0xff8124,
-    );
-  for (let a of [-1, 1])
-    for (let b of [-1, 1])
-      box(a * 3.8, 1.1, 104 + b * 3.8, 0.48, 0.48, 0.48, lamp);
   // Railway concourse
   for (let j of [-1, 1])
     for (let l of [-1, 1]) box(52 + j * 5, 0, -52 + l * 2, 0.5, 5, 0.5, blue);
@@ -247,7 +219,8 @@ for (const a of [-1, 1]) {
   } else
     for (const [u, w] of [
       [-40, 64],
-      [66, 116],
+      [53, 90],
+      [117, 14],
     ])
       box(x, 0, u, 0.26, 0.96, w, slate);
   if (a === 1) {
@@ -260,7 +233,11 @@ for (const a of [-1, 1]) {
     ])
       box(u, 0, z, w, 0.96, 0.26, slate);
   for (let j = -16; j <= 16; j++) {
-    if (Math.abs(26 + j * 6) > 8 && (a < 0 || Math.abs(78 + j * 6) > 6))
+    if (
+      (a > 0 || Math.abs(26 + j * 6 - 104) > 6) &&
+      Math.abs(26 + j * 6) > 8 &&
+      (a < 0 || Math.abs(78 + j * 6) > 6)
+    )
       box(x, 0.9, 26 + j * 6, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
     if (Math.abs(j) <= 12 && (a === 1 ? Math.abs(j) > 1 : offset(j * 6) > 6))
       box(j * 6, 0.9, z, 0.39, 0.39, 0.39, j % 2 ? gold : cyan);
@@ -356,4 +333,38 @@ function templeTowers(cx, cz) {
     for (let i of [-1, 1])
       box(x + i * 1.47, 0.45, z + 3, 0.35, 0.91, 0.37, gold);
   }
+}
+
+function drawMonas() {
+  // Monas, lit from the base.
+  for (let i = 0; i < 4; i++)
+    box(0, i * 0.27, 104, 9 - i * 0.8, 0.27, 9 - i * 0.8, cream);
+  for (let j = 0; j < 6; j++)
+    box(
+      0,
+      1.08 + j * 0.28,
+      104,
+      3.8 + j * 0.8,
+      0.28,
+      3.8 + j * 0.8,
+      j === 5 ? gold : white,
+    );
+  for (let j = 0; j < 15; j++)
+    box(0, 2.76 + j * 0.96, 104, 2.1 - j * 0.055, 0.96, 2.1 - j * 0.055, cream);
+  box(0, 17.15, 104, 3.7, 0.54, 3.7, white);
+  box(0, 17.69, 104, 2.3, 0.69, 2.3, 0x544963);
+  box(0, 18.38, 104, 3, 0.18, 3, gold);
+  for (let j = 0; j < 8; j++)
+    box(
+      Math.sin(j * 0.85) * 0.27,
+      18.55 + j * 0.31,
+      104,
+      1.52 - j * 0.16,
+      0.32,
+      1.5 - j * 0.16,
+      j % 2 ? gold : 0xff8124,
+    );
+  for (let a of [-1, 1])
+    for (let b of [-1, 1])
+      box(a * 3.8, 1.1, 104 + b * 3.8, 0.48, 0.48, 0.48, lamp);
 }

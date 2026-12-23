@@ -157,6 +157,7 @@ for (const x of [-1, 1])
           0xcc9941,
         );
       for (let j = start; j < 30; j = j < 24 ? Math.min(24, j + 1) : j + 1) {
+        if (!vertical && x > 0 && z < 0 && j >= 23) continue;
         const end = j < 24 ? Math.min(24, j + 1) : j + 1,
           u = (j + end) / 2;
         const edge = curb(u, width);

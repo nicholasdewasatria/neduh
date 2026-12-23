@@ -104,6 +104,10 @@ function restorePark() {
     }
     historyBike.compactJakal = true;
   }
+  if (Array.isArray(p) && p[1] > 178 && p[1] < 211 && !free(p[0], p[1])) {
+    p[0] = 0;
+    p[1] = 190;
+  }
   if (Array.isArray(p) && p[1] < -166 && !free(p[0], p[1]))
     [p[0], p[1]] = projectOldStop(p[1]);
   if (

@@ -181,6 +181,10 @@ function startCampaign() {
   ];
   player.x = x;
   player.y = z;
+  if (z > 178 && z < 211 && !free(x, z)) {
+    player.x = 0;
+    player.y = 190;
+  }
   angle = aim = yaw;
   pitch = 0;
   // Old saves left EDAN on the track outside the station.
@@ -189,6 +193,10 @@ function startCampaign() {
   else {
     bikePin.x = bx;
     bikePin.z = bz;
+    if (bz > 178 && bz < 211 && !free(bx, bz)) {
+      bikePin.x = 0;
+      bikePin.z = 190;
+    }
   }
   bikeYaw = by;
   if (ride) mountBike();

@@ -2,9 +2,18 @@
 
 function northFree(x, z) {
   if (z >= -162 && (templeCourt(x, z) || alongLinks(x, z, false))) return true;
+  if (x < -71 && z > 85) return bonusGround(x, z);
   if (z > 123) {
     if (z > 396) return false;
     if (z > 360) return Math.abs(x) < 18;
+    if (z >= 179 && z <= 210) {
+      const a = Math.abs(x);
+      return (
+        a < 14.9 &&
+        !(z >= 193.4 && z <= 208.7 && a < 9.55) &&
+        !(Math.abs(a - 5.5) < 1.85 && Math.abs(z - 186) < 1.85)
+      );
+    }
     if (z > 197 && z < 262)
       return (
         Math.abs(x) < 15 &&
@@ -36,7 +45,9 @@ function highRoad(x, z) {
   return inPlaza(x, z) || roadGap(x, z) < roadWidth(z);
 }
 function northRegion(x, z) {
-  if (z > 123) return z < 198 ? 19 : z < 266 ? 20 : 21;
+  if (z > 85 && x < -71) return 7;
+  if (z > 123)
+    return z < 179 ? 19 : z < 190 ? 34 : z < 212 ? 35 : z < 266 ? 20 : 21;
   if (z < -2786) return x < 500 ? 18 : 17;
   if (z < -1316) return 16;
   if (Math.abs(z - campusZ) < 14) return 9;
@@ -71,7 +82,12 @@ function northMap(c) {
   c.stroke(jakalMap);
   c.fillStyle = "#536b8b";
   c.fillRect(-6, 123, 12, 272);
-  c.fillRect(-15, 198, 30, 64);
+  c.fillRect(-15, 179, 30, 83);
+  c.fillRect(-145, 89, 38, 30);
+  c.fillRect(-107, 99, 36, 10);
+  c.fillStyle = "#31243a";
+  c.fillRect(-9, 194, 18, 14);
+  c.fillRect(-131, 99, 10, 10);
   c.fillStyle = "#b5926d";
   c.fillRect(-18, 360, 36, 36);
   c.fillStyle = "#337fa5";
@@ -244,3 +260,11 @@ streetBoard("TERBAN", 46, -18, 0.42);
 streetBoard("MONJALI", 6, -106, -0.58);
 streetBoard("RING ROAD UTARA", 5.8, -143, -0.5);
 batch();
+
+function bonusGround(x, z) {
+  return (
+    x >= -145 &&
+    Math.abs(z - 104) < (x <= -107 ? 15.5 : 5.6) &&
+    Math.max(Math.abs(x + 126), Math.abs(z - 104)) >= 5.2
+  );
+}
