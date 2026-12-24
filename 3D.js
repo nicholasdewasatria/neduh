@@ -435,7 +435,7 @@ view.onpointermove = (e) => {
   if (n > 8 && mounted && (cruise || cinemaAt !== null)) exitCruise();
   if (n > 8) pointer.drag = true;
   stick = n > 8 ? [x / n, y / n] : [0, 0];
-  if (mounted) stick[0] = clamp(x / 48, -1, 1);
+  if (mounted) stick[0] = manualAxis(x);
   if (e.pointerType === "touch") {
     running = n >= 46;
     pad.classList.toggle("fast", running);
@@ -452,7 +452,8 @@ view.onpointerup = (e) => {
   finishTouch(e);
   if (lookDrag?.id === e.pointerId) {
     lookDrag = null;
-    if (cruise || cinemaAt !== null) rideLookUntil = t + 1.85;
+    if (mounted)
+      rideLookUntil = t + (cruise || cinemaAt !== null ? 1.85 : 0.65);
     return;
   }
   if (pointer?.id !== e.pointerId) return;

@@ -262,3 +262,54 @@
     max-width: 44%;
   }
 }
+
+#sportsPanel .clubGrid .worn {
+  background: #153f46;
+  border-color: #79dfd0;
+}
+#sportsPanel .clubGrid .worn small {
+  color: #a7f5ec;
+}
+.clubHonors {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 13px;
+}
+.clubHonors div {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #081832;
+}
+.clubHonors small {
+  display: block;
+  color: #bad1eb;
+}
+.clubHonors strong,
+.clubResult small {
+  color: #86efd4;
+}
+#sportsPanel:has(#kitNumber) .clubGrid {
+  gap: 6px;
+}
+#sportsPanel:has(#kitNumber) .clubGrid button {
+  padding: 9px;
+  min-height: 45px;
+}
+@media (max-width: 350px) {
+  #sportsPanel {
+    padding: 14px;
+  }
+  #sportsPanel .clubGrid button {
+    font-size: 14px;
+  }
+}
+
+@media (orientation: landscape) {
+  #sportBar {
+    left: max(65px, calc(env(safe-area-inset-left) + 52px));
+    transform: none;
+  }
+  #sportMeter {
+    bottom: 5%;
+  }
+}

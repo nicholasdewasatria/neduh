@@ -22,6 +22,7 @@ function sportActor(a, cpu) {
     look.skin = 1;
   }
   const model = createTraveler(look, a.scene, {
+    cpu,
     racket: !a.g.hoop,
     kit: cpu ? {} : sportsSave.kit,
   });
@@ -35,6 +36,10 @@ function sportActor(a, cpu) {
   body.draw = (dt, distance = 0, shot = 0, jump = 0) => {
     const u = clamp((a.clock - body.hit) / 0.44, 0, 1);
     const swing = Math.sin(Math.PI * Math.pow(u, 0.68));
+    if (!cpu && distance > dt * 3.2 && a.clock > (a.shoeAt ?? 0)) {
+      sportNoise("shoe");
+      a.shoeAt = a.clock + 0.58;
+    }
     model(dt, distance, body.yaw, false, {
       x: body.x,
       z: body.z,
@@ -52,9 +57,12 @@ function sportResult(a, win, summary, score, reward) {
   a.hold = null;
   const id = a.mode.id,
     prev = sportsSave.best[id] || 0;
+  const { bonus, before } = recordSports(a, win);
+  reward += bonus;
   sportsSave.best[id] = Math.max(prev, score);
-  sportsSave.played++;
-  if (win) sportsSave.wins++;
+  const unlocked = sportHonors()
+    .filter((h) => h[2] && !before.includes(h[0]))
+    .map((h) => h[0]);
   raceBook.total += reward;
   const saved = saveBike();
   bikeTone(win ? 950 : 260, 0.44, 0.12);
@@ -87,7 +95,10 @@ function sportResult(a, win, summary, score, reward) {
       summary +
       "</strong><span>+" +
       pointsText(reward) +
-      " poin</span><p>" +
+      " poin</span>" +
+      (bonus ? "<small>Termasuk bonus harian +500</small>" : "") +
+      (unlocked.length ? "<small>★ " + unlocked.join(" · ") + "</small>" : "") +
+      "<p>" +
       (score > prev ? "Rekor baru · " : "Rekor · ") +
       sportsSave.best[id] +
       " &nbsp; / &nbsp; Saldo " +
@@ -125,20 +136,30 @@ function sportNoise(type) {
     const data = sportBuffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  const crowd = type === "crowd",
+  const roof = type === "roof",
+    squeak = type === "shoe",
+    crowd = type === "crowd",
     len = crowd ? 0.72 : 0.17;
   const src = ac.createBufferSource(),
     band = ac.createBiquadFilter(),
     env = ac.createGain();
   src.buffer = sportBuffer;
   band.type = "bandpass";
-  band.frequency.value = crowd ? 760 : 3700;
-  band.Q.value = crowd ? 1.7 : 0.8;
+  band.frequency.value = roof ? 2300 : squeak ? 1250 : crowd ? 760 : 3700;
+  if (squeak)
+    band.frequency.exponentialRampToValueAtTime(750, ac.currentTime + 0.09);
+  band.Q.value = roof || squeak ? 7 : crowd ? 1.7 : 0.8;
   const now = ac.currentTime;
   env.gain.setValueAtTime(0.001, now);
-  env.gain.linearRampToValueAtTime(crowd ? 0.16 : 0.21, now + len * 0.23);
+  env.gain.linearRampToValueAtTime(
+    roof ? 0.095 : squeak ? 0.09 : crowd ? 0.16 : 0.21,
+    now + len * 0.23,
+  );
   env.gain.exponentialRampToValueAtTime(0.001, now + len);
-  src.connect(band).connect(env).connect(chimeBus);
+  src
+    .connect(band)
+    .connect(env)
+    .connect(roof ? rainBus : chimeBus);
   src.start(now);
   src.stop(now + len);
 }

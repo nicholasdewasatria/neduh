@@ -26,7 +26,7 @@ function playBird(a) {
   spot.rotation.x = -Math.PI / 2;
   const marker = sportMesh(a, new T.RingGeometry(0.78, 0.94, 24), 0xff724d);
   marker.rotation.x = -Math.PI / 2;
-  marker.visible = targets;
+  marker.visible = false;
   const birdShadow = sportMesh(a, new T.CircleGeometry(0.13, 10), 0x123d4e);
   birdShadow.rotation.x = -Math.PI / 2;
   const trail = [];
@@ -105,6 +105,7 @@ function playBird(a) {
     aimX = 0;
     if (inbound) {
       target = [-2, 0, 2, 2, -2, 0, -2, 2, 0, -2][state.tries % 10];
+      marker.visible = targets;
       marker.position.set(target, 0.035, -4.1);
       spot.position.set(x, 0.035, z);
     }
@@ -177,6 +178,7 @@ function playBird(a) {
       state.rally = 0;
     }
     scoreboard();
+    if (ok) sportNoise("crowd");
     sportSound(ok ? 920 : 182, 0.23);
   }
   function input(dx, dy, hold) {
@@ -345,9 +347,9 @@ function playBird(a) {
       const remain = f.duration - f.elapsed,
         green = remain <= 0.18 && remain >= -0.03;
       sportMeter(
-        1 - remain / f.duration,
-        1 - 0.075 / f.duration,
-        0.105 / f.duration,
+        f.elapsed / (f.duration + 0.14),
+        (f.duration - 0.075) / (f.duration + 0.14),
+        0.105 / (f.duration + 0.14),
       );
       spot.material.color.set(green ? 0x99ffc8 : 0xffcf46);
       sportText(

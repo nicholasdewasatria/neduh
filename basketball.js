@@ -382,7 +382,7 @@ function playBasket(a) {
     camZ += (s.z - camZ) * k;
     camYaw += (angle0 - camYaw) * k;
     bump *= Math.exp(-dt * 6);
-    const back = W / H < 0.88 ? 5.38 : 6.32;
+    const back = W / H < 0.88 ? 5.38 : 7.65;
     a.camera.position.set(
       camX + Math.sin(camYaw) * back,
       3.42 + bump,

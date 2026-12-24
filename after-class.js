@@ -126,14 +126,28 @@ function clubHome() {
 }
 startMini.onclick = clubHome;
 function clubExtras() {
-  return [];
+  const day = sportsDay();
+  return [
+    [
+      "clubStore",
+      "Sports Shop",
+      "Jersey · Raket · Bola",
+      () => sportsShop(clubHome),
+    ],
+    [
+      "clubAwards",
+      "Prestasi olahraga",
+      "Harian · " + (+day.bird + +day.hoop) + "/2",
+      () => clubAwards(clubHome),
+    ],
+  ];
 }
 function clubPick(g) {
   gymSelected = g;
   const actions = clubPlays[g.hoop ? 1 : 0].map((m) => [
     "sport-" + m.id,
     m.name,
-    m.info,
+    m.info + (sportsSave.best[m.id] ? " · Rekor " + sportsSave.best[m.id] : ""),
     () => enterCourt(g, m),
   ]);
   actions.push([
@@ -142,6 +156,13 @@ function clubPick(g) {
     "Tonton latihan · Nikmati hujan",
     () => enterCourt(g, null),
   ]);
+  if (sportFromWorld)
+    actions.push([
+      "clubStore",
+      "Sports Shop",
+      "Saldo " + pointsText(balancePts()),
+      () => sportsShop(() => clubPick(g)),
+    ]);
   if (!sportFromWorld) {
     const other = gyms.find((o) => !!o.hoop === !!g.hoop && o !== g);
     actions.push([
@@ -153,7 +174,18 @@ function clubPick(g) {
   }
   clubMenu(
     clubTitle(g),
-    g.name + " · " + g.area,
+    g.name +
+      " · " +
+      g.area +
+      "<br><small>" +
+      (g.hoop
+        ? touch
+          ? "Tahan, geser untuk membidik, lalu lepas saat hijau."
+          : "Tahan Spasi, bidik dengan ← → dan lepas saat hijau."
+        : touch
+          ? "Ketuk saat hijau. Tahan untuk smash. Geser ↑ lob, ↓ drop, ← → arah."
+          : "Spasi pukul · S smash · ← → smash terarah · ↑ lob · ↓ drop.") +
+      "</small>",
     actions,
     sportFromWorld ? closeClub : clubHome,
   );
@@ -167,6 +199,12 @@ function clubApproach() {
     !rest &&
     !startMenu.open &&
     !sportDialog.open &&
+    !drawer.open &&
+    !panel.open &&
+    !wardrobe.open &&
+    !stall.open &&
+    !venues.open &&
+    !queue.open &&
     !tableMode &&
     !introActive();
   for (const g of gyms) {
@@ -216,6 +254,14 @@ function buildArch(g) {
   box(-0.96, 0.42, -0.36, 1.62, 0.13, 0.44, 0xc07642);
   for (const a of [-1.44, -0.48]) box(a, 0.07, -0.36, 0.12, 0.36, 0.3, slate);
   clubFan(1.26, 0.13, -0.5, c);
+  for (const s of [-1, 1]) {
+    box(-2.69 + s * 0.54, 0.07, 0.04, 0.44, 0.55, 0.22, ink);
+    box(-2.69 + s * 0.54, 0.18, 0.09, 0.22, 0.24, 0.16, slate);
+  }
+  box(-2.69, 0.49, 0, 1.14, 0.37, 0.39, c);
+  box(-2.84, 0.84, 0, 0.76, 0.15, 0.39, ink);
+  box(-1.99, 0.67, 0, 0.13, 0.53, 0.21, ink);
+  box(-1.96, 0.87, 0.07, 0.28, 0.19, 0.2, lamp);
   if (g.hoop) {
     box(0, 1.98, -0.9, 1.36, 0.8, 0.1, cream);
     box(0, 2.1, -0.65, 0.62, 0.06, 0.48, 0xff6928);
@@ -262,7 +308,7 @@ function clubLabel(parent, text, w, h) {
 function enterCourt(g, mode) {
   pauseWalk();
   sportDialog.close();
-  if (!playing) toggleAudio();
+  if (!playing && !sportFromWorld) toggleAudio();
   game.classList.add("onCourt");
   sportPrompt.hidden = true;
   const a = (sportGame = {
@@ -273,9 +319,6 @@ function enterCourt(g, mode) {
     hold: null,
     scene: new T.Scene(),
     camera: new T.PerspectiveCamera(46, 1, 0.1, 95),
-    garbage: [],
-    playerX: 0,
-    cpuX: 0,
   });
   a.scene.background = new T.Color(g.hoop ? 0x101b39 : 0x172340);
   a.scene.fog = new T.Fog(0x15254b, 17, 49);
@@ -374,6 +417,7 @@ window.addEventListener(
     }
     e.stopImmediatePropagation();
     if (e.repeat) return;
+    if (e.key === "Escape") e.preventDefault();
     if (e.key === "Escape" || e.key.toLowerCase() === "p") pauseSport();
     else if (!sportGame.mode) quitCourt();
     else sportGame.key?.(e.key.toLowerCase());
@@ -430,7 +474,12 @@ function sportFrame(dt) {
     a.camera.updateProjectionMatrix();
   }
   if (a.mode) sportTick(a, dt);
-  else trainCourt(a);
+  else trainCourt(a, dt);
+  if (!a.g.hoop && a.clock > (a.roofAt ?? 0)) {
+    a.roofAt = a.clock + 0.21 + Math.random() * 0.56;
+    sportNoise("roof");
+  }
+  if (a.fans) for (const fan of a.fans) fan.rotation.z = a.clock * 3.6;
   if (a.rain) a.rain.position.y = -((a.clock * 6) % 4);
   cutaway.value.z = 0;
   renderer.render(a.scene, a.camera);

@@ -2,6 +2,27 @@
 
 [Main 2.5D](https://nicholasdewasatria.github.io/neduh/index.html) · [Main 3D](https://nicholasdewasatria.github.io/neduh/3d.html)
 
+## After Class (3D v1.5)
+
+Pilih **Mini Game → Badminton** atau **Basket**, atau kunjungi lapangan di dalam kota. Buka minimap, pilih filter **Olahraga** lalu pilih destinasi. Saat berjalan kaki, gunakan **Jalan ke sini**. Saat naik motor gunakan **Pasang GPS**, parkir dan turun. Ketuk **Main** di depan pintu atau tekan **E**. Keluar dari pertandingan mengembalikan pemain ke lokasi semula. Mode **Duduk di bangku** menampilkan latihan NPC.
+
+| Tempat                                                    | Permainan                                                                                                                                                                                    |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GOR Jakal dekat Kostan Ungu, Badminton Tugu di AM Sangaji | Quick Match (7 poin), Rally Challenge (20 pukulan), Smash Challenge (5 target dalam 10 servis), Tournament (3 lawan, 5 poin per babak)                                                       |
+| Lapangan UII, Street Basket Jakal                         | Free Throw (10 bola), Three Point Contest (5 posisi), Time Attack (60 detik), Around the World (5 titik dalam 12 bola), Shooting Duel (5 giliran per pemain dan hingga 3 tambahan jika seri) |
+
+- **Badminton** · Ketuk untuk memulai dan ketuk saat indikator masuk zona hijau. Tahan lalu lepas untuk smash. Geser kiri atau kanan untuk arah, ke atas untuk lob dan ke bawah untuk drop shot. Di keyboard gunakan Spasi, S untuk smash, dan tombol panah untuk mengarahkan.
+- **Basket** · Tahan layar untuk mengisi tenaga. Geser sedikit ke samping untuk mengarahkan bola dan lepaskan di hijau. Di desktop tahan Spasi dan gunakan panah kiri/kanan. Tiga tembakan beruntun meningkatkan pengali skor di luar duel.
+- **Jeda** · Tekan tombol II, P, atau Esc. Ulang dan keluar lebih awal membatalkan hasil pertandingan.
+- **Hadiah** · Saldo poin berlaku di Garasi dan Sports Shop. Setiap perfect smash dan perfect shot memberi 100 poin. Bonus harian masing-masing 500 poin dibayar di akhir pertandingan. Lihat rekor, prestasi dan progres harian dari menu Mini Game. Pembelian dan progres tersimpan di browser ini.
+- **Sports Shop** · Pasang jersey, ganti nomor, raket, bola, sepatu, wristband atau headband. Nyalakan **Pakai saat jalan** untuk mengenakan outfit olahraga di kota. Matikan lagi untuk melihat outfit awal.
+
+Saat bertanding, kota berhenti sementara. Lapangan memakai renderer 3D dan rig karakter yang sama. Batas HP 30 FPS, mode hemat daya 20 FPS. Jalankan `node verify-after-class.cjs` untuk menguji aturan sembilan mode, hadiah, dan setang manual.
+
+### Kendali motor manual
+
+Sentuh gas, rem atau geser joystick untuk mengambil alih dari Auto Ride. Gerakan horizontal jempol kurang dari 5 piksel diabaikan. Arah motor mengikuti input setang dan bertahan saat dilepas. Benturan menghentikan motor tanpa menggesernya ke samping. Mundur untuk keluar dari posisi terhalang. Auto Ride dan Midnight Racing tetap menggunakan jalur otomatis masing-masing.
+
 ## Peta kota 3D v1.3
 
 Ketuk minimap lalu **Kota** untuk melihat pusat Jogja. Cubit untuk memperbesar peta dan melihat toko, misi serta SPBU. Pilih ikon atau nama tujuan lalu ketuk **Pasang GPS**. Saat naik motor, tersedia juga **Auto Ride**.
@@ -27,7 +48,7 @@ Tab **Modifikasi** khusus EDAN. Coba cat, livery, velg, lampu, spion, knalpot da
 
 Poin Sprint lama otomatis menjadi saldo. Race XP awal setara seperlima poin karier lama dengan jaminan level lama tetap terbuka. Belanja tidak mengurangi XP. Tab **Prestasi** menampilkan syarat dan progres. Motoran Santai tetap bebas dimainkan sejak awal.
 
-Pilih **Mini Game**, pilih mode lalu **Mulai balapan**. Semua mode berbagi saldo dengan rekor terpisah.
+Pilih **Mini Game → Midnight Racing**, pilih mode lalu **Mulai balapan**. Semua mode berbagi saldo dengan rekor terpisah.
 
 | Mode               | Rute                                                                       |        Gerbang | Batas waktu |
 | ------------------ | -------------------------------------------------------------------------- | -------------: | ----------: |

@@ -13,6 +13,10 @@ function carryingUmbrella() {
   );
 }
 function createTraveler(look, studio = null, athlete = null) {
+  const kit =
+    athlete?.kit ||
+    (!studio && historyBike.sports?.street ? historyBike.sports.kit : null);
+  if (kit?.jersey) look = { ...look, extra: 5, top: 1 };
   const root = new T.Object3D(),
     parts = [];
   function joint(parent, x, y, z) {
@@ -28,7 +32,7 @@ function createTraveler(look, studio = null, athlete = null) {
   const body = joint(root, 0, 0.69, 0),
     head = joint(body, 0, 0.56, 0);
   const { top, bottom, shoe, extra, hair: style } = look;
-  const cloth = dyes.upper[look.upper],
+  const cloth = kit?.jersey || dyes.upper[look.upper],
     trim = tone(cloth, 0.52),
     skin = dyes.skin[look.skin],
     hair = dyes.hairColor[look.hairColor],
@@ -248,7 +252,7 @@ function createTraveler(look, studio = null, athlete = null) {
       0.198,
       bare ? skin : tone(pants, bottom === 3 ? 0.97 : 0.74),
     );
-    const leather = [white, 0x7f4933, skin, 0x191b2e][shoe];
+    const leather = kit?.shoe || [white, 0x7f4933, skin, 0x191b2e][shoe];
     piece(knee, 0, -0.368, 0.046, 0.2, 0.115, 0.31, leather);
     piece(
       knee,
@@ -280,6 +284,38 @@ function createTraveler(look, studio = null, athlete = null) {
     piece(drop, 0, 0, 0, 0.027, 0.043, 0.027, i % 2 ? 0x89b9dc : 0xc2e6fa);
     return drop;
   });
+  if (kit?.wrist)
+    piece(limbs[0].elbow, 0, -0.235, 0, 0.17, 0.082, 0.192, kit.wrist);
+  if (kit?.headband) piece(head, 0, 0.24, 0, 0.574, 0.077, 0.567, kit.headband);
+  if (kit && (kit.jersey || athlete)) {
+    const digits = [
+      "111101101101111",
+      "010110010010111",
+      "111001111100111",
+      "111001111001111",
+      "101101111001001",
+      "111100111001111",
+      "111100111101111",
+      "111001010010010",
+      "111101111101111",
+      "111101111001111",
+    ];
+    const number = athlete?.cpu ? "11" : kit.number || "07";
+    for (let n = 0; n < 2; n++)
+      for (let j = 0; j < 15; j++) {
+        if (digits[+number[n]]?.[j] === "1")
+          piece(
+            body,
+            (3 - (j % 3) - 4 * n) * 0.044,
+            0.4 - 0.048 * Math.floor(j / 3),
+            -0.175,
+            0.045,
+            0.049,
+            0.024,
+            white,
+          );
+      }
+  }
   if (athlete?.racket) {
     const grip = limbs[0].elbow;
     piece(grip, 0, -0.76, 0, 0.035, 0.54, 0.035, white);

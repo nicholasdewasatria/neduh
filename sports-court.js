@@ -26,7 +26,7 @@ function courtBall(a) {
     const ball = sportMesh(
       a,
       new T.SphereGeometry(0.188, 16, 12),
-      0xff812d,
+      sportsSave.kit.ball || 0xff812d,
       group,
     );
     for (let i = 0; i < 3; i++) {
@@ -215,18 +215,47 @@ function buildCourt(a) {
       a.rain.add(layer);
     }
   }
+  if (!hoop) {
+    a.fans = [-3.75, 3.75].map((x) => {
+      box(0, -0.036, 0, 0.94, 0.072, 0.065, 0x7995a1);
+      box(0, -0.47, 0, 0.072, 0.94, 0.065, 0x7995a1);
+      const blades = batch(a.scene);
+      blades.position.set(x, 4.62, -8.18);
+      return blades;
+    });
+  }
   courtBall(a);
 }
-function trainCourt(a) {
+function trainCourt(a, dt) {
   const v = a.clock,
     arc = Math.abs(Math.sin(1.5 * v));
-  a.camera.position.set(a.g.hoop ? 5.8 : 4, 2.4, 6.5);
+  a.camera.position.set(a.g.hoop ? 5.8 : 4, 2.8, 8);
   a.camera.lookAt(0, 1, -2.8);
+  const u = (v % 3) / 3;
   a.orb.position.set(
-    a.g.hoop ? 0 : Math.sin(v),
-    0.38 + arc * 3.85,
-    -1 - 4.7 * Math.cos(1.5 * v),
+    Math.sin(v),
+    1.52 + arc * 2.05,
+    -0.42 - 3.51 * Math.cos(1.5 * v),
   );
+  if (a.g.hoop) {
+    const q = Math.min(1, u / 0.55),
+      pass = (u - 0.55) / 0.45;
+    a.orb.position.set(0, 1.84 + 1.21 * q + 7 * q * (1 - q), 3.12 - 8.92 * q);
+    if (u > 0.55)
+      a.orb.position.set(
+        0,
+        3.05 -
+          2.6 * Math.min(1, pass * 4) +
+          Math.max(0, pass - 0.25) * 1.85 +
+          0.8 * Math.abs(Math.sin(pass * 2 * Math.PI)),
+        -5.8 + 8.92 * Math.max(0, (pass - 0.25) / 0.75),
+      );
+  }
+  const beat = a.g.hoop ? Math.floor(v / 3) : Math.floor((1.5 * v) / Math.PI);
+  if (beat !== a.lastBeat) {
+    a.lastBeat = beat;
+    sportSound(a.g.hoop ? 178 : 650);
+  }
   if (!a.practice) {
     a.practice = [1, -1].map((s, i) =>
       createTraveler(
@@ -238,10 +267,15 @@ function trainCourt(a) {
     a.dispose = () => a.practice.forEach((actor) => actor.dispose());
   }
   a.practice.forEach((actor, i) =>
-    actor(0.035, 0.04, i ? 0 : Math.PI, false, {
-      x: Math.sin(v + i),
+    actor(dt, dt * 0.75, i ? 0 : Math.PI, false, {
+      x: a.g.hoop ? (i ? 1.55 : 0) : Math.sin(v) + (i ? 0.42 : -0.42),
       z: i ? -4.6 : 3.6,
-      shot: Math.max(0, 1 - arc * 3),
+      both: a.g.hoop,
+      shot: a.g.hoop
+        ? i
+          ? 0
+          : Math.max(0, 1 - 5 * Math.min(u, 1 - u))
+        : Math.max(0, 1 - arc * 3),
     }),
   );
 }

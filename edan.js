@@ -300,6 +300,7 @@ function mountBike() {
     saveJournal();
   }
   mounted = true;
+  barInput = 0;
   game.classList.add("riding");
   player.x = bikePin.x;
   player.y = bikePin.z;
@@ -360,7 +361,26 @@ function parkBike() {
 function grade(z) {
   return (elevation(z - 1) - elevation(z + 1)) / 2;
 }
-let brakingSince = null;
+let brakingSince = null,
+  barInput = 0;
+// Use horizontal thumb travel only. Resting a thumb should never change heading.
+function manualAxis(px) {
+  const f = clamp((Math.abs(px) - 5) / 49, 0, 1);
+  return Math.sign(px) * f * (0.52 + 0.48 * f);
+}
+// Exact mean of a one-pole response during this frame. Neutral releases immediately.
+function manualTurn(request, dt) {
+  if (!request || dt <= 0) {
+    barInput = 0;
+    return 0;
+  }
+  if (request * barInput < 0) barInput = 0;
+  const rate = Math.abs(request) < Math.abs(barInput) ? 24 : 13;
+  const old = barInput,
+    step = -Math.expm1(-rate * dt);
+  barInput += (request - old) * step;
+  return request + ((old - request) * step) / (rate * dt);
+}
 function drive(dt) {
   if (runBike?.race) return raceDrive(runBike, dt);
   if (!casualRideMode && !account.fuel) {
@@ -368,14 +388,18 @@ function drive(dt) {
     exitCruise();
     return;
   }
-  if (ambientDrive(dt)) return;
-  const steer = clamp(
+  if (ambientDrive(dt)) {
+    barInput = 0;
+    return;
+  }
+  const request = clamp(
     (keys.a || keys.arrowleft ? 1 : 0) -
       (keys.d || keys.arrowright ? 1 : 0) -
       stick[0],
     -1,
     1,
   );
+  const steer = manualTurn(request, dt);
   const throttle = gas || keys.w || keys.arrowup,
     slow = brake || t < touchBrakeUntil || keys.s || keys.arrowdown;
   if (!slow || speedBike > 0) brakingSince = null;
@@ -397,52 +421,48 @@ function drive(dt) {
       edanMaxSpeed + Math.min(0, gravity * 21),
     );
   }
-  bikeYaw +=
+  const deltaYaw =
     steer *
     activeMotor.steer *
     dt *
     (runBike ? 2.15 : 2.15 - 0.065 * Math.abs(speedBike)) *
     (speedBike < 0 ? -1 : 1);
+  const startYaw = bikeYaw;
+  bikeYaw += deltaYaw;
   heading = bikeYaw;
   leanBike +=
     (-steer * Math.min(0.24, Math.abs(speedBike) * 0.03) - leanBike) *
     (1 - Math.exp(-dt * 8));
-  if (!lookDrag && !rearView && !keys.b && t > rideLookUntil)
-    aim +=
-      Math.atan2(
-        Math.sin(bikeYaw + Math.PI - aim),
-        Math.cos(bikeYaw + Math.PI - aim),
-      ) *
-      (1 - Math.exp(-dt * 9));
+  if (!lookDrag && !rearView && !keys.b && t > rideLookUntil) {
+    // Rotate the chase rig with the chassis. Only ease out independent free-look.
+    angle += deltaYaw;
+    aim += deltaYaw;
+    const offset = yawDelta(bikeYaw + Math.PI - aim);
+    if (Math.abs(offset) > 1e-6) aim += offset * (1 - Math.exp(-dt * 5));
+  }
   const steps = Math.ceil(Math.abs(speedBike * dt) / 0.2);
   for (let i = 0; i < steps; i++) {
     const d = (speedBike * dt) / steps,
-      x = player.x + Math.sin(bikeYaw) * d,
-      z = player.y + Math.cos(bikeYaw) * d;
+      mid = startYaw + (deltaYaw * (i + 0.5)) / steps,
+      x = player.x + Math.sin(mid) * d,
+      z = player.y + Math.cos(mid) * d;
     if (livingBlocks(x, z)) {
       speedBike = 0;
       break;
     }
-    const obstacle = traffic.find(
-      ({ mesh }) =>
-        mesh.visible &&
-        Math.abs(mesh.position.x - x) < 0.84 &&
-        Math.abs(mesh.position.z - z) < 0.84,
-    );
-    if (obstacle) {
-      bikeBump();
-      const side = obstacle.vertical ? "x" : "z";
-      const offset = (side === "x" ? x : z) - obstacle.mesh.position[side];
-      const moveAside = (offset < 0 ? -1 : 1) * (0.86 - Math.abs(offset));
-      const dx = side === "x" ? moveAside : 0,
-        dz = side === "z" ? moveAside : 0;
-      if (free(x + dx, z + dz) && !livingBlocks(x + dx, z + dz)) {
-        player.x = bikePin.x = x + dx;
-        player.y = bikePin.z = z + dz;
-        speedBike *= 0.7;
-        continue;
-      }
-    }
+    const obstacle = traffic.some(({ mesh }) => {
+      if (!mesh.visible) return false;
+      const dx = x - mesh.position.x,
+        dz = z - mesh.position.z;
+      if (Math.abs(dx) >= 0.84 || Math.abs(dz) >= 0.84) return false;
+      // Block entry, but allow a rider already in contact to back away.
+      const prevX = player.x - mesh.position.x,
+        prevZ = player.y - mesh.position.z;
+      return (
+        Math.max(Math.abs(prevX), Math.abs(prevZ)) >= 0.84 ||
+        dx * dx + dz * dz <= prevX * prevX + prevZ * prevZ
+      );
+    });
     if (!free(x, z) || obstacle) {
       bikeBump();
       speedBike = 0;

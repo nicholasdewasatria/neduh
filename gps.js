@@ -152,6 +152,10 @@ function mapPins() {
   return list;
 }
 const cityKeys = new Set([
+  "Badminton Tugu",
+  "Lapangan UII",
+  "Street Basket",
+  "GOR Jakal",
   "Tugu Jogja",
   "Prambanan",
   "Keraton",
@@ -392,9 +396,23 @@ function mapOpen() {
     targets.selectedIndex = pins.indexOf(p) + 1;
     targets.options[0].textContent = p?.[2] || "Pilih tujuan";
     $("wayBtn").disabled = !p;
-    $("rideGPS").hidden = !p || !mounted || !!runBike || !!cruise;
+    const venue = !mounted && p && gyms.find((g) => g.name === p[2]);
+    $("rideGPS").textContent = venue ? "Jalan ke sini" : "Auto Ride";
+    $("rideGPS").hidden = !p || (!mounted && !venue) || !!runBike || !!cruise;
+    $("tourMap").hidden = !!venue || mounted;
     $("rideGPS").onclick = () => {
       panel.close();
+      if (venue) {
+        setGPS(p);
+        route(...venue.pin);
+        path.arrive = () => {
+          if (fps) {
+            aim += yawDelta(venue.yaw - aim);
+            pitch = 0.065;
+          }
+        };
+        return;
+      }
       autoTo(p);
     };
     draw();
