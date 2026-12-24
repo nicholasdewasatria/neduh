@@ -96,11 +96,12 @@ function courtPad(a, side, send) {
 }
 function playFive(a) {
   const online = room?.active,
-    me = online ? room.me : 0,
+    me = online ? online.slots[online.seats.indexOf(room.me)] : 0,
     side = me % 2 ? -1 : 1;
-  const engine = fiveRules(online ? online.seats : [0]);
+  const engine = fiveRules(online ? online.slots : [0]);
   let state = engine.state();
-  const cleanup = courtPad(a, side, (cmd) => engine.input(me, cmd));
+  if (online) teamLink(a, online, engine, state, me);
+  const cleanup = courtPad(a, side, a.send || ((cmd) => engine.input(me, cmd)));
   const actors = state.man.map((p, i) => {
     const look = {
       ...savedLook,
@@ -141,9 +142,12 @@ function playFive(a) {
   };
   a.step = (dt) => {
     a.repeat();
-    const steps = Math.ceil(dt * 60);
-    for (let j = 0; j < steps; j++) engine.step(dt / steps);
-    state = engine.state();
+    if (online) state = a.netStep(dt);
+    else {
+      const steps = Math.ceil(dt * 60);
+      for (let j = 0; j < steps; j++) engine.step(dt / steps);
+      state = engine.state();
+    }
     const { man, ball, score, owner, opening, clock, shot, ids } = state;
     const mine = ids[me],
       p = man[mine],
@@ -174,7 +178,8 @@ function playFive(a) {
       2.28 + Math.sin(a.clock * 5) * 0.06,
       actors[mine].z,
     );
-    a.orb.position.set(ball.x, ball.y, ball.z);
+    if (me) a.orb.position.lerp(ball, blend);
+    else a.orb.position.set(ball.x, ball.y, ball.z);
     a.orb.rotation.x += dt * 7;
     shadow.position.set(ball.x, 0.035, ball.z);
     const ratio = W / H;
@@ -199,7 +204,10 @@ function playFive(a) {
       }
     }
     if (opening > 0 && a.clock < 3)
-      sportText("sportFlash", "Serang ↑ · " + Math.ceil(opening));
+      sportText(
+        "sportFlash",
+        (attack ? "Serang ↑ · " : "Bertahan ↓ · ") + Math.ceil(opening),
+      );
     else if (a.clock < 3.15 && serial === 0) sportText("sportFlash", "");
     const time = Math.ceil(clock);
     sportText(

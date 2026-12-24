@@ -193,7 +193,11 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("five-court.js") +
           "\n" +
-          read("five.js")
+          read("five.js") +
+          "\n" +
+          read("team-online.js") +
+          "\n" +
+          read("duel-online.js")
         : source,
       resolveDir: process.cwd(),
     },

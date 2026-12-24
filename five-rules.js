@@ -239,8 +239,8 @@ function fiveRules(seats) {
         return;
       }
     }
-    const carrier = man[owner];
     for (const [n, u] of control) {
+      const carrier = man[owner];
       if (tick - u.last > 1.1) input(n, [0, 0, 0]);
       if (u.pass && !flight) {
         const p = man[u.i],

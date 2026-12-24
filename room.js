@@ -8,6 +8,7 @@ const roomKey = () =>
     (b) => roomChars[b % 32],
   ).join("");
 function leaveMatch() {
+  sportGame.cancel?.();
   const back = () => sportDialog.close();
   clubMenu(
     "Keluar laga?",
@@ -137,9 +138,9 @@ function roomList() {
   const players = r.players;
   const seats = players
     .map(
-      (n) =>
+      (n, i) =>
         '<b class="' +
-        (n % 2 ? "coral" : "") +
+        (i % 2 ? "coral" : "") +
         '">P' +
         (n + 1) +
         (n === r.me ? " · Kamu" : n === 0 ? " · Host" : "") +
@@ -148,7 +149,11 @@ function roomList() {
     .join("");
   const opts = [];
   if (!r.me)
-    for (const [id, m] of roomModes) {
+    for (const [id, m] of [...roomModes].sort(
+      (x, y) =>
+        Number(!!x[1].desc.startsWith("Adu")) -
+        Number(!!y[1].desc.startsWith("Adu")),
+    )) {
       if (players.length >= 2 && players.length <= m.max)
         opts.push([
           "net-" + id,
@@ -182,6 +187,7 @@ function roomList() {
       () => roomEnd(),
     ],
   );
+  if (opts.length > 5) opts.splice(3, 0, ...opts.splice(-2, 1));
   clubMenu(
     "Room · " + players.length + "/10",
     players.length < 2
@@ -207,7 +213,13 @@ function roomSync() {
 }
 function roomStart(msg) {
   const r = room;
-  if (!r || r.active || !roomModes.has(msg[1])) return;
+  if (
+    !r ||
+    r.active ||
+    !roomModes.has(msg[1]) ||
+    r.players.length > roomModes.get(msg[1]).max
+  )
+    return;
   const a = (r.active = { id: msg[1], seats: [...r.players] });
   sportDialog.close();
   roomModes.get(a.id).start(a);
@@ -237,7 +249,10 @@ function roomRead(r, n, d) {
       Array.isArray(d[2]) &&
       d[2].length <= 10 &&
       d[2].every((i) => Number.isInteger(i) && i >= 0 && i < 10) &&
-      d[2].includes(d[1])
+      d[2].includes(d[1]) &&
+      d[1] !== 0 &&
+      d[2][0] === 0 &&
+      new Set(d[2]).size === d[2].length
     ) {
       r.me = d[1];
       r.players = d[2];
@@ -245,7 +260,7 @@ function roomRead(r, n, d) {
       if (!r.active) roomList();
     } else if (d[0] === "go" && r.ready) roomStart(d);
     else if (d[0] === "home") roomReturn();
-    else if (d[0] === "tick") r.active?.tick?.(d[1]);
+    else if (d[0] === "tick" || d[0] === "final") r.active?.tick?.(d[1]);
   }
 }
 function roomBind(r, c, n) {

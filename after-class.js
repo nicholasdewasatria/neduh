@@ -151,6 +151,13 @@ function clubPick(g) {
     m.info + (sportsSave.best[m.id] ? " · Rekor " + sportsSave.best[m.id] : ""),
     () => enterCourt(g, m),
   ]);
+  if (!sportFromWorld)
+    actions.splice(g.hoop ? 1 : 0, 0, [
+      "sport-online",
+      "Mabar online",
+      g.hoop ? "5v5 · Versus / satu tim" : "Duel 1v1",
+      () => roomMenu(),
+    ]);
   actions.push([
     "watchCourt",
     "Duduk di bangku",
