@@ -10,6 +10,16 @@ const assets = [
   "icon-512.png",
 ];
 for (const file of assets) fs.copyFileSync(file, "dist/" + file);
+fs.writeFileSync(
+  "dist/peer-155.js",
+  "/*!\n" +
+    read("node_modules/peerjs/LICENSE") +
+    "\n*/\n" +
+    read("node_modules/peerjs/dist/peerjs.min.js").replace(
+      /\/\/# sourceMappingURL=.*/g,
+      "",
+    ),
+);
 for (const name of ["2.5D", "3D"]) {
   const is3 = name === "3D";
   const source = read(name + ".js")
@@ -175,7 +185,9 @@ for (const name of ["2.5D", "3D"]) {
           "\n" +
           read("basketball.js") +
           "\n" +
-          read("sports-shop.js")
+          read("sports-shop.js") +
+          "\n" +
+          read("room.js")
         : source,
       resolveDir: process.cwd(),
     },

@@ -53,6 +53,7 @@ function sportActor(a, cpu) {
 }
 function sportResult(a, win, summary, score, reward) {
   if (a.done) return;
+  if (a.online) return room.active.result(summary, score);
   a.done = true;
   a.hold = null;
   const id = a.mode.id,

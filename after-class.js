@@ -94,6 +94,7 @@ function clubHome() {
     "Mini Game",
     "Saldo " + pointsText(balancePts()) + " poin",
     [
+      ["onlineHub", "Mabar online", "Buat / gabung room", () => roomMenu()],
       [
         "playRace",
         "Midnight Racing",
@@ -323,6 +324,7 @@ function enterCourt(g, mode) {
   a.scene.background = new T.Color(g.hoop ? 0x101b39 : 0x172340);
   a.scene.fog = new T.Fog(0x15254b, 17, 49);
   sportUI.className = mode ? "playing" : "watching";
+  $("sportMeter").hidden = false;
   $("sportPause").textContent = mode ? "Ⅱ" : "‹";
   for (const id of ["sportFlash", "sportHint", "sportPad", "sportBar"])
     $(id).textContent = "";
@@ -358,6 +360,7 @@ function quitCourt() {
 function pauseSport() {
   const a = sportGame;
   if (!a || a.paused || a.done) return;
+  if (a.online) return leaveMatch();
   if (!a.mode) return quitCourt();
   a.cancel?.();
   a.paused = true;
@@ -394,7 +397,7 @@ function pauseSport() {
 }
 $("sportPause").onclick = pauseSport;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && sportGame?.mode) pauseSport();
+  if (document.hidden && sportGame?.mode && !sportGame.online) pauseSport();
 });
 window.addEventListener(
   "keydown",

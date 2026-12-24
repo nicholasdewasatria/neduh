@@ -1,3 +1,38 @@
+#roomCode,
+#invite {
+  display: block;
+  box-sizing: border-box;
+  color: #91ffe6;
+  background: #081531;
+  padding: 12px;
+  width: 100%;
+  font: 700 21px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  text-align: center;
+  border: 1px solid #457181;
+  border-radius: 12px;
+  user-select: text;
+}
+.roomInfo {
+  display: block;
+  margin: 8px 2px 16px;
+  color: #b3c8dc;
+}
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 16px;
+}
+.seats b {
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: #086763;
+}
+.seats b.coral {
+  background: #a7364c;
+}
 #sportsPanel {
   margin: auto;
   padding: 20px;
