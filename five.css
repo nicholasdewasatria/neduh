@@ -1,0 +1,92 @@
+#sportsUI #fivePad {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#fivePad button,
+#fiveStick {
+  position: absolute;
+  border-radius: 50%;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: none;
+  border: 2px solid #fff9;
+  background: #101e3eca;
+  box-shadow: 0 4px 10px #0003;
+  font: 800 14px system-ui;
+  color: white;
+  height: 62px;
+  width: 62px;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+#fivePad button:active {
+  filter: brightness(1.35);
+  scale: 0.96;
+}
+#fivePad #fiveShoot {
+  right: max(15px, env(safe-area-inset-right));
+  bottom: max(29px, env(safe-area-inset-bottom));
+  height: 82px;
+  width: 82px;
+  color: #2a1a13;
+  background: #ffcb69;
+  border-color: #fff2b2;
+}
+#fivePass {
+  right: max(105px, calc(env(safe-area-inset-right) + 91px));
+  bottom: max(23px, env(safe-area-inset-bottom));
+}
+#fiveRun {
+  right: max(47px, calc(env(safe-area-inset-right) + 31px));
+  bottom: max(119px, calc(env(safe-area-inset-bottom) + 89px));
+}
+#fiveStick {
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(30px, env(safe-area-inset-bottom));
+  height: 112px;
+  width: 112px;
+  background: #14233c77;
+}
+#fiveStick i {
+  height: 47px;
+  width: 47px;
+  border-radius: 50%;
+  background: #e6fffdce;
+  border: 2px solid white;
+}
+#sportsUI:has(#fivePad) #sportMeter {
+  bottom: 29%;
+  width: min(32%, 180px);
+}
+#sportsUI:has(#fivePad) #sportHint {
+  bottom: 23%;
+  max-width: 80%;
+  padding: 5px 11px;
+  font-size: 12px;
+}
+#sportsUI:has(#fivePad) #sportBar {
+  white-space: pre;
+  font-size: 14px;
+  padding: 11px;
+}
+@media (max-height: 580px) {
+  #sportsUI:has(#fivePad) #sportHint {
+    bottom: 3%;
+    max-width: 43%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #sportsUI:has(#fivePad) #sportMeter {
+    bottom: 17%;
+  }
+  #fivePad {
+    zoom: 0.85;
+  }
+}
+@media (min-width: 1000px) {
+  #fivePad {
+    opacity: 0.82;
+  }
+}

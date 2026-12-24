@@ -328,7 +328,8 @@ function enterCourt(g, mode) {
   $("sportPause").textContent = mode ? "Ⅱ" : "‹";
   for (const id of ["sportFlash", "sportHint", "sportPad", "sportBar"])
     $(id).textContent = "";
-  buildCourt(a);
+  if (mode?.id === "five") buildFive(a);
+  else buildCourt(a);
   if (mode) mode.start(a);
   else {
     $("sportBar").textContent = g.name;
